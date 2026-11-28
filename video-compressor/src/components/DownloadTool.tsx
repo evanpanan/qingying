@@ -196,7 +196,7 @@ export default function DownloadTool({ guidanceKey = 0 }: { guidanceKey?: number
       </div>}
       {jobs.length > 0 && <section className="download-jobs" aria-label="下载任务">
         <div className="download-jobs-heading"><h3>下载任务 <span>{running} 个下载中{waiting > 0 ? ` · ${waiting} 个等待中` : ''}</span></h3>{jobs.some(job => !['queued', 'downloading'].includes(job.status)) && <button className="quiet-button" onClick={() => queue.clearFinished()}>清理已结束</button>}</div>
-        <p className="download-jobs-hint">同时下载 {DOWNLOAD_CONCURRENCY} 个，其余排队 · 合计不含预览、操作等待</p>
+        <p className="download-jobs-hint">同时下载 {DOWNLOAD_CONCURRENCY} 个，其余排队</p>
         <ol className="download-job-list">{[...jobs].reverse().map(job => <li className="download-job" key={job.id} data-job-id={job.id} data-status={job.status}>
           <div className="download-job-top"><div className="download-job-name"><strong title={job.input.title}>{job.input.title}{job.input.index === undefined ? '' : ` · 图片 ${job.input.index + 1}`}</strong><small>{job.input.ext.toUpperCase()} · {job.status === 'queued' ? '等待下载' : job.status === 'downloading' ? job.input.outputFormat === 'mp3' && (job.progress ?? 0) >= 85 && !job.input.native ? `生成 MP3 ${job.progress}%` : `下载中${job.progress === null ? '' : ` ${job.progress}%`}` : job.status === 'done' ? '文件已保存' : job.status === 'cancelled' ? '已取消' : '下载失败'}</small></div><div className="download-job-actions">
             {job.status === 'done' && <Check size={17} aria-label="下载成功" />}

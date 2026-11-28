@@ -31,3 +31,5 @@ __pycache__/
 /desktop-ai/models/
 
 /desktop-ai/native/lightvid-enhance
+
+/desktop-ai/native/lightvid-inpaint
