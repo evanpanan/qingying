@@ -8,6 +8,7 @@ import json
 import re
 import ssl
 import urllib.request
+import certifi
 
 from lightvid_engine import PublicHTTPHandler, engine_info, validate_url
 
@@ -32,7 +33,7 @@ def public_opener():
     opener = urllib.request.OpenerDirector()
     for handler in (
         urllib.request.ProxyHandler({}),
-        PublicHTTPHandler(context=ssl.create_default_context()),
+        PublicHTTPHandler(context=ssl.create_default_context(cafile=certifi.where())),
         urllib.request.UnknownHandler(),
         urllib.request.HTTPDefaultErrorHandler(),
         urllib.request.HTTPErrorProcessor(),
