@@ -69,6 +69,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Rebuild desktop extractor from the shared source
+        run: |
+          python -m venv "$RUNNER_TEMP/lightvid-extractor"
+          "$RUNNER_TEMP/lightvid-extractor/bin/pip" install -r requirements.txt pyinstaller
+          "$RUNNER_TEMP/lightvid-extractor/bin/python" -m PyInstaller --noconfirm --onefile --paths . --collect-all yt_dlp --collect-all yt_dlp_ejs --hidden-import lightvid_douyin --hidden-import lightvid_xiaohongshu --name yt-dlp-aarch64-apple-darwin --distpath src-tauri/binaries --workpath "$RUNNER_TEMP/lightvid-engine-build" --specpath "$RUNNER_TEMP" scripts/ytdlp_entry.py
+          src-tauri/binaries/yt-dlp-aarch64-apple-darwin --lightvid-info
+          "$RUNNER_TEMP/lightvid-extractor/bin/python" -m unittest tests/test_desktop_douyin.py
       - name: Prepare native model conversion tools
         run: |
           python -m venv "$RUNNER_TEMP/lightvid-model-build"
@@ -87,7 +94,7 @@ jobs:
         run: |
           app="$PWD/src-tauri/target/release/bundle/macos/轻影.app"
           codesign --verify --deep --strict --verbose=2 "$app"
-          LIGHTVID_UPDATE_ARCHIVE="$PWD/public/downloads/LightVid_1.12.0_aarch64.app.tar.gz" LIGHTVID_UPDATE_MANIFEST="$PWD/public/downloads/latest.json" cargo test --manifest-path src-tauri/Cargo.toml updater_tests::signed_update_rejects_tampering_and_replaces_only_app_bundle -- --exact
+          LIGHTVID_UPDATE_ARCHIVE="$PWD/public/downloads/LightVid_1.13.0_aarch64.app.tar.gz" LIGHTVID_UPDATE_MANIFEST="$PWD/public/downloads/latest.json" cargo test --manifest-path src-tauri/Cargo.toml updater_tests::signed_update_rejects_tampering_and_replaces_only_app_bundle -- --exact
           for engine in ffmpeg yt-dlp node; do
             test -x "$app/Contents/MacOS/$engine"
             if otool -L "$app/Contents/MacOS/$engine" | grep -E '/opt/homebrew|/usr/local/'; then
@@ -105,6 +112,7 @@ jobs:
           LIGHTVID_APP="$app" node scripts/test-desktop-native-inpaint.mjs
           LIGHTVID_APP="$app" node scripts/test-desktop-enhancement.mjs
           LIGHTVID_APP="$app" node scripts/test-desktop-translation.mjs
+          LIGHTVID_APP="$app" node scripts/test-desktop-transcript.mjs
           open "$app"
           sleep 8
           pgrep -x lightvid
@@ -112,9 +120,9 @@ jobs:
           pkill -x lightvid
       - uses: actions/upload-artifact@v4
         with:
-          name: LightVid-macOS-1.12.0
+          name: LightVid-macOS-1.13.0
           path: |
-            video-compressor/public/downloads/轻影_1.12.0_aarch64.dmg
+            video-compressor/public/downloads/轻影_1.13.0_aarch64.dmg
             video-compressor/public/downloads/LightVid_*.app.tar.gz*
             video-compressor/public/downloads/latest.json
             ${{ runner.temp }}/desktop-launch.png
@@ -122,4 +130,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.12.0 public/downloads/轻影_1.12.0_aarch64.dmg public/downloads/LightVid_1.12.0_aarch64.app.tar.gz public/downloads/LightVid_1.12.0_aarch64.app.tar.gz.sig public/downloads/latest.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '轻影 1.12.0 · Mac 原生 AI 加速与动态官网' --notes '更新日期：2026-11-29。AI 修复新增 Mac 原生加速，引擎逐选区保留原尺寸与原帧率，不再固定降至 720p/12 帧；模型内置，无法启用时回退通用引擎。官网动画与文案分框，新增水印框选消除、声波、下载与转换动效，精简介绍和常见问题。'
+          gh release create v1.13.0 public/downloads/轻影_1.13.0_aarch64.dmg public/downloads/LightVid_1.13.0_aarch64.app.tar.gz public/downloads/LightVid_1.13.0_aarch64.app.tar.gz.sig public/downloads/latest.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '轻影 1.13.0 · 抖音解析修复与视频文案提取' --notes '更新日期：2026-11-29。修复桌面版抖音解析，与网页版共用专用解析；安装包每次从当前源码重建引擎。新增视频文案提取，支持中文／英文原文识别、复制、TXT 与 SRT 导出和本机历史；下载结果可直接转入提取。网页版解析后使用宽工作区，官网桌面演示自动切换并支持鼠标、键盘交互。保留原生 AI 加速。'

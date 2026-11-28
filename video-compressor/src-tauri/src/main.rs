@@ -570,6 +570,11 @@ async fn native_download(
                 progress: 100,
             },
         );
+        if let Ok(canonical) = PathBuf::from(&path).canonicalize() {
+            if let Ok(mut allowed) = app.state::<repair::DroppedFiles>().0.lock() {
+                allowed.insert(canonical);
+            }
+        }
         Ok(path)
     })
     .await
@@ -657,6 +662,7 @@ pub fn run() {
                     &MenuItem::with_id(app, "cleanup", "画面修复", true, Some("CmdOrCtrl+2"))?,
                     &MenuItem::with_id(app, "convert", "格式转换", true, Some("CmdOrCtrl+3"))?,
                     &MenuItem::with_id(app, "compress", "视频压缩", true, Some("CmdOrCtrl+4"))?,
+                    &MenuItem::with_id(app, "transcribe", "文案提取", true, Some("CmdOrCtrl+5"))?,
                     &PredefinedMenuItem::separator(app)?,
                 ],
             )?;
@@ -683,7 +689,10 @@ pub fn run() {
             if id == "check-update" {
                 let _ = app.emit("desktop:check-update", ());
             }
-            if matches!(id, "download" | "convert" | "compress" | "cleanup") {
+            if matches!(
+                id,
+                "download" | "convert" | "compress" | "cleanup" | "transcribe"
+            ) {
                 let _ = app.emit("desktop:navigate", id);
             }
         })
@@ -699,6 +708,7 @@ pub fn run() {
             library::library_action,
             library::library_save,
             repair::repair_import,
+            repair::transcript_save,
             repair::repair_begin,
             repair::repair_upload,
             repair::enhancement_support,

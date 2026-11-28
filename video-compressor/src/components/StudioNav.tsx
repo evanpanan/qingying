@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRightLeft, Play, Monitor, Eraser } from 'lucide-react'
+import { ArrowDown, ArrowRightLeft, Play, Monitor, Eraser, FileText } from 'lucide-react'
 import type { Page } from '../types'
 import { isTauri } from '../lib/env'
 
@@ -7,6 +7,7 @@ const links = [
   { page: 'cleanup' as Page, name: '画面修复', icon: Eraser },
   { page: 'convert' as Page, name: '格式转换', icon: ArrowRightLeft },
   { page: 'compress' as Page, name: '视频压缩', icon: Play },
+  { page: 'transcribe' as Page, name: '文案提取', icon: FileText },
 ]
 export default function StudioNav({ page, onNavigate }: { page: Page; onNavigate: (page: Page) => void }) {
   return <header className="studio-nav"><div className="nav-inner">

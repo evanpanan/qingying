@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { ArrowDown, ArrowRight, ArrowUpRight, Monitor, X, Search, CodeXml, ShieldCheck } from 'lucide-react'
+import DesktopTour from '../components/DesktopTour'
 import DownloadTool from '../components/DownloadTool'
 import ExperienceGallery from '../components/ExperienceGallery'
 import NeedsGallery from '../components/NeedsGallery'
@@ -26,6 +27,8 @@ const faq = [
 ]
 
 export default function Landing({ onNavigate }: { onNavigate: (page: Page) => void }) {
+  const [working,setWorking]=useState(false)
+  const workingChanged=useCallback((value:boolean)=>setWorking(value),[])
   const [query, setQuery] = useState('')
   const [showAllFaq, setShowAllFaq] = useState(false)
   const [faqIndex, setFaqIndex] = useState<number | null>(null)
@@ -36,9 +39,9 @@ export default function Landing({ onNavigate }: { onNavigate: (page: Page) => vo
   const guideToLink = useCallback(() => setGuidanceKey(value => value + 1), [])
   const filtered = PLATFORMS.filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase()))
   return <main>
-    <section className="hero-stage" ref={heroRef} data-motion={heroActive ? 'running' : 'paused'}>
+    <section className="hero-stage" data-working={working} ref={heroRef} data-motion={heroActive ? 'running' : 'paused'}>
       <div className="hero-copy reveal"><span className="eyebrow"><span className="tiny-orbit" />YOUR VIDEOS. WITH YOU.</span><h1>喜欢的视频，<br /><em>留在你身边。</em></h1><p>保存视频，也照顾每一帧。<br />去掉干扰，换种语言，轻松分享。</p><HeroRibbon /><button className="text-link" onClick={guideToLink} aria-controls="share-link">从一个链接开始 <span><ArrowRight size={17} /></span></button><div className="hero-assurances"><span><ShieldCheck size={13} />本机处理</span><span>免费使用</span><span>开源制作</span></div></div>
-      <div className="hero-tool reveal" id="download-tool" onPointerMove={surface.onPointerMove} onPointerLeave={surface.onPointerLeave}><span className="tool-caption">A GOOD FIND DESERVES TO STAY.</span><DownloadTool guidanceKey={guidanceKey} /></div>
+      <div className="hero-tool reveal" id="download-tool" onPointerMove={surface.onPointerMove} onPointerLeave={surface.onPointerLeave}><span className="tool-caption">A GOOD FIND DESERVES TO STAY.</span><DownloadTool guidanceKey={guidanceKey} onWorkingChange={workingChanged} /></div>
     </section>
     <ExperienceGallery onNavigate={onNavigate} />
     <section className="platform-section" id="platforms"><div className="section-heading"><div><span className="eyebrow">ONE LINK. MANY PLACES.</span><h2>从这些地方，<em>带走灵感。</em></h2></div><div className="platform-search"><Search size={15} /><label className="sr-only" htmlFor="platform-search">搜索平台</label><input id="platform-search" placeholder="搜索平台" value={query} onChange={(e) => setQuery(e.target.value)} />{query ? <button className="icon-button" aria-label="清除平台搜索" onClick={() => setQuery('')}><X size={14} /></button> : <span className="search-hint">⌕</span>}</div></div>
@@ -47,7 +50,7 @@ export default function Landing({ onNavigate }: { onNavigate: (page: Page) => vo
       {!filtered.length && <p className="muted-note">直接粘贴链接试试。</p>}
     </section>
     <NeedsGallery onNavigate={onNavigate} />
-    {!isTauri() && <section className="desktop-section" id="desktop"><div><span className="eyebrow">ON YOUR DESKTOP.</span><h2>更大的文件，<br /><em>更从容地处理。</em></h2><p>下载、修复、字幕配音。<br />都在你的 Mac 上完成。</p><a className="primary-button" href="https://github.com/evanpanan/qingying/releases/download/v1.12.0/_1.12.0_aarch64.dmg" download><Monitor size={18} />下载 macOS 版 <ArrowDown size={17} /></a><p className="muted-note">Apple Silicon · v1.12.0 · 安装包更新：<time dateTime="2026-11-29">2026-11-29</time></p><details className="install-help"><summary>macOS 提示无法打开？</summary><p>将轻影拖入应用程序后，在终端运行：</p><code>xattr -cr /Applications/轻影.app</code><p>当前为开源应用的临时签名，尚未完成 Apple 公证。</p></details></div><div className="desktop-tour" aria-label="桌面版功能概览"><div className="desktop-tour-bar"><span><i/><i/><i/></span><small>LIGHTVID / MAC</small></div><div className="desktop-tour-body"><div className="desktop-tour-tools"><span>↓ 下载</span><strong>◇ 画面修复</strong><span>⇄ 转换</span><span>↘ 压缩</span></div><div className="desktop-tour-features"><div className="desktop-mini-header"><strong>画面修复</strong><span>我的视频.mp4</span></div><div className="desktop-mini-picture" aria-label="去水印动画演示"><span className="repair-stamp">WATERMARK</span><span className="art-selection"/><span className="repair-scan"/><span className="repair-done"><ShieldCheck size={20}/></span></div><div className="desktop-mini-timeline"><span/></div><small>字幕配音 · 高清增强 · 应用内更新</small></div></div><p>原文件始终保留</p></div></section>}
+    {!isTauri() && <section className="desktop-section" id="desktop"><div><span className="eyebrow">ON YOUR DESKTOP.</span><h2>更大的文件，<br /><em>更从容地处理。</em></h2><p>下载、修复、字幕配音。<br />都在你的 Mac 上完成。</p><a className="primary-button" href="https://github.com/evanpanan/qingying/releases/download/v1.13.0/_1.13.0_aarch64.dmg" download><Monitor size={18} />下载 macOS 版 <ArrowDown size={17} /></a><p className="muted-note">Apple Silicon · v1.13.0 · 安装包更新：<time dateTime="2026-11-29">2026-11-29</time></p><details className="install-help"><summary>macOS 提示无法打开？</summary><p>将轻影拖入应用程序后，在终端运行：</p><code>xattr -cr /Applications/轻影.app</code><p>当前为开源应用的临时签名，尚未完成 Apple 公证。</p></details></div><DesktopTour /></section>}
     <section className="faq-section" aria-label="常见问题"><div className="faq-heading"><h2>常见问题</h2><button className="quiet-button" aria-expanded={showAllFaq} aria-controls="faq-list" onClick={()=>{setShowAllFaq(!showAllFaq);setFaqIndex(null)}}>{showAllFaq?'收起问题':`查看全部 ${faq.length} 个问题`}<ArrowRight size={13}/></button></div><div id="faq-list" className="faq-grid">{faq.slice(0,showAllFaq?faq.length:4).map(([question, answer], index) => <div className="faq-item" key={question}><button aria-expanded={faqIndex === index} aria-controls={`faq-answer-${index}`} onClick={() => setFaqIndex(faqIndex === index ? null : index)}><span>{question}</span><PlusSign open={faqIndex === index} /></button>{faqIndex === index && <p id={`faq-answer-${index}`} className="reveal">{answer}</p>}</div>)}</div></section>
     <footer className="studio-footer" ref={footerRef} data-motion={footerActive ? 'running' : 'paused'}>
       <div className="footer-top"><div className="footer-brand"><span className="eyebrow">A LITTLE TOOL. A LOT OF CARE.</span><ParticleWordmark /><div className="footer-tagline">轻影 / 让好内容，留在身边。</div><p>让创作，轻一点。</p></div>

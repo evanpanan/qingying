@@ -4,9 +4,10 @@ declare module '*translation-core.mjs' {
  export const KOKORO:{id:string;revision:string}
  export const VOICES:Record<string,string>
  export function wav(samples:Float32Array,rate?:number):Uint8Array
- export function timedText(output:unknown,duration:number):SpeechRow[]
+ export function timedText(output:unknown,duration:number,requireEnglish?:boolean):SpeechRow[]
  export function wrapCaption(text:string,max?:number):string[]
  export function subtitles(rows:SpeechRow[]):string
+ export function transcribeSpeech(samples:Float32Array,duration:number,options?:{language?:string;node?:boolean;cacheDir?:string;progress?:(text:string)=>void}):Promise<SpeechRow[]>
  export function translateSpeech(samples:Float32Array,duration:number,options?:{dub?:boolean;allowEmpty?:boolean;node?:boolean;cacheDir?:string;voice?:string;progress?:(text:string)=>void;check?:()=>void}):Promise<{rows:SpeechRow[];audio:{samples:Float32Array;rate:number}[]}>
 }
 declare module '*translation-render.mjs' {

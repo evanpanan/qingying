@@ -2,10 +2,10 @@ export const WHISPER={id:'onnx-community/whisper-small',revision:'36050c46d777d4
 export const KOKORO={id:'onnx-community/Kokoro-82M-v1.0-ONNX',revision:'1939ad2a8e416c0acfeecc08a694d14ef25f2231'}
 export const VOICES={af_heart:'英文女声',am_michael:'英文男声'}
 export function wav(samples,rate=24000){const bytes=new Uint8Array(44+samples.length*2),view=new DataView(bytes.buffer),text=(offset,value)=>{for(let i=0;i<value.length;i++)bytes[offset+i]=value.charCodeAt(i)};text(0,'RIFF');view.setUint32(4,bytes.length-8,true);text(8,'WAVEfmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);text(36,'data');view.setUint32(40,samples.length*2,true);for(let i=0;i<samples.length;i++)view.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,samples[i]))*32767),true);return bytes}
-export function timedText(output,duration){
+export function timedText(output,duration,requireEnglish=true){
  const rows=(output.chunks||[]).map((item,index,all)=>({text:String(item.text||'').trim().replace(/\s+/g,' '),start:Math.max(0,Number(item.timestamp?.[0]??0)),end:Math.min(duration,Number(item.timestamp?.[1]??all[index+1]?.timestamp?.[0]??duration))})).filter(r=>r.text&&Number.isFinite(r.start)&&Number.isFinite(r.end)&&r.end>r.start)
  const text=String(output.text||'').trim().replace(/\s+/g,' ')
- if(!text||!/[A-Za-z]/.test(text))throw new Error('未识别到可翻译的中文语音，请确认视频有清晰的人声')
+ if(!text||(requireEnglish&&!/[A-Za-z]/.test(text)))throw new Error('未识别到可翻译的中文语音，请确认视频有清晰的人声')
  if(rows.length)return rows
  const sentences=text.match(/[^.!?]+[.!?]?/g)||[text],total=sentences.reduce((n,s)=>n+s.length,0);let position=0
  return sentences.map(sentence=>{const start=position;position+=duration*sentence.length/total;return {text:sentence.trim(),start,end:position}})
@@ -41,4 +41,14 @@ export async function translateSpeech(samples,duration,{node=false,cacheDir,voic
  if(rows.length>80)throw new Error('字幕段落过多，请缩短处理时段')
  if(dub)for(let i=0;i<rows.length;i++){check();progress(`正在生成英文配音 ${i+1} / ${rows.length}…`);const generated=await tts.generate(rows[i].text,{voice,speed:1});check();audio.push({samples:generated.audio,rate:generated.sampling_rate||24000})}
  return {rows,audio}
+}
+
+export async function transcribeSpeech(samples,duration,{node=false,cacheDir,progress=()=>{},language='chinese'}={}){
+ if(samples.every(value=>Math.abs(value)<.00001))return []
+ const {asr}=await translationEngine({node,cacheDir,progress,dub:false})
+ progress('正在识别人声，保留原语言…')
+ if(!['chinese','english'].includes(language))throw Error('请选择视频语言')
+ const output=await asr(samples,{language,task:'transcribe',return_timestamps:true,chunk_length_s:25,stride_length_s:4,max_new_tokens:384})
+ if(!String(output.text||'').trim())return []
+ return timedText(output,duration,false)
 }

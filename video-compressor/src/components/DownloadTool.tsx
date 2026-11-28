@@ -1,11 +1,12 @@
 import './download-tool.css'
 import {useDesktopTask} from '../lib/desktop-tasks'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { ArrowDown, ArrowUpRight, Check, Clipboard, Link2, X, FolderOpen, History, RotateCcw, Clock3, Play, ChevronUp } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Check, Clipboard, Link2, X, FolderOpen, History, RotateCcw, Clock3, Play, ChevronUp, FileText } from 'lucide-react'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { isTauri } from '../lib/env'
 import { identifyPlatform, shareUrl, type DownloadData, type DownloadFormat } from '../lib/media'
+import {offerTranscript} from '../lib/transcript'
 import { formatElapsed } from '../lib/download-timing'
 import { downloadMedia } from '../lib/download'
 import { readClipboard } from '../lib/desktop'
@@ -15,12 +16,13 @@ import { DownloadQueue, DOWNLOAD_CONCURRENCY, type DownloadJob } from '../lib/do
 function normalizeNative(info: any, platformName: string): DownloadData {
   if (!info || ['playlist', 'multi_video'].includes(info._type)) throw new Error('请使用单个作品链接')
   if (info.is_live) throw new Error('暂不支持持续录制直播，请使用已发布的作品')
-  const source = info.formats || [info]
+  const source = info.formats?.length ? info.formats : [info]
   const video = source.some((f: any) => f.vcodec ? f.vcodec !== 'none' : ['mp4', 'mov', 'webm', 'mkv', 'm4v', 'avi'].includes(f.ext))
   const formats: DownloadFormat[] = source.filter((f: any) =>
     f.url?.startsWith('https://') && !f.has_drm && f.acodec !== 'none' &&
     ['https', 'http', undefined].includes(f.protocol),
-  ).map((f: any) => ({ id: String(f.format_id), label: f.height ? `${f.height}p · ${f.ext}` : `原文件 · ${f.ext}`, url: f.url, ext: f.ext, audioOnly: f.vcodec === 'none' })).reverse()
+  ).map((f: any) => ({ id: String(f.format_id), label: f.format_note || (f.height ? `${f.height}p · ${f.ext}` : `原文件 · ${f.ext}`), url: f.url, ext: f.ext, audioOnly: f.vcodec === 'none' })).reverse()
+  if(!video&&!formats.length)throw new Error('未找到可下载的音视频，请换一条公开作品链接')
   return { title: info.title, author: info.uploader, platformName, type: video ? 'video' : 'audio', formats, url: formats[0]?.url }
 }
 
@@ -60,7 +62,7 @@ function rememberDownload(job: DownloadJob) {
   saveDownloadHistory([item, ...loadDownloadHistory().filter(i => i.url !== item.url)])
 }
 
-export default function DownloadTool({ guidanceKey = 0 }: { guidanceKey?: number }) {
+export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { guidanceKey?: number; onWorkingChange?:(value:boolean)=>void }) {
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -82,6 +84,8 @@ export default function DownloadTool({ guidanceKey = 0 }: { guidanceKey?: number
   const platform = identifyPlatform(input)
   const ticking = busy || jobs.some(job => job.status === 'downloading' || job.status === 'queued')
   useDesktopTask(ticking)
+  const working=busy||Boolean(data)||jobs.some(job=>['downloading','queued'].includes(job.status))
+  useEffect(()=>onWorkingChange?.(working),[working,onWorkingChange])
   useEffect(() => {
     if (!ticking) return
     const timer = window.setInterval(() => setClock(performance.now()), 200)
@@ -182,12 +186,13 @@ export default function DownloadTool({ guidanceKey = 0 }: { guidanceKey?: number
       <p className="download-platforms"><span>主要平台</span><span>抖音 · 小红书 · B站 · 快手 · YouTube · TikTok · X · Instagram</span></p>
       {(busy || parseMs !== null) && <p className="parse-timing" role="status"><Clock3 size={13} />{busy ? '解析中' : error ? '本次解析用时' : '解析完成'} · {formatElapsed(busy ? Math.max(0, clock - parseStarted) : parseMs ?? 0)}</p>}
       {error && <p className="tool-error" role="alert">{error}</p>}
-      {data && <div className="download-result reveal">
+      {data && <div className="download-result reveal" data-testid="download-result">
         <div className="result-heading"><span className="eyebrow">{data.platformName} / {data.type === 'image' ? 'IMAGE' : 'MEDIA'}</span><h3 title={data.title}>{data.title || '你的文件已就绪'}</h3>{data.author && <p>{data.author}</p>}</div>
         {data.type === 'image' ? <div className="image-results">{data.images?.map((image, index) => <button key={`${index}-${image.url}`} onClick={() => save(image.url, 'jpg', index)} disabled={jobs.some(job => job.input.sourceUrl === sourceUrl && job.input.index === index && ['queued', 'downloading'].includes(job.status))}><img alt={`图片 ${index + 1}`} src={`/api/proxy?url=${encodeURIComponent(image.url)}`} loading="lazy" /><span><ArrowDown size={15} />保存 {index + 1}</span></button>)}</div> : <>
           <div className="download-output" role="group" aria-label="下载内容"><button aria-pressed={outputFormat === 'original'} onClick={() => setOutputFormat('original')}>{data.type === 'audio' ? '原音频' : '视频'}</button><button aria-pressed={outputFormat === 'mp3'} onClick={() => setOutputFormat('mp3')}>MP3 音频</button><small>{outputFormat === 'mp3' ? '提取音频并生成 MP3 · 本机处理' : '保留原作品格式'}</small></div>
           {outputFormat !== 'mp3' && !isTauri() && formats.length > 1 && <div className="format-choices">{formats.map((f, index) => <button key={f.id} className={index === selected ? 'selected' : ''} onClick={() => setSelected(index)}>{f.label}</button>)}</div>}
           <div className="result-actions">
+          <button className="quiet-button" onClick={()=>offerTranscript({url:sourceUrl,title:data.title||'视频',mediaUrl:audioSource?.url||current?.url})}><FileText size={16}/>提取文案</button>
           {!isTauri() && current && <button className="quiet-button preview-toggle" aria-expanded={previewOpen} aria-controls="download-preview" onClick={() => setPreviewOpen(value => !value)}>{previewOpen ? <ChevronUp size={16} /> : <Play size={16} />}{previewOpen ? '收起预览' : data.type === 'audio' || current.audioOnly ? '试听音频' : '预览视频'}</button>}
           <button className="primary-button" disabled={Boolean(currentJob)} onClick={() => save(current?.url, current?.ext)}><ArrowDown size={18} />{currentJob ? currentJob.status === 'queued' ? '已加入下载队列' : `下载中${currentJob.progress !== null ? ` ${currentJob.progress}%` : ''}` : outputFormat === 'mp3' ? '保存 MP3 音频' : isTauri() ? data.type === 'audio' ? '保存音频' : '保存完整视频 · 最高 1080p' : `保存 ${current?.label || '文件'}`}</button>
           </div>

@@ -153,3 +153,36 @@ def douyin_extract(url):
     if not is_douyin(host):
         raise ValueError("这不是抖音作品链接")
     return parse_aweme(aweme_detail(aweme_id(url)))
+
+
+
+# Both the frozen desktop CLI and the website use parse_aweme above.
+from yt_dlp.extractor.common import InfoExtractor
+from yt_dlp.utils import ExtractorError
+
+
+def desktop_info(identifier, data):
+    if data['type'] != 'video':
+        raise ExtractorError('此抖音图集请使用网页版保存图片', expected=True)
+    formats = []
+    for item in reversed(data['formats']):
+        quality = re.match(r'(\d+)p', item['label'])
+        formats.append({'format_id': item['id'], 'format_note': item['label'],
+                        'url': item['url'], 'ext': 'mp4', 'protocol': 'https',
+                        'vcodec': 'unknown', 'acodec': 'unknown',
+                        'height': int(quality.group(1)) if quality else None,
+                        'http_headers': {'User-Agent': UA, 'Referer': 'https://www.douyin.com/'}})
+    return {'id': identifier, 'title': data['title'], 'uploader': data.get('author'),
+            'formats': formats, 'webpage_url': f'https://www.douyin.com/video/{identifier}'}
+
+
+class LightVidDouyinIE(InfoExtractor):
+    IE_NAME = 'lightvid:douyin'
+    _VALID_URL = r'https://(?:(?:www|v|www\.ies)?\.)?(?:douyin|iesdouyin)\.com/[^\s]+'
+
+    def _real_extract(self, url):
+        try:
+            identifier = aweme_id(url)
+            return desktop_info(identifier, parse_aweme(aweme_detail(identifier)))
+        except (ValueError, OSError) as error:
+            raise ExtractorError(str(error), expected=True) from error

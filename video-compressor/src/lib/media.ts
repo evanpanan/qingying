@@ -60,7 +60,7 @@ const representativeNames = new Set([
 export const REPRESENTATIVE_PLATFORMS = PLATFORMS.filter(platform => representativeNames.has(platform.name))
 
 export function shareUrl(text: string): string {
-  const match = text.match(/https?:\/\/[^\s"'“”‘’，。、；：）)】》>]+/i)
+  const match = text.replace(/(https?)\\:/gi, '$1:').match(/https?:\/\/[^\s"'“”‘’，。、；：）)】》>]+/i)
   if (!match) throw new Error('请粘贴包含链接的分享文案')
   const url = new URL(match[0])
   const host = url.hostname.toLowerCase().replace(/\.$/, '')

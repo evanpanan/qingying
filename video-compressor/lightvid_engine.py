@@ -126,6 +126,8 @@ class PublicRH(UrllibRH):
 class LightVidDL(yt_dlp.YoutubeDL):
     def add_default_info_extractors(self):
         from lightvid_xiaohongshu import LightVidXiaoHongShuIE
+        from lightvid_douyin import LightVidDouyinIE
+        self.add_info_extractor(LightVidDouyinIE(self))
         self.add_info_extractor(LightVidXiaoHongShuIE(self))
         super().add_default_info_extractors()
 

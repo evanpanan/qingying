@@ -66,3 +66,8 @@ test('小红书 HTTP 分享短链升为 HTTPS 且保留签名，支持 rednote �
   assert.throws(() => shareUrl('http://u:p@xhslink.com/o/a'))
   assert.throws(() => shareUrl('http://xhslink.com:8080/o/a'))
 })
+
+
+test('接受带转义冒号的抖音分享链接', () => {
+  assert.equal(shareUrl(String.raw`分享 https\://v.douyin.com/I3PRqVkF8kw/ 复制链接`), 'https://v.douyin.com/I3PRqVkF8kw/')
+})
