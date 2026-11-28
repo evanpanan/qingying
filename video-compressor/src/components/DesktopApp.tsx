@@ -28,6 +28,7 @@ export default function DesktopApp() {
   const [sidebar, setSidebar] = useState(true)
   const [guidance, setGuidance] = useState(0)
   function navigate(next: Tool) {
+    window.dispatchEvent(new Event('lightvid:workspace-change'))
     setVisited(old => new Set([...old, next]))
     setPage(next)
   }

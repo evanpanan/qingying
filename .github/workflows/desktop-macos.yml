@@ -86,7 +86,7 @@ jobs:
       - run: npm run lint -- src
       - run: npm test
       - run: cargo test --manifest-path src-tauri/Cargo.toml
-      - name: Build and sign installer
+      - name: Build and sign fixed desktop workspace installer
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: npm run release:macos
