@@ -3,6 +3,7 @@
 
 mod installer;
 mod library;
+mod media_output;
 mod storage;
 mod output_file;
 mod repair;
@@ -723,6 +724,8 @@ pub fn run() {
             installer::installer_trash,
             update_location::update_location,
             update_location::update_open_applications,
+            media_output::media_open,
+            media_output::media_save_copy,
             storage::storage_usage,
             storage::storage_clear_models,
             library::library_remove,

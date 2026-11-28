@@ -1,19 +1,17 @@
+import FileResultActions from './FileResultActions'
 import ContinueActions from './ContinueActions'
 import TaskTiming from './TaskTiming'
 import {useToolSource} from '../lib/tool-source'
-import {useDesktopTask} from '../lib/desktop-tasks'
+import {useDesktopBusy,useDesktopTask} from '../lib/desktop-tasks'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Play,
   Shield,
   Sparkles,
   CheckCircle2,
-  Download,
-  FolderOpen,
   Copy,
   X,
 } from 'lucide-react'
-import { invoke } from '@tauri-apps/api/core'
 import { writeText } from '@tauri-apps/plugin-clipboard-manager'
 import SettingsPanel from './SettingsPanel'
 import { pickVideoFiles, compressVideo, formatBytes } from '../lib/compress'
@@ -273,22 +271,13 @@ function FileRow({
   onRemove: (id: string) => void
   disabled: boolean
 }) {
+  const systemBusy=useDesktopBusy()
   const { name, originalSize, compressedSize, outputPath, status, progress, error } = result
 
   const savedPercent =
     compressedSize > 0 && originalSize > 0
       ? Math.round(((originalSize - compressedSize) / originalSize) * 100)
       : 0
-
-  const revealInFinder = async () => {
-    if (isTauri() && outputPath) {
-      try {
-        await invoke('reveal_in_finder', { path: outputPath })
-      } catch {
-        // ignore
-      }
-    }
-  }
 
   const copyPath = async () => {
     if (outputPath) {
@@ -339,7 +328,7 @@ function FileRow({
             </div>
             <button
               type="button"
-              disabled={disabled}
+              disabled={disabled||systemBusy}
               onClick={() => onRemove(result.id)}
               className="p-1 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 flex-shrink-0"
             >
@@ -380,25 +369,7 @@ function FileRow({
                       {savedPercent>=0?`节省 ${savedPercent}%`:`体积增加 ${Math.abs(savedPercent)}%`}
                     </span>
                   </div>
-                  {isTauri() ? (
-                    <button
-                      type="button"
-                      onClick={revealInFinder}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-lg hover:bg-blue-700 transition-colors"
-                    >
-                      <FolderOpen className="w-3.5 h-3.5" />
-                      所在文件夹
-                    </button>
-                  ) : (
-                    <a
-                      href={outputPath}
-                      download={`${name.replace(/\.[^.]+$/, '')}_compressed.mp4`}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-lg hover:bg-blue-700 transition-colors"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      下载
-                    </a>
-                  )}
+                  <FileResultActions output={outputPath} name={name.replace(/\.[^.]+$/,'')+'_compressed.mp4'} tool="compress"/>
                 </div>
 
                 <ContinueActions path={outputPath} url={outputPath} name={name.replace(/\.[^.]+$/,'')+'_compressed.mp4'} exclude="compress"/>

@@ -1,3 +1,4 @@
+# Includes unified result open/save actions.
 name: Release macOS Desktop
 on:
   workflow_dispatch:
