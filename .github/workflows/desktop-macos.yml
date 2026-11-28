@@ -95,7 +95,7 @@ jobs:
           app="$PWD/src-tauri/target/release/bundle/macos/轻影.app"
           codesign --verify --deep --strict --verbose=2 "$app"
           node scripts/test-installer.mjs
-          LIGHTVID_UPDATE_ARCHIVE="$PWD/public/downloads/LightVid_1.14.0_aarch64.app.tar.gz" LIGHTVID_UPDATE_MANIFEST="$PWD/public/downloads/latest.json" cargo test --manifest-path src-tauri/Cargo.toml updater_tests::signed_update_rejects_tampering_and_replaces_only_app_bundle -- --exact
+          LIGHTVID_UPDATE_ARCHIVE="$PWD/public/downloads/LightVid_1.15.0_aarch64.app.tar.gz" LIGHTVID_UPDATE_MANIFEST="$PWD/public/downloads/latest.json" cargo test --manifest-path src-tauri/Cargo.toml updater_tests::signed_update_rejects_tampering_and_replaces_only_app_bundle -- --exact
           for engine in ffmpeg yt-dlp node; do
             test -x "$app/Contents/MacOS/$engine"
             if otool -L "$app/Contents/MacOS/$engine" | grep -E '/opt/homebrew|/usr/local/'; then
@@ -121,10 +121,10 @@ jobs:
           pkill -x lightvid
       - uses: actions/upload-artifact@v4
         with:
-          name: LightVid-macOS-1.14.0
+          name: LightVid-macOS-1.15.0
           path: |
-            video-compressor/public/downloads/轻影_1.14.0_aarch64.dmg
-            video-compressor/public/downloads/LightVid_1.14.0_aarch64.pkg
+            video-compressor/public/downloads/轻影_1.15.0_aarch64.dmg
+            video-compressor/public/downloads/LightVid_1.15.0_aarch64.pkg
             video-compressor/public/downloads/LightVid_*.app.tar.gz*
             video-compressor/public/downloads/latest.json
             ${{ runner.temp }}/desktop-launch.png
@@ -133,4 +133,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node scripts/release-notes.mjs > "$RUNNER_TEMP/lightvid-release-notes.md"
-          gh release create v1.14.0 public/downloads/轻影_1.14.0_aarch64.dmg public/downloads/LightVid_1.14.0_aarch64.pkg public/downloads/LightVid_1.14.0_aarch64.app.tar.gz public/downloads/LightVid_1.14.0_aarch64.app.tar.gz.sig public/downloads/latest.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '轻影 1.14.0 · 原生安装向导与安装包清理' --notes-file "$RUNNER_TEMP/lightvid-release-notes.md"
+          gh release create v1.15.0 public/downloads/轻影_1.15.0_aarch64.dmg public/downloads/LightVid_1.15.0_aarch64.pkg public/downloads/LightVid_1.15.0_aarch64.app.tar.gz public/downloads/LightVid_1.15.0_aarch64.app.tar.gz.sig public/downloads/latest.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '轻影 1.15.0 · 桌面工作台与原生安装向导' --notes-file "$RUNNER_TEMP/lightvid-release-notes.md"

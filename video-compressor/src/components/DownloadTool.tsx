@@ -1,3 +1,4 @@
+import WorkbenchPanel from './WorkbenchPanel'
 import './download-tool.css'
 import {useDesktopTask} from '../lib/desktop-tasks'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -169,8 +170,9 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { gui
   const currentJob = jobs.find(job => job.input.sourceUrl === sourceUrl && job.input.mediaUrl === (outputFormat === 'mp3' ? audioSource?.url : current?.url) && (job.input.outputFormat || 'original') === outputFormat && ['queued', 'downloading'].includes(job.status))
   const running = jobs.filter(job => job.status === 'downloading').length
   const waiting = jobs.filter(job => job.status === 'queued').length
+  const historyContent=<div className="download-history">{history.length ? history.map((item) => <button key={item.url} disabled={busy} onClick={() => { setInput(item.url); setData(null); setError(''); setParseMs(null); setPreviewOpen(false); fieldRef.current?.focus() }}><span className="history-item-copy"><strong>{item.title}</strong>{item.timing && <small>解析 {formatElapsed(item.timing.parseMs ?? 0)} · 下载 {formatElapsed(item.timing.downloadMs ?? 0)} · 合计 {formatElapsed(item.timing.totalMs ?? 0)}</small>}</span><small>{item.date}</small><ArrowUpRight size={16} /></button>) : <p>还没有记录，保存第一个视频后会出现在这里。</p>}{history.length > 0 && <button className="quiet-button" onClick={() => saveDownloadHistory([])}>清除记录</button>}</div>
   return (
-    <div className="download-tool">
+    <div className="download-tool"><div className="download-compose">
       <div className="tool-topline"><span><span className={`status-dot ${busy ? 'working' : ''}`} /> {busy ? '正在寻找你的文件' : guided ? '就在这里，粘贴你的链接' : '一个链接，从这里开始'}</span><span>01 / DOWNLOAD</span></div>
       {guided && <span key={guidanceKey} className="sr-only" role="status">请在视频分享链接输入框中粘贴链接。</span>}
       <label className="sr-only" htmlFor="share-link">视频分享链接</label>
@@ -187,7 +189,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { gui
       <p className="download-platforms"><span>主要平台</span><span>抖音 · 小红书 · B站 · 快手 · YouTube · TikTok · X · Instagram</span></p>
       {(busy || parseMs !== null) && <p className="parse-timing" role="status"><Clock3 size={13} />{busy ? '解析中' : error ? '本次解析用时' : '解析完成'} · {formatElapsed(busy ? Math.max(0, clock - parseStarted) : parseMs ?? 0)}</p>}
       {error && <p className="tool-error" role="alert">{error}</p>}
-      {data && <div className="download-result reveal" data-testid="download-result">
+      </div><div className="download-content-panes">{isTauri()&&!data&&!jobs.length&&<div className="download-desktop-empty"><ArrowDown size={30}/><p>粘贴链接，保存视频或 MP3</p></div>}{data && <div className="download-result reveal" data-testid="download-result">
         <div className="result-heading"><span className="eyebrow">{data.platformName} / {data.type === 'image' ? 'IMAGE' : 'MEDIA'}</span><h3 title={data.title}>{data.title || '你的文件已就绪'}</h3>{data.author && <p>{data.author}</p>}</div>
         {data.type === 'image' ? <div className="image-results">{data.images?.map((image, index) => <button key={`${index}-${image.url}`} onClick={() => save(image.url, 'jpg', index)} disabled={jobs.some(job => job.input.sourceUrl === sourceUrl && job.input.index === index && ['queued', 'downloading'].includes(job.status))}><img alt={`图片 ${index + 1}`} src={`/api/proxy?url=${encodeURIComponent(image.url)}`} loading="lazy" /><span><ArrowDown size={15} />保存 {index + 1}</span></button>)}</div> : <>
           <div className="download-output" role="group" aria-label="下载内容"><button aria-pressed={outputFormat === 'original'} onClick={() => setOutputFormat('original')}>{data.type === 'audio' ? '原音频' : '视频'}</button><button aria-pressed={outputFormat === 'mp3'} onClick={() => setOutputFormat('mp3')}>MP3 音频</button><small>{outputFormat === 'mp3' ? '提取音频并生成 MP3 · 本机处理' : '保留原作品格式'}</small></div>
@@ -215,8 +217,8 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { gui
           {job.status === 'error' && <p className="tool-error" role="alert">{job.error}</p>}
         </li>)}</ol>
       </section>}
-      <div className="history-strip"><button className="quiet-button" onClick={() => setShowHistory((v) => !v)} aria-expanded={showHistory}><History size={16} />最近下载<span>{history.length}</span></button><span>仅保存在本机</span></div>
-      {showHistory && <div className="download-history">{history.length ? history.map((item) => <button key={item.url} disabled={busy} onClick={() => { setInput(item.url); setData(null); setError(''); setParseMs(null); setPreviewOpen(false); fieldRef.current?.focus() }}><span className="history-item-copy"><strong>{item.title}</strong>{item.timing && <small>解析 {formatElapsed(item.timing.parseMs ?? 0)} · 下载 {formatElapsed(item.timing.downloadMs ?? 0)} · 合计 {formatElapsed(item.timing.totalMs ?? 0)}</small>}</span><small>{item.date}</small><ArrowUpRight size={16} /></button>) : <p>还没有记录，保存第一个视频后会出现在这里。</p>}{history.length > 0 && <button className="quiet-button" onClick={() => saveDownloadHistory([])}>清除记录</button>}</div>}
+      </div><div className="history-strip"><button className="quiet-button" onClick={() => setShowHistory((v) => !v)} aria-expanded={showHistory}><History size={16} />最近下载<span>{history.length}</span></button><span>仅保存在本机</span></div>
+      {showHistory&&(isTauri()?<WorkbenchPanel title="最近下载" onClose={()=>setShowHistory(false)}>{historyContent}</WorkbenchPanel>:historyContent)}
     </div>
   )
 }

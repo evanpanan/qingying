@@ -150,8 +150,8 @@ export default function Compressor({ active = true }: { active?: boolean }) {
     .reduce((s, r) => s + r.compressedSize, 0)
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-blue-50/30 to-gray-100">
-      <div className="max-w-3xl mx-auto px-5 py-8">
+    <div className="compress-workspace min-h-screen bg-gradient-to-b from-slate-50 via-blue-50/30 to-gray-100">
+      <div className="compress-workspace-inner max-w-3xl mx-auto px-5 py-8">
         {/* Header badge */}
         <div className="text-center mb-6">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-medium border border-blue-100">
@@ -170,7 +170,7 @@ export default function Compressor({ active = true }: { active?: boolean }) {
               .filter((file) => file.type.startsWith('video/') || /\.(mp4|mov|mkv|avi|webm)$/i.test(file.name))
               .map((file) => ({ file, name: file.name, size: file.size })))
           }}
-          className="group cursor-pointer rounded-3xl border-2 border-dashed border-gray-200 bg-white hover:border-blue-400 hover:bg-gradient-to-b hover:from-blue-50/50 hover:to-indigo-50/30 p-10 text-center transition-all duration-300 hover:shadow-xl hover:shadow-blue-500/5 mb-6"
+          className="compress-upload group cursor-pointer rounded-3xl border-2 border-dashed border-gray-200 bg-white hover:border-blue-400 hover:bg-gradient-to-b hover:from-blue-50/50 hover:to-indigo-50/30 p-10 text-center transition-all duration-300 hover:shadow-xl hover:shadow-blue-500/5 mb-6"
         >
           <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center mb-4 shadow-lg shadow-blue-500/30 group-hover:scale-105 transition-transform">
             <Play className="w-7 h-7 text-white" />
@@ -198,7 +198,7 @@ export default function Compressor({ active = true }: { active?: boolean }) {
             />
 
             {/* Action bar */}
-            <div className="sticky bottom-4 z-20 bg-white/90 backdrop-blur rounded-2xl border border-gray-100 shadow-lg p-4 flex items-center justify-between gap-3 mt-5">
+            <div className="compress-actions sticky bottom-4 z-20 bg-white/90 backdrop-blur rounded-2xl border border-gray-100 shadow-lg p-4 flex items-center justify-between gap-3 mt-5">
               <div className="text-sm">
                 <span className="text-gray-500">
                   共 <span className="font-semibold text-gray-700 tabular-nums">{results.length}</span> 个文件
@@ -231,7 +231,7 @@ export default function Compressor({ active = true }: { active?: boolean }) {
             </div>
 
             {/* File list */}
-            <div className="space-y-3 mt-5">
+            <div className="compress-file-list space-y-3 mt-5">
               {results.map((r) => (
                 <FileRow
                   key={r.id}

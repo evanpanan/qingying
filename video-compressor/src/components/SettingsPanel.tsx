@@ -17,7 +17,7 @@ export default function SettingsPanel({
     onChange({ ...settings, ...patch })
 
   return (
-    <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm">
+    <div className="compress-settings bg-white rounded-3xl border border-gray-100 p-6 shadow-sm">
       <div className="flex items-center gap-2 mb-5">
         <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center">
           <Settings2 className="w-4.5 h-4.5 text-blue-600" />
@@ -114,3 +114,4 @@ export default function SettingsPanel({
     </div>
   )
 }
+

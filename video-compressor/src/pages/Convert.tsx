@@ -44,7 +44,7 @@ export default function Converter({ active = true }: { active?: boolean }) {
       }
     } finally { busyRef.current = false; setBusy(false) }
   }
-  return <main className="workspace-page">
+  return <main className="workspace-page convert-page">
     <div className="page-intro reveal"><span className="eyebrow">03 / CONVERT</span><h1>换个格式，<em>继续创作。</em></h1><p>视频格式转换，或只留下你喜欢的声音。</p></div>
     <div className="conversion-layout">
       <section className="studio-panel">
@@ -59,12 +59,13 @@ export default function Converter({ active = true }: { active?: boolean }) {
         <div className="conversion-bottom"><span>{jobs.length ? `${jobs.length} 个文件` : '无需上传到服务器'}</span><button className="primary-button" disabled={busy || !jobs.some((j) => j.state === 'ready' || j.state === 'error')} onClick={() => void start()}>{busy ? <span className="signal-bars"><i /><i /><i /></span> : <ArrowRight size={18} />}{busy ? '转换中' : `转换为 ${format.toUpperCase()}`}</button></div>
       </section>
       <aside className="studio-panel job-panel"><div className="section-label"><span>文件与记录</span><span>{jobs.filter((j) => j.state === 'done').length} / {jobs.length}</span></div>
-        {!jobs.length && <div className="empty-jobs"><FileVideo size={36} /><p>你的文件，会在这里变身。</p><span>完成后可直接保存</span></div>}
+        <div className="conversion-job-list">{!jobs.length && <div className="empty-jobs"><FileVideo size={36} /><p>你的文件，会在这里变身。</p><span>完成后可直接保存</span></div>}
         {jobs.map((job) => <article className="media-job reveal" key={job.id}><div className="job-title"><FileVideo size={19} /><strong title={job.input.name}>{job.input.name}</strong><button className="icon-button" aria-label={`移除 ${job.input.name}`} disabled={busy} onClick={() => { if (job.output?.startsWith('blob:')) URL.revokeObjectURL(job.output); setJobs((old) => old.filter((j) => j.id !== job.id)) }}><X size={16} /></button></div><small>{job.input.size ? formatBytes(job.input.size) : '本地文件'}{job.size ? ` → ${formatBytes(job.size)}` : ''}</small>
           {job.state === 'working' && <><div className={`job-progress ${job.progress === 0 ? 'indeterminate' : ''}`} role="progressbar" aria-label="转换进度" aria-valuenow={job.progress}><span style={{ width: job.progress ? `${job.progress}%` : '30%' }} /></div><small>{job.progress ? `${job.progress}%` : '正在准备转换引擎'}</small></>}
           {job.state === 'error' && <p className="tool-error" role="alert">{job.error}</p>}
           {job.state === 'done' && <div className="job-complete"><span><Check size={16} />{job.name?.split('.').pop()?.toUpperCase()}</span>{isTauri() ? <button className="quiet-button" onClick={() => void invoke('reveal_in_finder', { path: job.output }).catch(() => setError('无法打开目录'))}><FolderOpen size={16} />打开目录</button> : <a className="quiet-button" href={job.output} download={job.name}><ArrowDown size={16} />保存文件</a>}</div>}
         </article>)}
+        </div>
       </aside>
     </div>
   </main>
