@@ -6,6 +6,7 @@ import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { isTauri } from '../lib/env'
 import { identifyPlatform, shareUrl, type DownloadData, type DownloadFormat } from '../lib/media'
+import {errorMessage} from '../lib/error-message'
 import {offerTranscript} from '../lib/transcript'
 import { formatElapsed } from '../lib/download-timing'
 import { downloadMedia } from '../lib/download'
@@ -151,7 +152,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { gui
       }
       setData(result)
     } catch (e) {
-      setError((e as Error).name === 'AbortError' ? '解析超时，请稍后重试或使用桌面版' : (e as Error).message)
+      setError(e instanceof Error && e.name === 'AbortError' ? '解析超时，请稍后重试或使用桌面版' : errorMessage(e, '解析失败，请稍后重试'))
     } finally { clearTimeout(timeout); setParseMs(performance.now() - startedAt); setBusy(false) }
   }
 
