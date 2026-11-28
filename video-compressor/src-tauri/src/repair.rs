@@ -148,7 +148,7 @@ pub struct RepairSpec {
     #[serde(default = "default_true")]
     pub dub: bool,
 }
-fn job_dir(app: &tauri::AppHandle, job: &str) -> Result<PathBuf, String> {
+pub(crate) fn job_dir(app: &tauri::AppHandle, job: &str) -> Result<PathBuf, String> {
     if job.is_empty() || job.len() > 40 || !job.chars().all(|c| c.is_ascii_digit()) {
         return Err("任务编号无效".into());
     }
@@ -422,11 +422,18 @@ pub fn repair_cancel(
     {
         #[cfg(not(windows))]
         {
-            super::media_command("kill")
-                .arg("-TERM")
-                .arg(pid.to_string())
-                .status()
-                .map_err(|e| e.to_string())?;
+            // Link imports start a process group; other repair workers handle TERM themselves.
+            let group = super::media_command("kill")
+                .args(["-TERM", "--", &format!("-{pid}")])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+            if !group.is_ok_and(|s| s.success()) {
+                super::media_command("kill")
+                    .args(["-TERM", &pid.to_string()])
+                    .status()
+                    .map_err(|e| e.to_string())?;
+            }
         }
         #[cfg(windows)]
         {

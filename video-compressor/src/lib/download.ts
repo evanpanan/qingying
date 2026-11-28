@@ -9,6 +9,7 @@ export async function downloadMedia(
   signal: AbortSignal,
   onProgress: (value: number) => void,
   request: typeof fetch = fetch,
+  limit = LIMIT,
 ) {
   const chunks: ArrayBuffer[] = []
   let received = 0, total = 0, validator = '', contentType = ''
@@ -43,7 +44,7 @@ export async function downloadMedia(
           }
           nextValidator ||= version
         } else if (received) { await response.body?.cancel(); throw new Error('资源不再支持分段下载，请重新解析') }
-        if (nextTotal > LIMIT) { await response.body?.cancel(); throw new Error('大于 500 MB 的文件请使用桌面版下载') }
+        if (nextTotal > limit) { await response.body?.cancel(); throw new Error(`大于 ${Math.round(limit/1024/1024)} MB 的文件请使用桌面版处理`) }
         const reader = response.body?.getReader()
         if (!reader) throw new RetryableDownloadError('未收到下载文件')
         const segmentChunks: ArrayBuffer[] = []
@@ -57,7 +58,7 @@ export async function downloadMedia(
             catch (error) { if (signal.aborted) throw error; throw new RetryableDownloadError('媒体传输中断') }
             if (part.done) break
             segment += part.value.byteLength
-            if (received + segment > LIMIT || (expected && segment > expected)) {
+            if (received + segment > limit || (expected && segment > expected)) {
               await reader.cancel(); throw new Error('下载文件大小异常或过大，请使用桌面版')
             }
             segmentChunks.push(part.value.slice().buffer as ArrayBuffer)

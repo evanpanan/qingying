@@ -1,0 +1,13 @@
+import {useState} from 'react'
+import {invoke} from '@tauri-apps/api/core'
+import {save} from '@tauri-apps/plugin-dialog'
+import {writeText} from '@tauri-apps/plugin-clipboard-manager'
+import {FileText,Copy,Download,Check,X} from 'lucide-react'
+import {isTauri} from '../lib/env'
+import {errorMessage} from '../lib/error-message'
+import type {TranscriptResult} from '../lib/transcript'
+export default function LinkTranscript({title,result,busy,progress,status,error,onStop}:{title:string;result:TranscriptResult|null;busy:boolean;progress:number;status:string;error:string;onStop:()=>void}){
+ const [text,setText]=useState<string|null>(null),[copied,setCopied]=useState(false),[actionError,setActionError]=useState('');const content=text??result?.text??''
+ async function exportText(ext:'txt'|'srt'){if(!result)return;const value=ext==='txt'?content:result.srt,name=title.replace(/[\\/:*?"<>|\n\r]/g,'_').slice(0,80)+'.'+ext;try{if(isTauri()){const destination=await save({defaultPath:name,filters:[{name:ext.toUpperCase(),extensions:[ext]}]});if(destination)await invoke('transcript_save',{destination,text:value})}else{const url=URL.createObjectURL(new Blob([value],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}catch(e){setActionError(errorMessage(e))}}
+ return <section className="link-transcript" aria-label="链接文案结果"><div className="link-transcript-heading"><h3><FileText size={16}/>视频文案</h3>{busy&&<button className="quiet-button" onClick={onStop}><X size={14}/>停止</button>}</div><strong title={title}>{title}</strong>{status&&<p role="status">{status}</p>}{busy&&<progress value={progress} max={100} aria-label="文案提取进度"/>}<textarea aria-label="链接提取文案，可编辑" value={content} placeholder={busy?'正在识别视频中的语音…':'提取的文案将显示在这里'} disabled={busy||!result} onChange={e=>setText(e.target.value)}/>{(error||actionError)&&<p role="alert" className="tool-error">{error||actionError}</p>}<div className="link-transcript-actions"><button className="quiet-button" disabled={!result} onClick={async()=>{try{if(isTauri())await writeText(content);else await navigator.clipboard.writeText(content);setCopied(true);setTimeout(()=>setCopied(false),1500)}catch(e){setActionError(errorMessage(e))}}}>{copied?<Check size={15}/>:<Copy size={15}/>}复制文案</button><button className="quiet-button" disabled={!result} onClick={()=>void exportText('txt')}><Download size={15}/>TXT</button><button className="quiet-button" disabled={!result} onClick={()=>void exportText('srt')}><Download size={15}/>SRT 字幕</button></div></section>
+}

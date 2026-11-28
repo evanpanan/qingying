@@ -4,6 +4,7 @@
 mod installer;
 mod library;
 mod repair;
+mod transcript_link;
 mod update_location;
 #[cfg(test)]
 mod updater_tests;
@@ -712,6 +713,7 @@ pub fn run() {
             library::library_save,
             repair::repair_import,
             repair::transcript_save,
+            transcript_link::transcript_link_prepare,
             repair::repair_begin,
             repair::repair_upload,
             repair::enhancement_support,

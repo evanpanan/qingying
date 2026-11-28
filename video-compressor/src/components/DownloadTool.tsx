@@ -1,3 +1,6 @@
+import Select from './Select'
+import LinkTranscript from './LinkTranscript'
+import {rememberTranscript} from '../lib/transcript-history'
 import WorkbenchPanel from './WorkbenchPanel'
 import './download-tool.css'
 import {useDesktopTask} from '../lib/desktop-tasks'
@@ -8,7 +11,7 @@ import { listen } from '@tauri-apps/api/event'
 import { isTauri } from '../lib/env'
 import { identifyPlatform, shareUrl, type DownloadData, type DownloadFormat } from '../lib/media'
 import {errorMessage} from '../lib/error-message'
-import {offerTranscript} from '../lib/transcript'
+import {transcribeLink,type TranscriptResult} from '../lib/transcript'
 import { formatElapsed } from '../lib/download-timing'
 import { downloadMedia } from '../lib/download'
 import { readClipboard } from '../lib/desktop'
@@ -65,6 +68,8 @@ function rememberDownload(job: DownloadJob) {
 }
 
 export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { guidanceKey?: number; onWorkingChange?:(value:boolean)=>void }) {
+  const [transcribing,setTranscribing]=useState(false),[transcript,setTranscript]=useState<TranscriptResult|null>(null),[transcriptStatus,setTranscriptStatus]=useState(''),[transcriptError,setTranscriptError]=useState(''),[transcriptProgress,setTranscriptProgress]=useState(0),[transcriptTitle,setTranscriptTitle]=useState('视频文案'),[resultView,setResultView]=useState<'media'|'transcript'>('media'),[textLanguage,setTextLanguage]=useState('chinese')
+  const transcriptAbort=useRef<AbortController|null>(null)
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -85,8 +90,8 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { gui
   const fieldRef = useRef<HTMLTextAreaElement>(null)
   const platform = identifyPlatform(input)
   const ticking = busy || jobs.some(job => job.status === 'downloading' || job.status === 'queued')
-  useDesktopTask(ticking)
-  const working=busy||Boolean(data)||jobs.some(job=>['downloading','queued'].includes(job.status))
+  useDesktopTask(ticking||transcribing)
+  const working=busy||transcribing||Boolean(transcript)||Boolean(data)||jobs.some(job=>['downloading','queued'].includes(job.status))
   useEffect(()=>onWorkingChange?.(working),[working,onWorkingChange])
   useEffect(() => {
     if (!ticking) return
@@ -94,7 +99,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { gui
     return () => window.clearInterval(timer)
   }, [ticking])
 
-  useEffect(() => () => { requestRef.current?.abort(); queue.cancelAll() }, [queue])
+  useEffect(() => () => { requestRef.current?.abort(); transcriptAbort.current?.abort(); queue.cancelAll() }, [queue])
   useEffect(() => subscribeDownloadHistory(() => setHistory(loadDownloadHistory())), [])
 
   useEffect(() => {
@@ -118,7 +123,8 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { gui
   }, [guidanceKey])
 
   async function parse() {
-    if (busy) return
+    if (busy||transcribing) return
+    setResultView('media')
     setError('')
     setParseMs(null)
     let url: string
@@ -157,6 +163,13 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { gui
     } finally { clearTimeout(timeout); setParseMs(performance.now() - startedAt); setBusy(false) }
   }
 
+  async function extractText(sourceInput=input){
+    if(busy||transcribing)return
+    let source:string;try{source=shareUrl(sourceInput)}catch(e){setError(errorMessage(e));return}
+    const c=new AbortController();transcriptAbort.current=c;setTranscribing(true);setTranscript(null);setTranscriptError('');setTranscriptStatus('正在解析视频链接…');setTranscriptProgress(1);setTranscriptTitle('视频文案');setResultView('transcript');setError('')
+    try{const value=await transcribeLink(source,textLanguage,c.signal,(n,text)=>{setTranscriptProgress(n);setTranscriptStatus(text)});c.signal.throwIfAborted();setTranscript(value.result);setTranscriptTitle(value.title);setTranscriptProgress(100);setTranscriptStatus(rememberTranscript(value.title,value.result)?'文案已提取，已保存在最近文案':'文案已提取，请复制或导出保存')}catch(e){setTranscriptError(c.signal.aborted?'已停止提取':errorMessage(e));setTranscriptStatus('')}finally{setTranscribing(false)}
+  }
+
   function save(url?: string, ext = 'mp4', index?: number) {
     if (!data) return
     const native = isTauri()
@@ -178,24 +191,24 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { gui
       <label className="sr-only" htmlFor="share-link">视频分享链接</label>
       <div className={`link-field ${busy ? 'scanning' : ''}`} data-guided={guided ? 'true' : 'false'}>
         <Link2 size={22} />
-        <textarea id="share-link" ref={fieldRef} value={input} disabled={busy} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void parse() } }} placeholder="粘贴视频链接，或整段分享文案…" rows={2} />
-        {input && !busy && <button className="icon-button" aria-label="清空链接" onClick={() => { setInput(''); setData(null); setError(''); setParseMs(null); setPreviewOpen(false); fieldRef.current?.focus() }}><X size={18} /></button>}
+        <textarea id="share-link" ref={fieldRef} value={input} disabled={busy||transcribing} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void parse() } }} placeholder="粘贴视频链接，或整段分享文案…" rows={2} />
+        {input && !busy && !transcribing && <button className="icon-button" aria-label="清空链接" onClick={() => { setInput(''); setData(null); setTranscript(null); setTranscriptError(''); setTranscriptStatus(''); setResultView('media'); setError(''); setParseMs(null); setPreviewOpen(false); fieldRef.current?.focus() }}><X size={18} /></button>}
       </div>
       <div className="tool-actions">
-        <button className="primary-button" disabled={busy} onClick={() => void parse()}>{busy ? <span className="signal-bars"><i /><i /><i /></span> : <ArrowDown size={18} />}{busy ? '正在解析' : '解析并下载'}</button>
-        <button className="quiet-button" disabled={busy} onClick={async () => { try { setInput(await readClipboard()); fieldRef.current?.focus() } catch { setError('未允许读取剪贴板，请直接粘贴链接') } }}><Clipboard size={16} />粘贴</button>
+        <button className="primary-button" disabled={busy||transcribing} onClick={() => void parse()}>{busy ? <span className="signal-bars"><i /><i /><i /></span> : <ArrowDown size={18} />}{busy ? '正在解析' : '解析并下载'}</button>
+        <button className="secondary-button extract-link-button" disabled={busy||transcribing} onClick={()=>void extractText()}><FileText size={16}/>{transcribing?'正在提取文案…':'提取文案'}</button><div className="link-text-language"><Select aria-label="文案语言" value={textLanguage} disabled={busy||transcribing} onChange={e=>setTextLanguage(e.target.value)}><option value="chinese">中文</option><option value="english">英文</option></Select></div><button className="quiet-button" disabled={busy||transcribing} onClick={async () => { try { setInput(await readClipboard()); fieldRef.current?.focus() } catch { setError('未允许读取剪贴板，请直接粘贴链接') } }}><Clipboard size={16} />粘贴</button>
         <span className="detected-platform">{platform?.name || '自动识别平台'}</span>
       </div>
       <p className="download-platforms"><span>主要平台</span><span>抖音 · 小红书 · B站 · 快手 · YouTube · TikTok · X · Instagram</span></p>
       {(busy || parseMs !== null) && <p className="parse-timing" role="status"><Clock3 size={13} />{busy ? '解析中' : error ? '本次解析用时' : '解析完成'} · {formatElapsed(busy ? Math.max(0, clock - parseStarted) : parseMs ?? 0)}</p>}
       {error && <p className="tool-error" role="alert">{error}</p>}
-      </div><div className="download-content-panes">{isTauri()&&!data&&!jobs.length&&<div className="download-desktop-empty"><ArrowDown size={30}/><p>粘贴链接，保存视频或 MP3</p></div>}{data && <div className="download-result reveal" data-testid="download-result">
+      {data&&(transcript||transcribing||transcriptError)&&<div className="download-result-tabs" role="group" aria-label="解析结果类型"><button aria-pressed={resultView==='media'} onClick={()=>setResultView('media')}>下载结果</button><button aria-pressed={resultView==='transcript'} onClick={()=>setResultView('transcript')}>视频文案</button></div>}</div><div className="download-content-panes">{resultView==='transcript'&&<LinkTranscript key={transcribing?'working':transcriptTitle} title={transcriptTitle} result={transcript} busy={transcribing} progress={transcriptProgress} status={transcriptStatus} error={transcriptError} onStop={()=>transcriptAbort.current?.abort()}/>}{isTauri()&&!data&&!jobs.length&&resultView==='media'&&<div className="download-desktop-empty"><ArrowDown size={30}/><p>粘贴链接，保存视频或 MP3</p></div>}{data && resultView==='media' && <div className="download-result reveal" data-testid="download-result">
         <div className="result-heading"><span className="eyebrow">{data.platformName} / {data.type === 'image' ? 'IMAGE' : 'MEDIA'}</span><h3 title={data.title}>{data.title || '你的文件已就绪'}</h3>{data.author && <p>{data.author}</p>}</div>
         {data.type === 'image' ? <div className="image-results">{data.images?.map((image, index) => <button key={`${index}-${image.url}`} onClick={() => save(image.url, 'jpg', index)} disabled={jobs.some(job => job.input.sourceUrl === sourceUrl && job.input.index === index && ['queued', 'downloading'].includes(job.status))}><img alt={`图片 ${index + 1}`} src={`/api/proxy?url=${encodeURIComponent(image.url)}`} loading="lazy" /><span><ArrowDown size={15} />保存 {index + 1}</span></button>)}</div> : <>
           <div className="download-output" role="group" aria-label="下载内容"><button aria-pressed={outputFormat === 'original'} onClick={() => setOutputFormat('original')}>{data.type === 'audio' ? '原音频' : '视频'}</button><button aria-pressed={outputFormat === 'mp3'} onClick={() => setOutputFormat('mp3')}>MP3 音频</button><small>{outputFormat === 'mp3' ? '提取音频并生成 MP3 · 本机处理' : '保留原作品格式'}</small></div>
           {outputFormat !== 'mp3' && !isTauri() && formats.length > 1 && <div className="format-choices">{formats.map((f, index) => <button key={f.id} className={index === selected ? 'selected' : ''} onClick={() => setSelected(index)}>{f.label}</button>)}</div>}
           <div className="result-actions">
-          <button className="quiet-button" onClick={()=>offerTranscript({url:sourceUrl,title:data.title||'视频',mediaUrl:audioSource?.url||current?.url})}><FileText size={16}/>提取文案</button>
+          <button className="quiet-button" disabled={transcribing} onClick={()=>void extractText(sourceUrl)}><FileText size={16}/>提取文案</button>
           {!isTauri() && current && <button className="quiet-button preview-toggle" aria-expanded={previewOpen} aria-controls="download-preview" onClick={() => setPreviewOpen(value => !value)}>{previewOpen ? <ChevronUp size={16} /> : <Play size={16} />}{previewOpen ? '收起预览' : data.type === 'audio' || current.audioOnly ? '试听音频' : '预览视频'}</button>}
           <button className="primary-button" disabled={Boolean(currentJob)} onClick={() => save(current?.url, current?.ext)}><ArrowDown size={18} />{currentJob ? currentJob.status === 'queued' ? '已加入下载队列' : `下载中${currentJob.progress !== null ? ` ${currentJob.progress}%` : ''}` : outputFormat === 'mp3' ? '保存 MP3 音频' : isTauri() ? data.type === 'audio' ? '保存音频' : '保存完整视频 · 最高 1080p' : `保存 ${current?.label || '文件'}`}</button>
           </div>
