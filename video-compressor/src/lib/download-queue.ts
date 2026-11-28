@@ -75,8 +75,6 @@ export class DownloadQueue {
   cancel(id: string) {
     const job = this.jobs.find(item => item.id === id)
     if (!job || !['queued', 'downloading'].includes(job.status)) return
-    // The native command cannot cancel an already running process.
-    if (job.input.native && job.status === 'downloading') return
     const finishedAt = this.now()
     this.patch(id, { status: 'cancelled', progress: null, finishedAt, timing: this.timing(job, finishedAt) })
     this.active.get(id)?.abort()

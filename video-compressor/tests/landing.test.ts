@@ -28,12 +28,11 @@ test('从链接开始引导到输入框，不是桌面锚点滚动', () => {
   assert.match(tool, /role="status"/)
 })
 
-test('两排反向自动流动，没有播放控制且尊重系统动画偏好', () => {
+test('紧凑单排自动流动，没有播放控制且尊重系统动画偏好', () => {
   const carousel = source('src/components/PlatformCarousel.tsx')
   assert.match(carousel, /embla-carousel-react/)
   assert.match(carousel, /embla-carousel-auto-scroll/)
   assert.match(carousel, /direction="forward"/)
-  assert.match(carousel, /direction="backward"/)
   assert.match(carousel, /!hovered && !focused/)
   assert.match(carousel, /onFocusCapture=/)
   for (const file of ['src/components/HeroRibbon.tsx', 'src/components/PlatformCarousel.tsx']) {

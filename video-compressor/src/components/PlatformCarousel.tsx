@@ -61,9 +61,9 @@ export default function PlatformCarousel({ items, searching = false, onChoose }:
 }) {
   return <div className="platform-carousel" role="region" aria-label="代表性视频平台">
     {searching ? <div className="platform-search-results">{items.slice(0, 8).map((platform, index) => <PlatformTile key={platform.name} platform={platform} index={index} onChoose={onChoose} />)}</div> : <>
-      <PlatformRow items={items.slice(0, 4)} direction="forward" onChoose={onChoose} />
-      <PlatformRow items={items.slice(4, 8)} direction="backward" onChoose={onChoose} />
+      <PlatformRow items={items} direction="forward" onChoose={onChoose} />
     </>}
-    <span className="carousel-caption"><span className="chip-dot" />{searching ? `找到 ${items.length} 个平台${items.length > 8 ? ' · 展示前 8 项' : ''}` : '精选平台 · 自动流动 · 可拖动浏览'} · 更多网站直接粘贴链接</span>
+    <span className="carousel-caption"><span className="chip-dot" />{searching ? `找到 ${items.length} 个平台${items.length > 8 ? ' · 展示前 8 项' : ''}` : '主要平台 · 拖动浏览'} · 更多网站直接粘贴链接</span>
   </div>
 }
+

@@ -14,22 +14,25 @@ let jobQueue: Promise<unknown> = Promise.resolve()
 /**
  * Lazily load the FFmpeg.wasm instance.
  */
-async function getFfmpeg(): Promise<FFmpeg> {
+async function getFfmpeg(signal?:AbortSignal): Promise<FFmpeg> {
   if (ffmpegInstance) return ffmpegInstance
   if (isLoading) {
     // Wait for the ongoing load.
     while (isLoading) {
+      signal?.throwIfAborted()
       await new Promise((r) => setTimeout(r, 100))
     }
     if (ffmpegInstance) return ffmpegInstance
   }
 
+  signal?.throwIfAborted()
   isLoading = true
   try {
     const ffmpeg = new FFmpeg()
 
     const baseURL = new URL(FFMPEG_CORE_URL + '/', window.location.href).href
     const controller = new AbortController()
+    const cancelLoad=()=>controller.abort();signal?.addEventListener('abort',cancelLoad,{once:true})
     const timer = setTimeout(() => controller.abort(new Error('视频处理内核加载超时，请刷新页面后重试')), 45000)
     try {
       await ffmpeg.load({
@@ -40,7 +43,7 @@ async function getFfmpeg(): Promise<FFmpeg> {
     } catch (error) {
       ffmpeg.terminate()
       throw error
-    } finally { clearTimeout(timer) }
+    } finally { clearTimeout(timer);signal?.removeEventListener('abort',cancelLoad) }
 
 
     ffmpegInstance = ffmpeg
@@ -79,6 +82,7 @@ export async function compressVideoWasm(
   file: File,
   settings: CompressionSettings,
   onProgress: (progress: number) => void,
+  signal?: AbortSignal,
 ): Promise<{ blob: Blob; originalSize: number; compressedSize: number }> {
   const args: string[] = [
     '-c:v',
@@ -100,26 +104,30 @@ export async function compressVideoWasm(
     args.push('-vf', scale)
   }
 
-  const blob = await runWasmJob(file, 'mp4', args, onProgress)
+  const blob = await runWasmJob(file, 'mp4', args, onProgress, signal)
   return { blob, originalSize: file.size, compressedSize: blob.size }
 }
 
-export function convertVideoWasm(file: File, format: OutputFormat, onProgress: (value: number) => void) {
+export function convertVideoWasm(file: File, format: OutputFormat, onProgress: (value: number) => void, signal?: AbortSignal) {
   const option = FORMATS.find((item) => item.id === format)!
-  return runWasmJob(file, format, option.args, onProgress)
+  return runWasmJob(file, format, option.args, onProgress, signal)
 }
 
-function runWasmJob(file: File, format: OutputFormat, args: string[], onProgress: (value: number) => void): Promise<Blob> {
+function runWasmJob(file: File, format: OutputFormat, args: string[], onProgress: (value: number) => void, signal?: AbortSignal): Promise<Blob> {
   // 一个引擎只执行一个任务，防止切换工具后同时覆盖虚拟文件。
-  const job = jobQueue.then(() => executeJob(file, format, args, onProgress))
+  const job = jobQueue.then(() => executeJob(file, format, args, onProgress, signal))
   jobQueue = job.catch(() => undefined)
   return job
 }
 
-async function executeJob(file: File, format: OutputFormat, args: string[], onProgress: (value: number) => void) {
+async function executeJob(file: File, format: OutputFormat, args: string[], onProgress: (value: number) => void, signal?: AbortSignal) {
   if (file.size > 500 * 1024 * 1024) throw new Error('超过 500 MB 的文件请使用桌面版处理')
+  signal?.throwIfAborted()
   onProgress(0)
-  const ffmpeg = await getFfmpeg()
+  const ffmpeg = await getFfmpeg(signal)
+  signal?.throwIfAborted()
+  const stop=()=>{ffmpeg.terminate();if(ffmpegInstance===ffmpeg)ffmpegInstance=null}
+  signal?.addEventListener('abort',stop,{once:true})
   const inputName = `input.${file.name.split('.').pop()?.replace(/[^a-z0-9]/gi, '') || 'mp4'}`
   const outputName = `output.${format}`
   let durationSec = 0
@@ -151,6 +159,7 @@ async function executeJob(file: File, format: OutputFormat, args: string[], onPr
     await ffmpeg.writeFile(inputName, await fetchFile(file))
     const code = await ffmpeg.exec(['-y', '-i', inputName, ...args, outputName])
     if (code !== 0) throw new Error('转换失败，请检查源文件是否可播放，提取音频时请确认文件含音轨')
+    signal?.throwIfAborted()
     const data = await ffmpeg.readFile(outputName)
     if (!(data instanceof Uint8Array) || !data.byteLength) throw new Error('输出文件为空')
     const buffer = new ArrayBuffer(data.byteLength)
@@ -159,6 +168,7 @@ async function executeJob(file: File, format: OutputFormat, args: string[], onPr
     onProgress(100)
     return blob
   } finally {
+    signal?.removeEventListener('abort',stop)
     ffmpeg.off('log', onLog)
     await Promise.all([ffmpeg.deleteFile(inputName).catch(() => undefined), ffmpeg.deleteFile(outputName).catch(() => undefined)])
   }
@@ -171,8 +181,8 @@ export function withWasmEngine<T>(task: (ffmpeg: FFmpeg) => Promise<T>): Promise
   jobQueue = job.catch(() => undefined)
   return job
 }
-export function repairVideoWasm(file: File, args: string[], onProgress: (value: number) => void) {
-  return runWasmJob(file, 'mp4', args, onProgress).catch((error: unknown) => {
+export function repairVideoWasm(file: File, args: string[], onProgress: (value: number) => void, signal?: AbortSignal) {
+  return runWasmJob(file, 'mp4', args, onProgress, signal).catch((error: unknown) => {
     if (error instanceof Error && error.message.startsWith('转换失败')) throw new Error('修补失败，请检查选区是否覆盖在画面内；不兼容的格式可先转换为 MP4')
     throw error
   })

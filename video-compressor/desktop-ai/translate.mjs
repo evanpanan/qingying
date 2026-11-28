@@ -9,7 +9,7 @@ import {prepareTranslationModels} from './translation-cache.mjs'
 import {runRepair,launch} from './repair.mjs'
 function emit(progress,text,meta={}){process.stdout.write(JSON.stringify({progress,text,...meta})+'\n')}
 async function run(ffmpeg,args){const task=launch(ffmpeg,args);task.child.stdin.end();task.child.stdout.resume();await task.done}
-const dims=(width,height)=>{const ratio=Math.min(1,1280/width,720/height);return {width:Math.max(2,Math.floor(width*ratio/2)*2),height:Math.max(2,Math.floor(height*ratio/2)*2)}}
+const dims=(width,height)=>{return {width:Math.max(2,Math.ceil(width/2)*2),height:Math.max(2,Math.ceil(height/2)*2)}}
 export function translationSegments(start,end,seconds=60){if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||!Number.isFinite(seconds)||seconds<=0)throw Error('请选择有效的起止时间');const parts=[];for(let from=start;from<end-.00001;from+=seconds)parts.push({start:from,end:Math.min(end,from+seconds),offset:from-start});return parts}
 function listEntry(path,duration){return `file '${path.replace(/'/g,"'\\''")}'\nduration ${duration.toFixed(6)}\n`}
 async function speechSegment(spec,dir,progress){
@@ -25,7 +25,7 @@ async function renderSegment(spec,dir,rows,videoSource,videoStart){
  for(let i=0;i<rows.length;i++){const {font,lines,height:ch}=captionLayout(rows[i].text,width),svg=`<svg width="${width}" height="${ch}" xmlns="http://www.w3.org/2000/svg"><text x="50%" font-family="sans-serif" font-weight="600" font-size="${font}" text-anchor="middle" fill="white" stroke="#101710" stroke-width="${Math.max(3,font*.14)}" stroke-linejoin="round" paint-order="stroke fill">${lines.map((line,n)=>`<tspan x="50%" y="${8+font+n*font*1.4}">${escape(line)}</tspan>`).join('')}</text></svg>`;const name=join(dir,`caption-${i}.png`);await sharp(Buffer.from(svg)).png().toFile(name);args.push('-threads','1','-i',name)}
  const repair=spec.removeRegions&&spec.repairMethod!=='ai'?await repairFilters(spec,width,height,spec.regions,spec.start):undefined
  const graph=compositeFilter(width,height,spec.removeRegions&&spec.repairMethod!=='ai'?spec.regions:[],rows,spec.start,repair)
- await run(spec.ffmpeg,[...args,'-filter_complex_threads','1','-filter_complex',graph.filter,'-map',graph.label,'-an','-t',String(spec.end-spec.start),'-r','24','-c:v','libx264','-threads','4','-crf','22','-preset','fast','-pix_fmt','yuv420p','-sn','-movflags','+faststart',join(dir,'segment.mp4')])
+ await run(spec.ffmpeg,[...args,'-filter_complex_threads','1','-filter_complex',graph.filter,'-map',graph.label,'-an','-t',String(spec.end-spec.start),'-c:v','libx264','-threads','4','-crf','22','-preset','fast','-pix_fmt','yuv420p','-sn','-movflags','+faststart',join(dir,'segment.mp4')])
 }
 export async function translateNative(input){
  const spec={...input,subtitles:input.subtitles!==false,dub:input.dub!==false},parts=translationSegments(spec.start,spec.end),duration=spec.end-spec.start

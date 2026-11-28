@@ -21,7 +21,7 @@ export async function translationEngine({node=false,cacheDir,progress=()=>{},dub
  if(!node){env.backends.onnx.wasm.numThreads=1;env.backends.onnx.wasm.wasmPaths='/speech-runtime/'}
  const percents=new Map()
  const callback=item=>{if(item.status==='progress'){const percent=Math.floor((item.progress||0)/5)*5;if(percents.get(item.file)!==percent){percents.set(item.file,percent);progress(`正在准备本机模型 · ${item.file||''} ${percent}%`)}}}
- progress('首次使用正在准备语音翻译模型…')
+ progress('首次使用正在准备语音模型…')
  const asr=engine?.asr||await pipeline('automatic-speech-recognition',WHISPER.id,{revision:WHISPER.revision,dtype:'q8',device:node?'cpu':'wasm',progress_callback:callback,session_options:{intraOpNumThreads:4}})
  engine={asr,tts:engine?.tts||null};if(!dub)return engine
  const {KokoroTTS}=await import('kokoro-js')

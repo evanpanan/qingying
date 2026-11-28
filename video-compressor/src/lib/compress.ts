@@ -90,6 +90,7 @@ export async function compressVideo(
   outputHint: string,
   settings: CompressionSettings,
   onProgress: (progress: number) => void,
+  signal?: AbortSignal,
 ): Promise<CompressResult> {
   if (isTauri()) {
     const tauriResult = await compressVideoTauri(
@@ -97,9 +98,10 @@ export async function compressVideo(
       outputHint,
       settings,
       onProgress,
+      signal,
     )
     return {
-      output: outputHint,
+      output: tauriResult.outputPath,
       originalSize: tauriResult.originalSize,
       compressedSize: tauriResult.compressedSize,
     }
@@ -110,6 +112,7 @@ export async function compressVideo(
     input.file as File,
     settings,
     onProgress,
+    signal,
   )
   const url = URL.createObjectURL(wasmResult.blob)
   return {
@@ -121,3 +124,4 @@ export async function compressVideo(
 }
 
 export { formatBytes, deriveOutputPath }
+

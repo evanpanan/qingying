@@ -1,3 +1,6 @@
+import ContinueActions from './ContinueActions'
+import TaskTiming from './TaskTiming'
+import {useToolSource} from '../lib/tool-source'
 import {useDesktopTask} from '../lib/desktop-tasks'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
@@ -41,10 +44,10 @@ export default function Compressor({ active = true }: { active?: boolean }) {
   const [settings, setSettings] = useState<CompressionSettings>(DEFAULT_SETTINGS)
   const [results, setResults] = useState<FileState[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
-  useDesktopTask(isProcessing)
+  useDesktopTask(isProcessing,'compress','视频压缩',results.find(r=>r.status==='processing')?.progress)
   const inputMapRef = useRef<Map<string, CompressInput>>(new Map())
   const objectUrlsRef = useRef<string[]>([])
-  const processingRef = useRef(false)
+  const processingRef = useRef(false),abort=useRef<AbortController|null>(null)
   useEffect(() => () => objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url)), [])
 
   const addInputs = useCallback((inputs: CompressInput[]) => {
@@ -58,6 +61,8 @@ export default function Compressor({ active = true }: { active?: boolean }) {
   }, [])
   useDesktopVideoDrop(active && !isProcessing, addInputs,{tool:'compress'})
 
+  useToolSource('compress',active&&!isProcessing,source=>addInputs([source]))
+  useEffect(()=>()=>abort.current?.abort(),[])
   const handlePickFiles = useCallback(async () => {
     const inputs = await pickVideoFiles()
     if (!inputs || inputs.length === 0) return
@@ -98,10 +103,12 @@ export default function Compressor({ active = true }: { active?: boolean }) {
     if (processingRef.current) return
     processingRef.current = true
     setIsProcessing(true)
+    const controller=new AbortController();abort.current=controller
 
-    const pending = results.filter((r) => r.status === 'pending')
+    const pending = results.filter((r) => r.status === 'pending'||r.status==='error')
 
     for (const item of pending) {
+      if(controller.signal.aborted)break
       const input = inputMapRef.current.get(item.id)
       if (!input) continue
 
@@ -121,6 +128,7 @@ export default function Compressor({ active = true }: { active?: boolean }) {
           outputHint,
           settings,
           (progress) => updateResult(item.id, { progress }),
+          controller.signal,
         )
         if (result.output.startsWith('blob:')) objectUrlsRef.current.push(result.output)
 
@@ -134,7 +142,7 @@ export default function Compressor({ active = true }: { active?: boolean }) {
       } catch (err) {
         updateResult(item.id, {
           status: 'error',
-          error: err instanceof Error ? err.message : String(err),
+          error: controller.signal.aborted?'已停止，可重新处理':err instanceof Error ? err.message : String(err),
         })
       }
     }
@@ -143,7 +151,7 @@ export default function Compressor({ active = true }: { active?: boolean }) {
     processingRef.current = false
   }, [results, settings, updateResult])
 
-  const hasPending = results.some((r) => r.status === 'pending')
+  const hasPending = results.some((r) => r.status === 'pending'||r.status==='error')
   const totalOriginal = results.reduce((s, r) => s + r.originalSize, 0)
   const totalCompressed = results
     .filter((r) => r.status === 'done')
@@ -197,6 +205,7 @@ export default function Compressor({ active = true }: { active?: boolean }) {
               disabled={isProcessing}
             />
 
+            {isProcessing&&<div className="processing-controls"><TaskTiming busy={isProcessing} progress={results.find(r=>r.status==='processing')?.progress||0}/><button className="quiet-button" onClick={()=>abort.current?.abort()}>停止压缩</button></div>}
             {/* Action bar */}
             <div className="compress-actions sticky bottom-4 z-20 bg-white/90 backdrop-blur rounded-2xl border border-gray-100 shadow-lg p-4 flex items-center justify-between gap-3 mt-5">
               <div className="text-sm">
@@ -368,7 +377,7 @@ function FileRow({
                     <CheckCircle2 className="w-4 h-4 text-green-500" />
                     <span className="text-green-700 font-medium">完成</span>
                     <span className="bg-green-50 text-green-700 text-xs font-semibold px-2 py-0.5 rounded-full tabular-nums">
-                      -{savedPercent}%
+                      {savedPercent>=0?`节省 ${savedPercent}%`:`体积增加 ${Math.abs(savedPercent)}%`}
                     </span>
                   </div>
                   {isTauri() ? (
@@ -378,7 +387,7 @@ function FileRow({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-lg hover:bg-blue-700 transition-colors"
                     >
                       <FolderOpen className="w-3.5 h-3.5" />
-                      在访达中显示
+                      所在文件夹
                     </button>
                   ) : (
                     <a
@@ -392,6 +401,7 @@ function FileRow({
                   )}
                 </div>
 
+                <ContinueActions path={outputPath} url={outputPath} name={name.replace(/\.[^.]+$/,'')+'_compressed.mp4'} exclude="compress"/>
                 {isTauri() && displayDir && (
                   <div className="flex items-center gap-2 bg-gray-50 rounded-lg px-2.5 py-1.5">
                     <span className="text-xs text-gray-500 truncate flex-1 font-mono">

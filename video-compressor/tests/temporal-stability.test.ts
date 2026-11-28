@@ -1,0 +1,4 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {stabilizeRepair} from '../desktop-ai/temporal-stability.mjs'
+test('静止背景只稳定实际修补像素，运动背景不拖影，选区外保持原样',()=>{const width=20,height=20,source=Buffer.alloc(width*height*3,80),previous=Buffer.from(source),result=Buffer.from(source),old=Buffer.from(source),region={x:.25,y:.25,width:.5,height:.5};for(let y=5;y<15;y++)for(let x=5;x<15;x++)for(let c=0;c<3;c++){result[(y*width+x)*3+c]=120;old[(y*width+x)*3+c]=100}const fixed=stabilizeRepair(source,Buffer.from(result),previous,old,width,height,[region]);assert.equal(fixed[(10*width+10)*3],117);assert.equal(fixed[0],80);assert.deepEqual(stabilizeRepair(Buffer.alloc(source.length,120),Buffer.from(result),previous,old,width,height,[region]),result);assert.deepEqual(stabilizeRepair(source,Buffer.from(result),null,null,width,height,[region]),result)})

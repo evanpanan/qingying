@@ -84,19 +84,19 @@ test('取消排队及活动下载不计成功，不能在取消尚未结束时�
   assert.equal(completed.length, 2)
 })
 
-test('原生任务 ID 独立，运行中不伪装取消，排队原生任务可取消', async () => {
+test('原生任务 ID 独立，运行中和排队任务均能通知取消', async () => {
   const { queue, pending, started, completed } = harness()
   const first = queue.enqueue(input('native-one', true)), second = queue.enqueue(input('native-two', true)), third = queue.enqueue(input('native-waiting', true))
   assert.notEqual(first, second)
   queue.cancel(first)
   queue.cancel(third)
-  assert(!pending.get(first)!.signal.aborted)
-  assert.equal(queue.getSnapshot().find(job => job.id === first)?.status, 'downloading')
+  assert(pending.get(first)!.signal.aborted)
+  assert.equal(queue.getSnapshot().find(job => job.id === first)?.status, 'cancelled')
   pending.get(first)!.resolve('/Downloads/native-one.webm')
   pending.get(second)!.resolve('/Downloads/native-two.webm')
   await settle()
   assert.equal(started.length, 2)
-  assert.equal(completed.length, 2)
+  assert.equal(completed.length, 1)
 })
 
 

@@ -3,6 +3,8 @@
 
 mod installer;
 mod library;
+mod storage;
+mod output_file;
 mod repair;
 mod transcript_link;
 mod update_location;
@@ -22,8 +24,8 @@ fn media_command(path: impl AsRef<std::ffi::OsStr>) -> Command {
         use std::os::windows::process::CommandExt;
         command.creation_flags(0x08000000);
     }
-    #[cfg(not(target_os = "windows"))]
-    let _ = &mut command;
+    #[cfg(unix)]
+    {use std::os::unix::process::CommandExt;command.process_group(0);}
     command
 }
 
@@ -191,6 +193,9 @@ fn process_video(
         .map_err(|e| format!("无法读取输入文件: {e}"))?
         .len();
 
+    let output_path = output_file::reserve(std::path::Path::new(&output_path)).map_err(|e|format!("无法创建输出文件：{e}"))?.to_string_lossy().to_string();
+    let mut pending_output=output_file::Pending(PathBuf::from(&output_path),false);
+    // Output is a new, exclusively reserved file owned by this task.
     // Build ffmpeg arguments.
     let mut args: Vec<String> = vec![
         "-y".to_string(),
@@ -232,7 +237,7 @@ fn process_video(
             "mp3" => vec!["-vn", "-c:a", "libmp3lame", "-b:a", "192k"],
             _ => return Err("不支持的输出格式".into()),
         };
-        args = vec!["-n".into(), "-i".into(), input_path.clone()];
+        args = vec!["-y".into(), "-i".into(), input_path.clone()];
         args.extend(codec_args.into_iter().map(String::from));
         args.extend(["-progress".into(), "pipe:1".into(), "-nostats".into()]);
     }
@@ -255,6 +260,8 @@ fn process_video(
         .spawn()
         .map_err(|e| format!("启动 FFmpeg 失败: {e}"))?;
 
+    app.state::<repair::Jobs>().0.lock().map_err(|_|"任务状态异常")?.insert(task_id.clone(),child.id());
+    let _=app.emit("compress-progress",ProgressPayload{task_id:task_id.clone(),progress:0});
     let stdout = child.stdout.take().ok_or("无法获取 FFmpeg 输出")?;
 
     let app_clone = app.clone();
@@ -298,18 +305,22 @@ fn process_video(
         .wait()
         .map_err(|e| format!("等待 FFmpeg 完成失败: {e}"))?;
 
+    let _ = app.state::<repair::Jobs>().0.lock().map(|mut jobs|jobs.remove(&task_id));
     reader_handle
         .join()
         .map_err(|_| "进度读取线程异常退出".to_string())?;
 
     if !status.success() {
-        return Err(format!("FFmpeg 压缩失败 (退出码: {:?})", status.code()));
+        let _ = std::fs::remove_file(&output_path);
+        return Err(format!("处理已停止或失败 (退出码: {:?})", status.code()));
     }
 
     let compressed_size = std::fs::metadata(&output_path)
         .map_err(|e| format!("无法读取输出文件: {e}"))?
         .len();
 
+    let _=app.asset_protocol_scope().allow_file(&output_path);
+    pending_output.1=true;
     Ok(CompressionResult {
         output_path,
         original_size,
@@ -542,6 +553,8 @@ async fn native_download(
             .stderr(Stdio::null())
             .spawn()
             .map_err(|e| format!("启动下载失败：{e}"))?;
+        app.state::<repair::Jobs>().0.lock().map_err(|_|"任务状态异常")?.insert(task_id.clone(),child.id());
+        let _=app.emit("download-progress",ProgressPayload{task_id:task_id.clone(),progress:1});
         let stdout = child.stdout.take().ok_or("无法读取下载进度")?;
         let mut path = None;
         for line in BufReader::new(stdout).lines().map_while(Result::ok) {
@@ -561,6 +574,7 @@ async fn native_download(
             }
         }
         let status = child.wait().map_err(|e| e.to_string())?;
+        let _=app.state::<repair::Jobs>().0.lock().map(|mut jobs|jobs.remove(&task_id));
         if !status.success() {
             return Err("下载失败，可能受到平台登录或访问限制，请换一条公开链接重试".into());
         }
@@ -572,6 +586,7 @@ async fn native_download(
                 progress: 100,
             },
         );
+        let _=app.asset_protocol_scope().allow_file(&path);
         if let Ok(canonical) = PathBuf::from(&path).canonicalize() {
             if let Ok(mut allowed) = app.state::<repair::DroppedFiles>().0.lock() {
                 allowed.insert(canonical);
@@ -708,6 +723,9 @@ pub fn run() {
             installer::installer_trash,
             update_location::update_location,
             update_location::update_open_applications,
+            storage::storage_usage,
+            storage::storage_clear_models,
+            library::library_remove,
             library::library_list,
             library::library_action,
             library::library_save,
@@ -719,6 +737,7 @@ pub fn run() {
             repair::enhancement_support,
             repair::repair_run,
             repair::repair_cancel,
+            repair::media_cancel_all,
             repair::repair_preview,
             repair::repair_save,
             repair::repair_discard,

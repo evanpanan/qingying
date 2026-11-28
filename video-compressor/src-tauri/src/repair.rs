@@ -66,10 +66,11 @@ pub async fn repair_import(app: tauri::AppHandle, path: String) -> Result<Import
     {
         let state = app.state::<DroppedFiles>();
         let mut allowed = state.0.lock().map_err(|_| "文件导入状态不可用")?;
-        if !allowed.remove(&source) {
+        if !allowed.remove(&source) && !app.asset_protocol_scope().is_allowed(&source) {
             return Err("请从访达重新拖入这个视频".into());
         }
     }
+    app.asset_protocol_scope().allow_file(&source).map_err(|e|e.to_string())?;
     tauri::async_runtime::spawn_blocking(move || {
         let job = repair_begin(app.clone())?;
         let dir = job_dir(&app, &job)?;
@@ -412,7 +413,8 @@ pub fn repair_cancel(
     job: String,
     state: State<'_, Jobs>,
 ) -> Result<(), String> {
-    job_dir(&app, &job)?;
+    let _=app;
+    if job.len()>128||!job.chars().all(|c|c.is_ascii_alphanumeric()||c=='-'){return Err("任务编号不正确".into())}
     if let Some(pid) = state
         .0
         .lock()
@@ -660,3 +662,6 @@ pub fn transcript_save(destination: String, text: String) -> Result<(), String> 
     }
     fs::write(path, text).map_err(|e| e.to_string())
 }
+
+#[tauri::command]
+pub fn media_cancel_all(app:tauri::AppHandle)->Result<(),String>{let jobs=app.state::<Jobs>();let ids:Vec<String>=jobs.0.lock().map_err(|_|"任务状态异常")?.keys().cloned().collect();for id in ids{repair_cancel(app.clone(),id,app.state::<Jobs>())?;}Ok(())}

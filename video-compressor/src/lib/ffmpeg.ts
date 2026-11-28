@@ -62,13 +62,18 @@ export async function compressVideo(
   outputPath: string,
   settings: CompressionSettings,
   onProgress: (progress: number) => void,
-): Promise<{ originalSize: number; compressedSize: number }> {
+  signal?: AbortSignal,
+): Promise<{ originalSize: number; compressedSize: number; outputPath:string }> {
   const taskId = `task-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 
   let unlisten: UnlistenFn | undefined
+  const stop=()=>{void invoke('repair_cancel',{job:taskId}).catch(()=>{})}
+  signal?.addEventListener('abort',stop,{once:true})
   try {
+    signal?.throwIfAborted()
     unlisten = await listen<ProgressPayload>('compress-progress', (event) => {
       if (event.payload.task_id === taskId) {
+        if(signal?.aborted)void invoke('repair_cancel',{job:taskId});
         onProgress(event.payload.progress)
       }
     })
@@ -84,11 +89,14 @@ export async function compressVideo(
       settings,
     })
 
+    signal?.throwIfAborted()
     return {
+      outputPath:result.output_path,
       originalSize: result.original_size,
       compressedSize: result.compressed_size,
     }
   } finally {
+    signal?.removeEventListener('abort',stop)
     unlisten?.()
   }
 }
@@ -111,3 +119,4 @@ export function basename(path: string): string {
   const parts = path.split('/')
   return parts[parts.length - 1] || path
 }
+
