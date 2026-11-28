@@ -27,5 +27,7 @@ hdiutil verify "$output"
 shasum -a 256 "$output"
 
 
+node "$root/scripts/build-installer.mjs"
+
 # The archive must contain the final signed app, not the earlier Tauri bundle.
 node "$root/scripts/build-update.mjs"

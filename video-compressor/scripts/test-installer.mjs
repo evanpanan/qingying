@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict'
+import {mkdtemp,readFile,access,rm} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join,resolve} from 'node:path'
+import {spawnSync} from 'node:child_process'
+import {createHash} from 'node:crypto'
+const version=JSON.parse(await readFile('src-tauri/tauri.conf.json','utf8')).version,packageFile=resolve(process.env.LIGHTVID_INSTALLER_OUTPUT||`public/downloads/LightVid_${version}_aarch64.pkg`),app=resolve(process.env.LIGHTVID_INSTALLER_APP||'src-tauri/target/release/bundle/macos/轻影.app'),temp=await mkdtemp(join(tmpdir(),'lightvid-package-check-')),dir=join(temp,'expanded')
+try{const r=spawnSync('pkgutil',['--expand-full',packageFile,dir],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);const distribution=await readFile(join(dir,'Distribution'),'utf8');assert(distribution.includes('welcome.html')&&distribution.includes('conclusion.html'));assert(distribution.includes('hostArchitectures="arm64"'));const component=join(dir,'LightVid-component.pkg'),info=await readFile(join(component,'PackageInfo'),'utf8');assert(info.includes(`version="${version}"`));assert(info.includes('com.lightvid.installer'));const bundle=join(component,'Payload/Applications/轻影.app');await access(join(bundle,'Contents/Info.plist'));const hash=async path=>createHash('sha256').update(await readFile(path)).digest('hex');assert.equal(await hash(join(bundle,'Contents/MacOS/lightvid')),await hash(join(app,'Contents/MacOS/lightvid')));const welcome=await readFile(join(dir,'Resources/welcome.html'),'utf8');assert(welcome.includes('应用程序'));assert(!info.includes('<scripts>'));console.log('NATIVE INSTALLER PASS: system wizard + fixed Applications destination + exact app executable + numbered notes + no install scripts')
+}finally{await rm(temp,{recursive:true,force:true})}

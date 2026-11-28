@@ -1,6 +1,7 @@
 // Prevents additional console window on Windows in release, DO NOT REMOVE!!
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod installer;
 mod library;
 mod repair;
 mod update_location;
@@ -702,6 +703,8 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .invoke_handler(tauri::generate_handler![
+            installer::installer_packages,
+            installer::installer_trash,
             update_location::update_location,
             update_location::update_open_applications,
             library::library_list,
