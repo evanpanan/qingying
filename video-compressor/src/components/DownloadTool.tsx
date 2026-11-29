@@ -1,3 +1,5 @@
+import MobileVideoSave from './MobileVideoSave'
+import {isMobileBrowser,prepareMobileVideo,getPreparedVideo,clearPreparedVideos} from '../lib/mobile-save'
 import './desktop-settings.css'
 import {openTool} from '../lib/tool-source'
 import ProcessingStatus,{ThinkingDots} from './ProcessingStatus'
@@ -59,6 +61,7 @@ async function executeDownload(job: DownloadJob, signal: AbortSignal, onProgress
   const imageExt: Record<string, string> = { 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg' }
   const actualExt = imageExt[blob.type.split(';')[0] || '']
   if (actualExt) name = name.replace(/\.[^.]+$/, `.${actualExt}`)
+  if(input.type==='video'&&input.outputFormat!=='mp3'&&isMobileBrowser()){const ready=prepareMobileVideo(blob,name);if(ready)return ready.url}
   const objectUrl = URL.createObjectURL(blob)
   try {
     const anchor = document.createElement('a')
@@ -190,6 +193,8 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { gui
   const current = formats[selected]
   const audioSource = formats.find(f => f.audioOnly) || current
   const currentJob = jobs.find(job => job.input.sourceUrl === sourceUrl && job.input.mediaUrl === (outputFormat === 'mp3' ? audioSource?.url : current?.url) && (job.input.outputFormat || 'original') === outputFormat && ['queued', 'downloading'].includes(job.status))
+  const mobileVideo=!isTauri()&&isMobileBrowser()&&data?.type==='video'&&outputFormat!=='mp3'
+  const preparedJob=mobileVideo?[...jobs].reverse().find(job=>job.status==='done'&&job.input.sourceUrl===sourceUrl&&job.input.mediaUrl===current?.url&&job.input.outputFormat!=='mp3'&&getPreparedVideo(job.output)):undefined
   const running = jobs.filter(job => job.status === 'downloading').length
   const waiting = jobs.filter(job => job.status === 'queued').length
   const historyContent=<div className="download-history">{history.length ? history.map((item) => <button key={item.url} disabled={busy} onClick={() => { setInput(item.url); setShowHistory(false); setData(null); setError(''); setParseMs(null); setPreviewOpen(false); fieldRef.current?.focus() }}><span className="history-item-copy"><strong>{item.title}</strong>{item.timing && <small>解析 {formatElapsed(item.timing.parseMs ?? 0)} · 下载 {formatElapsed(item.timing.downloadMs ?? 0)} · 合计 {formatElapsed(item.timing.totalMs ?? 0)}</small>}</span><small>{item.date}</small><ArrowUpRight size={16} /></button>) : <p>还没有记录，保存第一个视频后会出现在这里。</p>}{history.length > 0 && <button className="quiet-button" onClick={() => saveDownloadHistory([])}>清除记录</button>}</div>
@@ -221,24 +226,27 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { gui
           <div className="result-actions">
           <button className="quiet-button" disabled={transcribing} onClick={()=>void extractText(sourceUrl)}><FileText size={16}/>提取文案</button>
           {!isTauri() && current && <button className="quiet-button preview-toggle" aria-expanded={previewOpen} aria-controls="download-preview" onClick={() => setPreviewOpen(value => !value)}>{previewOpen ? <ChevronUp size={16} /> : <Play size={16} />}{previewOpen ? '收起预览' : data.type === 'audio' || current.audioOnly ? '试听音频' : '预览视频'}</button>}
-          <button className="primary-button" disabled={Boolean(currentJob)} onClick={() => save(current?.url, current?.ext)}><ArrowDown size={18} />{currentJob ? currentJob.status === 'queued' ? '已加入下载队列' : `下载中${currentJob.progress !== null ? ` ${currentJob.progress}%` : ''}` : outputFormat === 'mp3' ? '保存 MP3 音频' : isTauri() ? data.type === 'audio' ? '保存音频' : '保存完整视频 · 最高 1080p' : `保存 ${current?.label || '文件'}`}</button>
+          {!preparedJob&&<button className="primary-button" disabled={Boolean(currentJob)} onClick={() => save(current?.url, current?.ext)}><ArrowDown size={18} />{currentJob ? currentJob.status === 'queued' ? '已加入下载队列' : `${mobileVideo?'准备中':'下载中'}${currentJob.progress !== null ? ` ${currentJob.progress}%` : ''}` : mobileVideo ? '准备视频并保存' : outputFormat === 'mp3' ? '保存 MP3 音频' : isTauri() ? data.type === 'audio' ? '保存音频' : '保存完整视频 · 最高 1080p' : `保存 ${current?.label || '文件'}`}</button>}
           </div>
+          {preparedJob?.output&&<MobileVideoSave key={preparedJob.output} url={preparedJob.output}/>}
           {!isTauri() && current && previewOpen && <div className="result-media" id="download-preview">{current.audioOnly || data.type === 'audio' ? <audio controls src={`/api/proxy?url=${encodeURIComponent(current.url)}`} /> : <video key={current.id} controls playsInline preload="metadata" src={`/api/proxy?url=${encodeURIComponent(current.url)}`} />}</div>}
         </>}
       </div>}
       {jobs.length > 0 && <section className="download-jobs" aria-label="下载任务">
-        <div className="download-jobs-heading"><h3>下载任务 <span>{running} 个下载中{waiting > 0 ? ` · ${waiting} 个等待中` : ''}</span></h3>{jobs.some(job => !['queued', 'downloading'].includes(job.status)) && <button className="quiet-button" onClick={() => {if(retainedDownload){URL.revokeObjectURL(retainedDownload);retainedDownload=''}queue.clearFinished()}}>清理已结束</button>}</div>
+        <div className="download-jobs-heading"><h3>下载任务 <span>{running} 个下载中{waiting > 0 ? ` · ${waiting} 个等待中` : ''}</span></h3>{jobs.some(job => !['queued', 'downloading'].includes(job.status)) && <button className="quiet-button" onClick={() => {if(retainedDownload){URL.revokeObjectURL(retainedDownload);retainedDownload=''}clearPreparedVideos();queue.clearFinished()}}>清理已结束</button>}</div>
         <p className="download-jobs-hint">同时下载 {DOWNLOAD_CONCURRENCY} 个，其余排队</p>
         <ol className="download-job-list">{[...jobs].reverse().map(job => <li className="download-job" key={job.id} data-job-id={job.id} data-status={job.status}>
-          <div className="download-job-top"><div className="download-job-name"><strong title={job.input.title}>{job.input.title}{job.input.index === undefined ? '' : ` · 图片 ${job.input.index + 1}`}</strong><small>{job.input.ext.toUpperCase()} · {job.status === 'queued' ? '等待下载' : job.status === 'downloading' ? job.input.outputFormat === 'mp3' && (job.progress ?? 0) >= 85 && !job.input.native ? `生成 MP3 ${job.progress}%` : `下载中${job.progress === null ? '' : ` ${job.progress}%`}` : job.status === 'done' ? '文件已保存' : job.status === 'cancelled' ? '已取消' : '下载失败'}</small></div><div className="download-job-actions">
-            {job.status === 'done' && <Check size={17} aria-label="下载成功" />}
+          <div className="download-job-top"><div className="download-job-name"><strong title={job.input.title}>{job.input.title}{job.input.index === undefined ? '' : ` · 图片 ${job.input.index + 1}`}</strong><small>{job.input.ext.toUpperCase()} · {job.status === 'queued' ? '等待下载' : job.status === 'downloading' ? job.input.outputFormat === 'mp3' && (job.progress ?? 0) >= 85 && !job.input.native ? `生成 MP3 ${job.progress}%` : `下载中${job.progress === null ? '' : ` ${job.progress}%`}` : job.status === 'done' ? getPreparedVideo(job.output)?'视频已准备好，待保存到手机':job.input.native?'文件已保存':isMobileBrowser()&&job.output?.startsWith('blob:')&&job.output!==retainedDownload?'视频已释放，可重新准备':'文件已交给下载' : job.status === 'cancelled' ? '已取消' : '下载失败'}</small></div><div className="download-job-actions">
+            {job.status === 'done' && <Check size={17} aria-label="文件准备完成" />}
             {(job.status === 'downloading' || job.status === 'queued') && <button className="quiet-button" onClick={() => queue.cancel(job.id)} aria-label={`取消 ${job.input.title}`}><X size={15} />取消</button>}
             {['error', 'cancelled'].includes(job.status) && <button className="quiet-button" onClick={() => queue.retry(job.id)} aria-label={`重试 ${job.input.title}`}><RotateCcw size={15} />重试</button>}
+            {job.status==='done'&&!job.input.native&&isMobileBrowser()&&job.output?.startsWith('blob:')&&!getPreparedVideo(job.output)&&job.output!==retainedDownload&&<button className="secondary-button" onClick={()=>queue.enqueue(job.input)}>重新准备</button>}
             {job.status === 'done' && job.input.native && <button className="quiet-button" onClick={() => void invoke('reveal_in_finder', { path: job.output }).catch(() => setError('无法打开文件目录'))}><FolderOpen size={16} />打开目录</button>}
           </div></div>
           <p className="job-timing"><Clock3 size={12} />{job.status === 'queued' ? `排队 ${formatElapsed(Math.max(0, clock - job.enqueuedAt))}` : <><span>解析 {formatElapsed(job.input.parseMs ?? 0)}</span><span>下载 {formatElapsed(job.timing?.downloadMs ?? Math.max(0, clock - (job.startedAt ?? clock)))}</span>{job.timing && <span>合计 {formatElapsed(job.timing.totalMs ?? 0)}</span>}{(job.timing?.queueMs ?? 0) >= 1000 && <span>含排队 {formatElapsed(job.timing!.queueMs!)}</span>}</>}</p>
           {job.status === 'downloading' && <div className={`job-progress ${job.progress === null ? 'indeterminate' : ''}`} role="progressbar" aria-label={`${job.input.title} 下载进度`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={job.progress ?? undefined}><span style={{ width: job.progress === null ? '35%' : `${job.progress}%` }} /></div>}
-          {job.status==='done'&&job.input.type==='video'&&job.input.ext!=='mp3'&&job.output&&(job.input.native||job.output===retainedDownload)&&<ContinueActions path={job.input.native?job.output:undefined} url={!job.input.native?job.output:undefined} name={job.input.title+'.'+job.input.ext}/>}
+          {job.status==='done'&&getPreparedVideo(job.output)&&job.output&&job.id!==preparedJob?.id&&<MobileVideoSave key={job.output} url={job.output}/>}
+          {job.status==='done'&&job.input.type==='video'&&job.input.ext!=='mp3'&&job.output&&(job.input.native||job.output===retainedDownload||getPreparedVideo(job.output))&&<ContinueActions path={job.input.native?job.output:undefined} url={!job.input.native?job.output:undefined} name={job.input.title+'.'+job.input.ext}/>}
           {job.status === 'error' && <p className="tool-error" role="alert">{job.error}</p>}
         </li>)}</ol>
       </section>}
