@@ -1,4 +1,4 @@
-# Verified link input safeguards, search guides and mobile action contrast.
+# Verified complete source files, link workflows and search guides.
 name: Release macOS Desktop
 on:
   workflow_dispatch:
