@@ -15,6 +15,7 @@ import type { Page } from '../types'
 import { isTauri } from '../lib/env'
 import release from '../../release-notes.json'
 import './landing-refresh.css'
+import {GuideCards} from '../seo/GuidePages'
 const faq = [
  ['哪些网站可以下载？','抖音、小红书、B站、YouTube 等公开作品，粘贴链接即可。'],
  ['在线版与桌面版有什么不同？','网页打开即用；桌面增加原生 AI 修复、大文件处理和应用内更新。网页语音与高清任务限 60 秒、200 MB。'],
@@ -28,7 +29,7 @@ const faq = [
  ['下载失败怎么办？','确认作品公开可访问，或使用桌面版重试。'],
 ]
 
-export default function Landing({ onNavigate, compact = false }: { onNavigate: (page: Page) => void; compact?: boolean }) {
+export default function Landing({ onNavigate, compact = false, intent='download' }: { intent?:'download'|'transcript'; onNavigate: (page: Page) => void; compact?: boolean }) {
   const [working,setWorking]=useState(false)
   const workingChanged=useCallback((value:boolean)=>setWorking(value),[])
   const [query, setQuery] = useState('')
@@ -43,7 +44,7 @@ export default function Landing({ onNavigate, compact = false }: { onNavigate: (
   return <main className={compact ? "seo-landing" : undefined}>
     <section className="hero-stage" data-working={working} ref={heroRef} data-motion={heroActive ? 'running' : 'paused'}>
       <div className="hero-copy reveal"><span className="eyebrow"><span className="tiny-orbit" />YOUR VIDEOS. WITH YOU.</span><h1>喜欢的视频，<br /><em>留在你身边。</em></h1><p>保存视频，也照顾每一帧。<br />去掉干扰，换种语言，轻松分享。</p><HeroRibbon /><button className="text-link" onClick={guideToLink} aria-controls="share-link">从一个链接开始 <span><ArrowRight size={17} /></span></button><div className="hero-assurances"><span><ShieldCheck size={13} />本机处理</span><span>免费使用</span><span>开源制作</span></div></div>
-      <div className={compact ? "hero-tool" : "hero-tool reveal"} id="download-tool" onPointerMove={surface.onPointerMove} onPointerLeave={surface.onPointerLeave}><span className="tool-caption">A GOOD FIND DESERVES TO STAY.</span><DownloadTool guidanceKey={guidanceKey} onWorkingChange={workingChanged} /></div>
+      <div className={compact ? "hero-tool" : "hero-tool reveal"} id="download-tool" onPointerMove={surface.onPointerMove} onPointerLeave={surface.onPointerLeave}><span className="tool-caption">A GOOD FIND DESERVES TO STAY.</span><DownloadTool intent={intent} guidanceKey={guidanceKey} onWorkingChange={workingChanged} /></div>
     </section>
     <ExperienceGallery onNavigate={onNavigate} />
     <section className="platform-section" id="platforms"><div className="section-heading"><div><span className="eyebrow">ONE LINK. MANY PLACES.</span><h2>从这些地方，<em>带走灵感。</em></h2></div><div className="platform-search"><Search size={15} /><label className="sr-only" htmlFor="platform-search">搜索平台</label><input id="platform-search" placeholder="搜索平台" value={query} onChange={(e) => setQuery(e.target.value)} />{query ? <button className="icon-button" aria-label="清除平台搜索" onClick={() => setQuery('')}><X size={14} /></button> : <span className="search-hint">⌕</span>}</div></div>
@@ -52,8 +53,9 @@ export default function Landing({ onNavigate, compact = false }: { onNavigate: (
       {!filtered.length && <p className="muted-note">直接粘贴链接试试。</p>}
     </section>
     <NeedsGallery onNavigate={onNavigate} />
-    {!isTauri() && <section className="desktop-section" id="desktop"><div><span className="eyebrow">ON YOUR DESKTOP.</span><h2>更大的文件，<br /><em>更从容地处理。</em></h2><p>下载、修复和提取文案。<br />都在你的 Mac 上完成。</p><a className="primary-button" href="https://github.com/evanpanan/qingying/releases/download/v1.23.0/LightVid_1.23.0_aarch64.pkg" download><Monitor size={18} />下载 macOS 安装版 <ArrowDown size={17} /></a><a className="desktop-dmg-alternative" href="https://github.com/evanpanan/qingying/releases/download/v1.23.0/_1.23.0_aarch64.dmg" download>使用 DMG 拖拽安装 ↗</a><p className="muted-note">Apple Silicon · 安装包约 380 MB · v1.23.0 · 更新：<time dateTime="2026-11-29">2026-11-29</time></p><details className="release-summary"><summary>本次更新</summary><ol>{release.items.map(item=><li key={item}>{item}</li>)}</ol></details><details className="install-help"><summary>macOS 提示无法打开？</summary><p>打开 PKG 后按系统向导安装；DMG 可拖入“应用程序”。若 macOS 拦截，请前往“系统设置 → 隐私与安全性”允许本次打开。</p></details></div><DesktopTour /></section>}
+    {!isTauri() && <section className="desktop-section" id="desktop"><div><span className="eyebrow">ON YOUR DESKTOP.</span><h2>更大的文件，<br /><em>更从容地处理。</em></h2><p>下载、修复和提取文案。<br />都在你的 Mac 上完成。</p><a className="primary-button" href="https://github.com/evanpanan/qingying/releases/download/v1.24.0/LightVid_1.24.0_aarch64.pkg" download><Monitor size={18} />下载 macOS 安装版 <ArrowDown size={17} /></a><a className="desktop-dmg-alternative" href="https://github.com/evanpanan/qingying/releases/download/v1.24.0/_1.24.0_aarch64.dmg" download>使用 DMG 拖拽安装 ↗</a><p className="muted-note">Apple Silicon · 安装包约 380 MB · v1.24.0 · 更新：<time dateTime="2026-11-30">2026-11-30</time></p><details className="release-summary"><summary>本次更新</summary><ol>{release.items.map(item=><li key={item}>{item}</li>)}</ol></details><details className="install-help"><summary>macOS 提示无法打开？</summary><p>打开 PKG 后按系统向导安装；DMG 可拖入“应用程序”。若 macOS 拦截，请前往“系统设置 → 隐私与安全性”允许本次打开。</p></details></div><DesktopTour /></section>}
     <section className="faq-section" aria-label="常见问题"><div className="faq-heading"><h2>常见问题</h2><button className="quiet-button" aria-expanded={showAllFaq} aria-controls="faq-list" onClick={()=>{setShowAllFaq(!showAllFaq);setFaqIndex(null)}}>{showAllFaq?'收起问题':`查看全部 ${faq.length} 个问题`}<ArrowRight size={13}/></button></div><div id="faq-list" className="faq-grid">{faq.slice(0,showAllFaq?faq.length:4).map(([question, answer], index) => <div className="faq-item" key={question}><button aria-expanded={faqIndex === index} aria-controls={`faq-answer-${index}`} onClick={() => setFaqIndex(faqIndex === index ? null : index)}><span>{question}</span><PlusSign open={faqIndex === index} /></button>{faqIndex === index && <p id={`faq-answer-${index}`} className="reveal">{answer}</p>}</div>)}</div></section>
+    <GuideCards/>
     <footer className="studio-footer" ref={footerRef} data-motion={footerActive ? 'running' : 'paused'}>
       <div className="footer-top"><div className="footer-brand"><span className="eyebrow">A LITTLE TOOL. A LOT OF CARE.</span><ParticleWordmark /><div className="footer-tagline">轻影 / 让好内容，留在身边。</div><p>让创作，轻一点。</p></div>
         <div className="footer-maker"><span className="eyebrow">MEET THE MAKER</span><a className="author-card" href="https://x.com/Yep_Cooper" target="_blank" rel="noopener noreferrer" aria-label="访问作者 Cooper 的 X（推特）主页"><span className="author-avatar"><img src="/cooper-avatar.jpg" alt="Cooper 的头像" width={52} height={52} loading="lazy" /><span className="author-status" aria-hidden="true" title="装饰性呼吸光点，不代表实时在线状态" /></span><span className="author-details"><strong>Cooper <span className="author-x">𝕏</span></strong><small>@Yep_Cooper</small></span><span className="author-arrow"><ArrowUpRight size={19} /></span></a><p>更新与交流，欢迎来聊。</p><a className="footer-source" href="https://github.com/evanpanan/qingying" target="_blank" rel="noopener noreferrer"><CodeXml size={15} />查看开源代码 <ArrowUpRight size={14} /></a></div>

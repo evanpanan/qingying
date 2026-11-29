@@ -171,6 +171,94 @@
       ],
       "destination": "https://www.lightvid.app/privacy",
       "permanent": true
+    },
+    {
+      "source": "/guides",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides",
+      "permanent": true
+    },
+    {
+      "source": "/guides/save-video-on-phone",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/save-video-on-phone",
+      "permanent": true
+    },
+    {
+      "source": "/guides/video-to-text",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/video-to-text",
+      "permanent": true
+    },
+    {
+      "source": "/guides/compress-video",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/compress-video",
+      "permanent": true
+    },
+    {
+      "source": "/guides",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides",
+      "permanent": true
+    },
+    {
+      "source": "/guides/save-video-on-phone",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/save-video-on-phone",
+      "permanent": true
+    },
+    {
+      "source": "/guides/video-to-text",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/video-to-text",
+      "permanent": true
+    },
+    {
+      "source": "/guides/compress-video",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/compress-video",
+      "permanent": true
     }
   ]
 }

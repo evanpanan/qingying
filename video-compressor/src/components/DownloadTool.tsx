@@ -79,7 +79,7 @@ function rememberDownload(job: DownloadJob) {
   saveDownloadHistory([item, ...loadDownloadHistory().filter(i => i.url !== item.url)])
 }
 
-export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { guidanceKey?: number; onWorkingChange?:(value:boolean)=>void }) {
+export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent='download' }: { intent?:'download'|'transcript'; guidanceKey?: number; onWorkingChange?:(value:boolean)=>void }) {
   const [draftRows,setDraftRows]=useState<TranscriptResult['rows']>([])
   const [transcribing,setTranscribing]=useState(false),[transcript,setTranscript]=useState<TranscriptResult|null>(null),[transcriptStatus,setTranscriptStatus]=useState(''),[transcriptError,setTranscriptError]=useState(''),[transcriptProgress,setTranscriptProgress]=useState(0),[transcriptTitle,setTranscriptTitle]=useState('视频文案'),[resultView,setResultView]=useState<'media'|'transcript'>('media'),[textLanguage,setTextLanguage]=useState('chinese')
   const [transcriptRecord,setTranscriptRecord]=useState<number|false>(false)
@@ -135,6 +135,10 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { gui
     const timer = window.setTimeout(() => setGuided(false), 2200)
     return () => { animation?.cancel(); window.clearTimeout(timer) }
   }, [guidanceKey])
+
+  function replaceInput(value:string){
+    setInput(value);setData(null);setTranscript(null);setDraftRows([]);setTranscriptRecord(false);setTranscriptError('');setTranscriptStatus('');setError('');setParseMs(null);setPreviewOpen(false);setSourceUrl('');setResultView('media')
+  }
 
   async function parse() {
     if (busy||transcribing) return
@@ -202,7 +206,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { gui
   const preparedJob=mobileVideo?[...jobs].reverse().find(job=>job.status==='done'&&job.input.sourceUrl===sourceUrl&&job.input.mediaUrl===current?.url&&job.input.outputFormat!=='mp3'&&getPreparedVideo(job.output)):undefined
   const running = jobs.filter(job => job.status === 'downloading').length
   const waiting = jobs.filter(job => job.status === 'queued').length
-  const historyContent=<div className="download-history">{history.length ? history.map((item) => <button key={item.url} disabled={busy} onClick={() => { setInput(item.url); setShowHistory(false); setData(null); setError(''); setParseMs(null); setPreviewOpen(false); fieldRef.current?.focus() }}><span className="history-item-copy"><strong>{item.title}</strong>{item.timing && <small>解析 {formatElapsed(item.timing.parseMs ?? 0)} · 下载 {formatElapsed(item.timing.downloadMs ?? 0)} · 合计 {formatElapsed(item.timing.totalMs ?? 0)}</small>}</span><small>{item.date}</small><ArrowUpRight size={16} /></button>) : <p>还没有记录，保存第一个视频后会出现在这里。</p>}{history.length > 0 && <button className="quiet-button" onClick={() => saveDownloadHistory([])}>清除记录</button>}</div>
+  const historyContent=<div className="download-history">{history.length ? history.map((item) => <button key={item.url} disabled={busy} onClick={() => { replaceInput(item.url); setShowHistory(false); fieldRef.current?.focus() }}><span className="history-item-copy"><strong>{item.title}</strong>{item.timing && <small>解析 {formatElapsed(item.timing.parseMs ?? 0)} · 下载 {formatElapsed(item.timing.downloadMs ?? 0)} · 合计 {formatElapsed(item.timing.totalMs ?? 0)}</small>}</span><small>{item.date}</small><ArrowUpRight size={16} /></button>) : <p>还没有记录，保存第一个视频后会出现在这里。</p>}{history.length > 0 && <button className="quiet-button" onClick={() => saveDownloadHistory([])}>清除记录</button>}</div>
   return (
     <div className="download-tool"><div className="download-compose">
       <div className="tool-topline"><span><span className={`status-dot ${busy ? 'working' : ''}`} /> {busy ? '正在寻找你的文件' : guided ? '就在这里，粘贴你的链接' : '一个链接，从这里开始'}</span><span>01 / DOWNLOAD</span></div>
@@ -210,12 +214,12 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { gui
       <label className="sr-only" htmlFor="share-link">视频分享链接</label>
       <div className="link-field" data-guided={guided ? 'true' : 'false'}>
         <Link2 size={22} />
-        <textarea id="share-link" ref={fieldRef} value={input} disabled={busy||transcribing} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void parse() } }} placeholder="粘贴视频链接，或整段分享文案…" rows={2} />
-        {input && !busy && !transcribing && <button className="icon-button" aria-label="清空链接" onClick={() => { setInput(''); setData(null); setTranscript(null); setTranscriptError(''); setTranscriptStatus(''); setResultView('media'); setError(''); setParseMs(null); setPreviewOpen(false); fieldRef.current?.focus() }}><X size={18} /></button>}
+        <textarea id="share-link" ref={fieldRef} value={input} disabled={busy||transcribing} onChange={(e) => replaceInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void (intent==='transcript'?extractText():parse()) } }} placeholder="粘贴视频链接，或整段分享文案…" rows={2} />
+        {input && !busy && !transcribing && <button className="icon-button" aria-label="清空链接" onClick={() => { replaceInput(''); fieldRef.current?.focus() }}><X size={18} /></button>}
       </div>
       <div className="tool-actions">
-        <button className="primary-button" disabled={busy||transcribing} onClick={() => void parse()}>{busy ? <ThinkingDots/> : <ArrowDown size={18} />}{busy ? '正在解析' : '解析链接'}</button>
-        <button className="secondary-button extract-link-button" disabled={busy||transcribing} onClick={()=>void extractText()}>{transcribing?<ThinkingDots/>:<FileText size={16}/>} {transcribing?'正在提取文案…':'提取文案'}</button><div className="link-text-language"><span className="link-language-label">语言</span><Select aria-label="文案语言" value={textLanguage} disabled={busy||transcribing} onChange={e=>setTextLanguage(e.target.value)}><option value="auto">自动识别</option><option value="chinese">中文</option><option value="english">英文</option></Select></div><button className="quiet-button" disabled={busy||transcribing} onClick={async () => { try { setInput(await readClipboard()); fieldRef.current?.focus() } catch { setError('未允许读取剪贴板，请直接粘贴链接') } }}><Clipboard size={16} />粘贴</button>
+        <button className={intent==='transcript'?"secondary-button":"primary-button"} disabled={busy||transcribing} onClick={() => void parse()}>{busy ? <ThinkingDots/> : <ArrowDown size={18} />}{busy ? '正在解析' : '解析链接'}</button>
+        <button className={`${intent==='transcript'?'primary-button':'secondary-button'} extract-link-button`} disabled={busy||transcribing} onClick={()=>void extractText()}>{transcribing?<ThinkingDots/>:<FileText size={16}/>} {transcribing?'正在提取文案…':'提取文案'}</button><div className="link-text-language"><span className="link-language-label">语言</span><Select aria-label="文案语言" value={textLanguage} disabled={busy||transcribing} onChange={e=>setTextLanguage(e.target.value)}><option value="auto">自动识别</option><option value="chinese">中文</option><option value="english">英文</option></Select></div><button className="quiet-button" disabled={busy||transcribing} onClick={async () => { try { replaceInput(await readClipboard()); fieldRef.current?.focus() } catch { setError('未允许读取剪贴板，请直接粘贴链接') } }}><Clipboard size={16} />粘贴</button>
         <span className="detected-platform">{platform?.name || '自动识别平台'}</span>
       </div>
       <div className="download-secondary-actions"><button className="quiet-button" onClick={()=>openTool('transcribe')}>本地视频提取／最近文案 <ArrowUpRight size={13}/></button></div>
