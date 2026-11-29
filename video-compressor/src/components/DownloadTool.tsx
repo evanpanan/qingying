@@ -1,3 +1,5 @@
+import './desktop-settings.css'
+import {openTool} from '../lib/tool-source'
 import ProcessingStatus,{ThinkingDots} from './ProcessingStatus'
 import ContinueActions from './ContinueActions'
 import Select from './Select'
@@ -202,9 +204,10 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { gui
       </div>
       <div className="tool-actions">
         <button className="primary-button" disabled={busy||transcribing} onClick={() => void parse()}>{busy ? <ThinkingDots/> : <ArrowDown size={18} />}{busy ? '正在解析' : '解析链接'}</button>
-        <button className="secondary-button extract-link-button" disabled={busy||transcribing} onClick={()=>void extractText()}>{transcribing?<ThinkingDots/>:<FileText size={16}/>} {transcribing?'正在提取文案…':'提取文案'}</button><div className="link-text-language"><span className="link-language-label">文案语言</span><Select aria-label="文案语言" value={textLanguage} disabled={busy||transcribing} onChange={e=>setTextLanguage(e.target.value)}><option value="chinese">中文</option><option value="english">英文</option></Select></div><button className="quiet-button" disabled={busy||transcribing} onClick={async () => { try { setInput(await readClipboard()); fieldRef.current?.focus() } catch { setError('未允许读取剪贴板，请直接粘贴链接') } }}><Clipboard size={16} />粘贴</button>
+        <button className="secondary-button extract-link-button" disabled={busy||transcribing} onClick={()=>void extractText()}>{transcribing?<ThinkingDots/>:<FileText size={16}/>} {transcribing?'正在提取文案…':'提取文案'}</button><div className="link-text-language"><span className="link-language-label">语言</span><Select aria-label="文案语言" value={textLanguage} disabled={busy||transcribing} onChange={e=>setTextLanguage(e.target.value)}><option value="chinese">中文</option><option value="english">英文</option></Select></div><button className="quiet-button" disabled={busy||transcribing} onClick={async () => { try { setInput(await readClipboard()); fieldRef.current?.focus() } catch { setError('未允许读取剪贴板，请直接粘贴链接') } }}><Clipboard size={16} />粘贴</button>
         <span className="detected-platform">{platform?.name || '自动识别平台'}</span>
       </div>
+      <div className="download-secondary-actions"><button className="quiet-button" onClick={()=>openTool('transcribe')}>本地视频提取／最近文案 <ArrowUpRight size={13}/></button></div>
       <p className="download-platforms"><span>主要平台</span><span>抖音 · 小红书 · B站 · 快手 · YouTube · TikTok · X · Instagram</span></p>
       {busy&&<ProcessingStatus kind="parse" status="正在解析链接"/>}
       {!busy&&parseMs !== null && <p className="parse-timing" role="status"><Clock3 size={13} />{busy ? '解析中' : error ? '本次解析用时' : '解析完成'} · {formatElapsed(busy ? Math.max(0, clock - parseStarted) : parseMs ?? 0)}</p>}
