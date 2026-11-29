@@ -1,3 +1,4 @@
+import {measureFeature} from './product-analytics'
 import {invoke} from '@tauri-apps/api/core'
 import {listen} from '@tauri-apps/api/event'
 import {downloadMedia} from './download'
@@ -18,7 +19,7 @@ export async function transcribeVideo(file:File,duration:number|undefined,signal
  return new Promise((resolve,reject)=>{const worker=new Worker(new URL('./speech-worker.ts',import.meta.url),{type:'module'});const close=()=>{worker.terminate();signal.removeEventListener('abort',stop)};const stop=()=>{close();reject(new Error('已停止提取'))};signal.addEventListener('abort',stop,{once:true});if(signal.aborted){stop();return}worker.onerror=e=>{close();reject(Error(e.message||'语音引擎不可用'))};worker.onmessage=e=>{const v=e.data;if(v.type==='progress')progress(v.progress||8,v.text,v.rows);else if(v.type==='error'){close();reject(Error(v.error))}else if(v.type==='done'){close();const rows=v.result.rows;resolve({rows,text:rows.map((r:SpeechRow)=>r.text).join('\n'),srt:subtitles(rows)})}};worker.postMessage({task:'transcribe',language,samples:samples.buffer,duration},[samples.buffer])})
 }
 
-export async function transcribeLink(input:string,language:string,signal:AbortSignal,progress:(n:number,text:string,rows?:TranscriptResult['rows'])=>void):Promise<{title:string;result:TranscriptResult}>{
+async function transcribeLinkWork(input:string,language:string,signal:AbortSignal,progress:(n:number,text:string,rows?:TranscriptResult['rows'])=>void):Promise<{title:string;result:TranscriptResult}>{
  const url=shareUrl(input);signal.throwIfAborted();progress(1,'正在解析视频链接…')
  if(isTauri()){
   const job=await invoke<string>('repair_begin');let off:(()=>void)|undefined
@@ -35,3 +36,5 @@ export async function transcribeLink(input:string,language:string,signal:AbortSi
  const result=await transcribeVideo(new File([blob],`source.${audio?.ext||'mp4'}`),undefined,signal,(n,text,rows)=>progress(30+Math.round(n*.7),text,rows),language)
  return {title:data.title||'视频文案',result}
 }
+
+export function transcribeLink(input:string,language:string,signal:AbortSignal,progress:(n:number,text:string,rows?:TranscriptResult['rows'])=>void){return measureFeature('transcribe_link',()=>transcribeLinkWork(input,language,signal,progress),signal)}

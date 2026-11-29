@@ -1,3 +1,4 @@
+import {measureFeature,beginFeature} from '../lib/product-analytics'
 import MobileVideoSave from './MobileVideoSave'
 import {isMobileBrowser,prepareMobileVideo,getPreparedVideo,clearPreparedVideos} from '../lib/mobile-save'
 import './desktop-settings.css'
@@ -38,7 +39,7 @@ function normalizeNative(info: any, platformName: string): DownloadData {
 }
 
 let retainedDownload=''
-async function executeDownload(job: DownloadJob, signal: AbortSignal, onProgress: (value: number) => void) {
+async function executeDownloadFile(job: DownloadJob, signal: AbortSignal, onProgress: (value: number) => void) {
   const input = job.input
   if (input.native) {
     const unlisten = await listen<{ task_id: string; progress: number }>('download-progress', event => {
@@ -70,6 +71,8 @@ async function executeDownload(job: DownloadJob, signal: AbortSignal, onProgress
   } finally {if(input.type==='video'&&input.outputFormat!=='mp3'&&blob.size<=200*1024*1024){if(retainedDownload)URL.revokeObjectURL(retainedDownload);retainedDownload=objectUrl}else window.setTimeout(()=>URL.revokeObjectURL(objectUrl),60000)}
   return retainedDownload===objectUrl?objectUrl:name
 }
+
+async function executeDownload(job:DownloadJob,signal:AbortSignal,onProgress:(value:number)=>void){return measureFeature(job.input.outputFormat==='mp3'||job.input.type==='audio'?'download_audio':job.input.type==='image'?'download_image':'download_video',()=>executeDownloadFile(job,signal,onProgress),signal)}
 
 function rememberDownload(job: DownloadJob) {
   const item = downloadRecord(job.input.title, job.input.sourceUrl, job.timing)
@@ -140,6 +143,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { gui
     setParseMs(null)
     let url: string
     try { url = shareUrl(input) } catch (e) { setError((e as Error).message); return }
+    const finish=beginFeature('parse_link')
     const startedAt = performance.now()
     setParseStarted(startedAt)
     setClock(startedAt)
@@ -168,8 +172,9 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { gui
         if (!response.ok || !json?.ok) throw new Error(json?.error || '解析暂时不可用，请稍后重试')
         result = json.data
       }
-      setData(result)
+      setData(result);finish('success')
     } catch (e) {
+      finish(controller.signal.aborted?'cancelled':'failed')
       setError(e instanceof Error && e.name === 'AbortError' ? '解析超时，请稍后重试或使用桌面版' : errorMessage(e, '解析失败，请稍后重试'))
     } finally { clearTimeout(timeout); setParseMs(performance.now() - startedAt); setBusy(false) }
   }

@@ -1,3 +1,4 @@
+import {measureFeature} from './product-analytics'
 import type { CompressionSettings } from '../types'
 import { isTauri } from './env'
 import {
@@ -85,7 +86,7 @@ export async function pickVideoFiles(): Promise<CompressInput[] | null> {
 /**
  * Compress a video using the platform-appropriate engine.
  */
-export async function compressVideo(
+async function compressVideoWork(
   input: CompressInput,
   outputHint: string,
   settings: CompressionSettings,
@@ -125,3 +126,5 @@ export async function compressVideo(
 
 export { formatBytes, deriveOutputPath }
 
+
+export function compressVideo(input:CompressInput,outputHint:string,settings:CompressionSettings,onProgress:(value:number)=>void,signal?:AbortSignal){return measureFeature('compress',()=>compressVideoWork(input,outputHint,settings,onProgress,signal),signal)}

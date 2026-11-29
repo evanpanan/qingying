@@ -1,10 +1,11 @@
+import {measureFeature} from './product-analytics'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import type { CompressInput } from './compress'
 import { isTauri } from './env'
 import { outputName, type OutputFormat } from './media'
 
-export async function convertVideo(input: CompressInput, format: OutputFormat, onProgress: (value: number) => void, signal?: AbortSignal) {
+async function convertVideoWork(input: CompressInput, format: OutputFormat, onProgress: (value: number) => void, signal?: AbortSignal) {
   if (!isTauri()) {
     const { convertVideoWasm } = await import('./ffmpeg.wasm')
     const blob = await convertVideoWasm(input.file as File, format, onProgress, signal)
@@ -29,3 +30,5 @@ export async function convertVideo(input: CompressInput, format: OutputFormat, o
   }
 }
 
+
+export function convertVideo(input:CompressInput,format:OutputFormat,onProgress:(value:number)=>void,signal?:AbortSignal){return measureFeature('convert',()=>convertVideoWork(input,format,onProgress,signal),signal)}

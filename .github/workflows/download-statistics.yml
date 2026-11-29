@@ -1,0 +1,25 @@
+name: Desktop download statistics
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [video-compressor/scripts/download-statistics.mjs, .github/workflows/download-statistics.yml]
+  schedule:
+    - cron: '0 2 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: lightvid-download-statistics
+  cancel-in-progress: false
+jobs:
+  statistics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Update free download statistics
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node video-compressor/scripts/download-statistics.mjs --publish

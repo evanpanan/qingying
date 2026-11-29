@@ -1,3 +1,5 @@
+import {measureFeature} from '../lib/product-analytics'
+import type {Feature} from '../lib/usage-events'
 import '../components/product-simplify.css'
 import {useToolSource,takeCleanupGoal} from '../lib/tool-source'
 import ContinueActions from '../components/ContinueActions'
@@ -102,7 +104,7 @@ export default function Cleanup({active:visible=true}:{active?:boolean}){
     const dx=e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0,dy=e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0
     changeRegion(resizeRegion(regions[index],handle,dx,dy,8/size.width,8/size.height),index)
   }
-  async function run(job:(signal:AbortSignal)=>Promise<void>){if(busy)return;setBusy(true);setError('');setProgress(0);const controller=new AbortController();abort.current=controller;try{await job(controller.signal)}catch(e){if(mounted.current){setError(controller.signal.aborted?'操作已停止':(e instanceof Error?e.message:typeof e==='string'?e:'处理失败，请重试'));setStatus('')}}finally{tracking.current=false;if(mounted.current){setBusy(false);setFollowing(false);setLiveFrame('')}abort.current=null}}
+  async function run(job:(signal:AbortSignal)=>Promise<void>,feature?:Feature){if(busy)return;setBusy(true);setError('');setProgress(0);const controller=new AbortController();abort.current=controller;try{if(feature)await measureFeature(feature,()=>job(controller.signal),controller.signal);else await job(controller.signal)}catch(e){if(mounted.current){setError(controller.signal.aborted?'操作已停止':(e instanceof Error?e.message:typeof e==='string'?e:'处理失败，请重试'));setStatus('')}}finally{tracking.current=false;if(mounted.current){setBusy(false);setFollowing(false);setLiveFrame('')}abort.current=null}}
   async function showPreview(){
     if(!file||!video.current||mode!=='enhance'&&!validRegions(regions)||mode==='ai'&&!native)return
     await run(async signal=>{
@@ -110,9 +112,9 @@ export default function Cleanup({active:visible=true}:{active?:boolean}){
       if(!native&&!(file instanceof File))throw new Error('请重新选择视频')
       const blob=native?await desktop.run(file,processingMode,effectiveRegions,size.width,size.height,start,end,time,true,(p,text)=>{setProgress(p);setStatus(text)},signal,{enhancement,enhancementSize,duration:size.duration}):await previewQuick(file as File,regions,size.width,size.height,time,{enhancement,enhancementSize,duration:size.duration},processingMode==='enhance')
       signal.throwIfAborted();if(!(blob instanceof Blob))throw new Error('未生成预览');setPreview(URL.createObjectURL(blob));setStatus('预览已生成，请检查修补痕迹后导出')
-    })
+    },'repair_preview')
   }
-  async function tryClip(){if(!file||!ready||blocked||mode==='translate'||mode==='subtitle-track')return;const from=Math.min(time,Math.max(0,size.duration-.1)),to=Math.min(size.duration,from+3),began=monotonicTime();await run(async signal=>{setStatus('正在试修短片段…');const id=await desktop.run(file,processingMode,effectiveRegions,size.width,size.height,from,to,from,false,updateProgress,signal,{title:file.name+' · 3秒试修',enhancement,enhancementSize,duration:size.duration});if(typeof id!=='string')throw Error('未生成试修结果');const item=(await invoke<ResultRecord[]>('library_list')).find(r=>r.id===id);if(!item?.path)throw Error('试修结果暂不可用');setTrial({url:convertFileSrc(item.path),start:from});setTrialEstimate(`试修用时 ${((monotonicTime()-began)/1000).toFixed(1)} 秒`);setHistoryVersion(v=>v+1);setStatus('试修完成，请对比接缝与闪烁后再处理完整视频')})}
+  async function tryClip(){if(!file||!ready||blocked||mode==='translate'||mode==='subtitle-track')return;const from=Math.min(time,Math.max(0,size.duration-.1)),to=Math.min(size.duration,from+3),began=monotonicTime();await run(async signal=>{setStatus('正在试修短片段…');const id=await desktop.run(file,processingMode,effectiveRegions,size.width,size.height,from,to,from,false,updateProgress,signal,{title:file.name+' · 3秒试修',enhancement,enhancementSize,duration:size.duration});if(typeof id!=='string')throw Error('未生成试修结果');const item=(await invoke<ResultRecord[]>('library_list')).find(r=>r.id===id);if(!item?.path)throw Error('试修结果暂不可用');setTrial({url:convertFileSrc(item.path),start:from});setTrialEstimate(`试修用时 ${((monotonicTime()-began)/1000).toFixed(1)} 秒`);setHistoryVersion(v=>v+1);setStatus('试修完成，请对比接缝与闪烁后再处理完整视频')},'repair_preview')}
   async function exportVideo(){
     if(!file||blocked||mode==='ai'&&!native)return
     invalidate()
@@ -122,7 +124,7 @@ export default function Cleanup({active:visible=true}:{active?:boolean}){
       if(native){const job=await desktop.run(file,processingMode,effectiveRegions,size.width,size.height,start,end,time,false,updateProgress,signal,mode==='translate'?translation:{enhancement,enhancementSize,duration:size.duration});if(typeof job!=='string')throw new Error('未生成结果');setNativeResult(job)}
       else{if(!(file instanceof File))throw new Error('请重新选择视频');let blob:Blob;if(mode==='translate'){const translated=await translateVideo(file,effectiveRegions,size.width,size.height,translation,updateProgress,signal);blob=translated.blob;setSrt(translated.srt)}else blob=await cleanVideo(file,regions,size.width,size.height,p=>updateProgress(p,'正在处理视频…'),mode==='subtitle-track',{enhancement,enhancementSize,duration:size.duration},processingMode==='enhance');signal.throwIfAborted();setResult(URL.createObjectURL(blob));try{await rememberBrowserResult(file.name,(mode==='translate'?!dub?'translate-subtitles':!subtitles?'translate-dub':'translate':mode)+(enhancement!=='off'&&mode!=='enhance'?'+hd':''),blob)}catch{setError('处理成功，但浏览器未能保存历史，请立即下载结果')}}
       setHistoryVersion(v=>v+1);setProgress(100);setStatus('处理完成，已加入处理历史，原文件未改动')
-    })
+    },mode==='translate'?subtitles&&dub?'subtitles_dubbing':dub?'dubbing':'subtitles':mode==='subtitle-track'?'subtitle_track':mode==='enhance'?'enhance':'repair')
   }
   const ready=!!file&&size.width>0&&size.duration>0
   const timeError=effectiveRegions.some(r=>r.end!==undefined&&r.end>size.duration+.001)?'选区结束时间不能超过视频长度。':''

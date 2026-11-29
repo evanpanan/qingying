@@ -1,3 +1,4 @@
+import {observeDesktopDownloadClicks,initProductAnalytics} from './lib/product-analytics'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import StudioNav from './components/StudioNav'
 import Landing from './pages/Landing'
@@ -26,12 +27,12 @@ function WebApp() {
   const route=routeForPath(path)??seoRoutes[0]
   useEffect(()=>{
     const handle=()=>{const next=currentLocation();setView(next);setVisited(old=>new Set([...old,next.page]));if(pageForHash(location.hash)&&next.page!=='transcribe')history.replaceState(null,'',next.path)}
-    handle();startWebAnalytics()
+    handle();startWebAnalytics();const stopClicks=observeDesktopDownloadClicks()
     window.addEventListener('hashchange',handle);window.addEventListener('popstate',handle)
     // Footer links remain real crawlable links, but switching retains running tasks.
     const click=(event:MouseEvent)=>{const link=(event.target as Element).closest?.('a');if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target||link.hasAttribute('download'))return;const url=new URL(link.href);if(url.origin!==location.origin||url.hash||(!routeForPath(url.pathname)&&url.pathname!=='/privacy'))return;event.preventDefault();history.pushState(null,'',url.pathname);handle();window.scrollTo({top:0,behavior:'smooth'})}
     document.addEventListener('click',click)
-    return()=>{window.removeEventListener('hashchange',handle);window.removeEventListener('popstate',handle);document.removeEventListener('click',click)}
+    return()=>{stopClicks();window.removeEventListener('hashchange',handle);window.removeEventListener('popstate',handle);document.removeEventListener('click',click)}
   },[])
   useEffect(()=>{if(path==='/privacy'){document.title='隐私说明 - 轻影 LightVid';document.querySelector('link[rel="canonical"]')?.setAttribute('href','https://www.lightvid.app/privacy')}else updateMetadata(route)},[route,path])
   function navigate(next:Page){const nextPath=routeForPage(next);history.pushState(null,'',next==='transcribe'?'/#transcribe':nextPath);setView({page:next,path:nextPath});setVisited(old=>new Set([...old,next]));window.scrollTo({top:0,behavior:'smooth'})}
@@ -54,4 +55,4 @@ function WebApp() {
     </div>
   </div>
 }
-export default function App(){return isTauri()?<DesktopApp/>:<WebApp/>}
+export default function App(){useEffect(()=>{void initProductAnalytics()},[]);return isTauri()?<DesktopApp/>:<WebApp/>}

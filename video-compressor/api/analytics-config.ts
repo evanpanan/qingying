@@ -1,0 +1,3 @@
+import config from '../src/config/product-analytics.json'
+/** Public capture token only. No personal/secret API keys are ever exposed. */
+export default function handler(req:any,res:any){res.setHeader('Access-Control-Allow-Origin','*');res.setHeader('Cache-Control','public, max-age=300');if(req.method!=='GET'){res.status(405).end();return}const token=process.env.POSTHOG_PROJECT_TOKEN||config.token,host=process.env.POSTHOG_HOST||config.host;const enabled=/^phc_[A-Za-z0-9_-]+$/.test(token)&&['https://us.i.posthog.com','https://eu.i.posthog.com'].includes(host);res.status(200).json({enabled,token:enabled?token:'',host:enabled?host:'https://us.i.posthog.com'})}
