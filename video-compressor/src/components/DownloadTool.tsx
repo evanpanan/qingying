@@ -1,3 +1,4 @@
+import ProcessingStatus,{ThinkingDots} from './ProcessingStatus'
 import ContinueActions from './ContinueActions'
 import Select from './Select'
 import LinkTranscript from './LinkTranscript'
@@ -194,18 +195,19 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange }: { gui
       <div className="tool-topline"><span><span className={`status-dot ${busy ? 'working' : ''}`} /> {busy ? '正在寻找你的文件' : guided ? '就在这里，粘贴你的链接' : '一个链接，从这里开始'}</span><span>01 / DOWNLOAD</span></div>
       {guided && <span key={guidanceKey} className="sr-only" role="status">请在视频分享链接输入框中粘贴链接。</span>}
       <label className="sr-only" htmlFor="share-link">视频分享链接</label>
-      <div className={`link-field ${busy ? 'scanning' : ''}`} data-guided={guided ? 'true' : 'false'}>
+      <div className="link-field" data-guided={guided ? 'true' : 'false'}>
         <Link2 size={22} />
         <textarea id="share-link" ref={fieldRef} value={input} disabled={busy||transcribing} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void parse() } }} placeholder="粘贴视频链接，或整段分享文案…" rows={2} />
         {input && !busy && !transcribing && <button className="icon-button" aria-label="清空链接" onClick={() => { setInput(''); setData(null); setTranscript(null); setTranscriptError(''); setTranscriptStatus(''); setResultView('media'); setError(''); setParseMs(null); setPreviewOpen(false); fieldRef.current?.focus() }}><X size={18} /></button>}
       </div>
       <div className="tool-actions">
-        <button className="primary-button" disabled={busy||transcribing} onClick={() => void parse()}>{busy ? <span className="signal-bars"><i /><i /><i /></span> : <ArrowDown size={18} />}{busy ? '正在解析' : '解析链接'}</button>
-        <button className="secondary-button extract-link-button" disabled={busy||transcribing} onClick={()=>void extractText()}><FileText size={16}/>{transcribing?'正在提取文案…':'提取文案'}</button><div className="link-text-language"><span className="link-language-label">文案语言</span><Select aria-label="文案语言" value={textLanguage} disabled={busy||transcribing} onChange={e=>setTextLanguage(e.target.value)}><option value="chinese">中文</option><option value="english">英文</option></Select></div><button className="quiet-button" disabled={busy||transcribing} onClick={async () => { try { setInput(await readClipboard()); fieldRef.current?.focus() } catch { setError('未允许读取剪贴板，请直接粘贴链接') } }}><Clipboard size={16} />粘贴</button>
+        <button className="primary-button" disabled={busy||transcribing} onClick={() => void parse()}>{busy ? <ThinkingDots/> : <ArrowDown size={18} />}{busy ? '正在解析' : '解析链接'}</button>
+        <button className="secondary-button extract-link-button" disabled={busy||transcribing} onClick={()=>void extractText()}>{transcribing?<ThinkingDots/>:<FileText size={16}/>} {transcribing?'正在提取文案…':'提取文案'}</button><div className="link-text-language"><span className="link-language-label">文案语言</span><Select aria-label="文案语言" value={textLanguage} disabled={busy||transcribing} onChange={e=>setTextLanguage(e.target.value)}><option value="chinese">中文</option><option value="english">英文</option></Select></div><button className="quiet-button" disabled={busy||transcribing} onClick={async () => { try { setInput(await readClipboard()); fieldRef.current?.focus() } catch { setError('未允许读取剪贴板，请直接粘贴链接') } }}><Clipboard size={16} />粘贴</button>
         <span className="detected-platform">{platform?.name || '自动识别平台'}</span>
       </div>
       <p className="download-platforms"><span>主要平台</span><span>抖音 · 小红书 · B站 · 快手 · YouTube · TikTok · X · Instagram</span></p>
-      {(busy || parseMs !== null) && <p className="parse-timing" role="status"><Clock3 size={13} />{busy ? '解析中' : error ? '本次解析用时' : '解析完成'} · {formatElapsed(busy ? Math.max(0, clock - parseStarted) : parseMs ?? 0)}</p>}
+      {busy&&<ProcessingStatus kind="parse" status="正在解析链接"/>}
+      {!busy&&parseMs !== null && <p className="parse-timing" role="status"><Clock3 size={13} />{busy ? '解析中' : error ? '本次解析用时' : '解析完成'} · {formatElapsed(busy ? Math.max(0, clock - parseStarted) : parseMs ?? 0)}</p>}
       {error && <p className="tool-error" role="alert">{error}</p>}
       {data&&(transcript||transcribing||transcriptError)&&<div className="download-result-tabs" role="group" aria-label="解析结果类型"><button aria-pressed={resultView==='media'} onClick={()=>setResultView('media')}>下载结果</button><button aria-pressed={resultView==='transcript'} onClick={()=>setResultView('transcript')}>视频文案</button></div>}</div><div className="download-content-panes">{resultView==='transcript'&&<LinkTranscript key={transcribing?'working':transcriptTitle} title={transcriptTitle} recordId={transcriptRecord} onChange={setTranscript} result={transcript} busy={transcribing} progress={transcriptProgress} status={transcriptStatus} error={transcriptError} onStop={()=>transcriptAbort.current?.abort()}/>}{isTauri()&&!data&&!jobs.length&&resultView==='media'&&<div className="download-desktop-empty"><ArrowDown size={30}/><p>粘贴链接，保存视频或 MP3</p></div>}{data && resultView==='media' && <div className="download-result reveal" data-testid="download-result">
         <div className="result-heading"><span className="eyebrow">{data.platformName} / {data.type === 'image' ? 'IMAGE' : 'MEDIA'}</span><h3 title={data.title}>{data.title || '你的文件已就绪'}</h3>{data.author && <p>{data.author}</p>}</div>
