@@ -28,7 +28,7 @@ const faq = [
  ['下载失败怎么办？','确认作品公开可访问，或使用桌面版重试。'],
 ]
 
-export default function Landing({ onNavigate }: { onNavigate: (page: Page) => void }) {
+export default function Landing({ onNavigate, compact = false }: { onNavigate: (page: Page) => void; compact?: boolean }) {
   const [working,setWorking]=useState(false)
   const workingChanged=useCallback((value:boolean)=>setWorking(value),[])
   const [query, setQuery] = useState('')
@@ -40,10 +40,10 @@ export default function Landing({ onNavigate }: { onNavigate: (page: Page) => vo
   const surface = useSurfaceMotion()
   const guideToLink = useCallback(() => setGuidanceKey(value => value + 1), [])
   const filtered = PLATFORMS.filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase()))
-  return <main>
+  return <main className={compact ? "seo-landing" : undefined}>
     <section className="hero-stage" data-working={working} ref={heroRef} data-motion={heroActive ? 'running' : 'paused'}>
       <div className="hero-copy reveal"><span className="eyebrow"><span className="tiny-orbit" />YOUR VIDEOS. WITH YOU.</span><h1>喜欢的视频，<br /><em>留在你身边。</em></h1><p>保存视频，也照顾每一帧。<br />去掉干扰，换种语言，轻松分享。</p><HeroRibbon /><button className="text-link" onClick={guideToLink} aria-controls="share-link">从一个链接开始 <span><ArrowRight size={17} /></span></button><div className="hero-assurances"><span><ShieldCheck size={13} />本机处理</span><span>免费使用</span><span>开源制作</span></div></div>
-      <div className="hero-tool reveal" id="download-tool" onPointerMove={surface.onPointerMove} onPointerLeave={surface.onPointerLeave}><span className="tool-caption">A GOOD FIND DESERVES TO STAY.</span><DownloadTool guidanceKey={guidanceKey} onWorkingChange={workingChanged} /></div>
+      <div className={compact ? "hero-tool" : "hero-tool reveal"} id="download-tool" onPointerMove={surface.onPointerMove} onPointerLeave={surface.onPointerLeave}><span className="tool-caption">A GOOD FIND DESERVES TO STAY.</span><DownloadTool guidanceKey={guidanceKey} onWorkingChange={workingChanged} /></div>
     </section>
     <ExperienceGallery onNavigate={onNavigate} />
     <section className="platform-section" id="platforms"><div className="section-heading"><div><span className="eyebrow">ONE LINK. MANY PLACES.</span><h2>从这些地方，<em>带走灵感。</em></h2></div><div className="platform-search"><Search size={15} /><label className="sr-only" htmlFor="platform-search">搜索平台</label><input id="platform-search" placeholder="搜索平台" value={query} onChange={(e) => setQuery(e.target.value)} />{query ? <button className="icon-button" aria-label="清除平台搜索" onClick={() => setQuery('')}><X size={14} /></button> : <span className="search-hint">⌕</span>}</div></div>

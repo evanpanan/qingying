@@ -14,5 +14,163 @@
       "maxDuration": 30
     }
   },
-  "installCommand": "ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm ci"
+  "installCommand": "ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm ci",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/",
+      "permanent": true
+    },
+    {
+      "source": "/video-downloader",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/video-downloader",
+      "permanent": true
+    },
+    {
+      "source": "/video-to-text",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/video-to-text",
+      "permanent": true
+    },
+    {
+      "source": "/video-repair",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/video-repair",
+      "permanent": true
+    },
+    {
+      "source": "/video-converter",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/video-converter",
+      "permanent": true
+    },
+    {
+      "source": "/video-compressor",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/video-compressor",
+      "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/",
+      "permanent": true
+    },
+    {
+      "source": "/video-downloader",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/video-downloader",
+      "permanent": true
+    },
+    {
+      "source": "/video-to-text",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/video-to-text",
+      "permanent": true
+    },
+    {
+      "source": "/video-repair",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/video-repair",
+      "permanent": true
+    },
+    {
+      "source": "/video-converter",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/video-converter",
+      "permanent": true
+    },
+    {
+      "source": "/video-compressor",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/video-compressor",
+      "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/privacy",
+      "permanent": true
+    }
+  ]
 }

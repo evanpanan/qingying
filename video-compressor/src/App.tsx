@@ -5,47 +5,53 @@ import { useDesktopLinks } from './lib/desktop'
 import { isTauri } from './lib/env'
 import DesktopApp from './components/DesktopApp'
 import type { Page } from './types'
+import {seoRoutes,routeForPage,routeForPath,pageForHash,updateMetadata} from './seo/routes'
+import {ToolIntro,ToolHelp,SeoLinks,Privacy} from './seo/SeoContent'
+import {startWebAnalytics} from './seo/analytics'
 
 const Converter = lazy(() => import('./pages/Convert'))
 const Transcript = lazy(() => import('./pages/Transcript'))
 const Cleanup = lazy(() => import('./pages/Cleanup'))
 const Compressor = lazy(() => import('./components/Compressor'))
-function currentPage(): Page {
-  const name = window.location.hash.slice(1)
-  return ['home', 'download', 'convert', 'compress', 'cleanup', 'transcribe'].includes(name) ? name as Page : 'home'
+function currentLocation() {
+  const legacy=pageForHash(window.location.hash)
+  const path=legacy?routeForPage(legacy):window.location.pathname.replace(/\/+$/,'')||'/'
+  return {page:legacy??routeForPath(path)?.page??'home',path} as {page:Page;path:string}
 }
-
 function WebApp() {
   useDesktopLinks()
-  const [page, setPage] = useState<Page>(currentPage)
-  const [visited, setVisited] = useState<Set<Page>>(() => new Set([currentPage()]))
-  useEffect(() => {
-    const handle = () => { const next = currentPage(); setPage(next); setVisited((old) => new Set([...old, next])) }
-    window.addEventListener('hashchange', handle)
-    return () => window.removeEventListener('hashchange', handle)
-  }, [])
-  function navigate(next: Page) {
-    setPage(next)
-    setVisited((old) => new Set([...old, next]))
-    window.location.hash = next
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-  // 保持任务组件挂载，切换工具不打断下载或转换。
-  return (
-    <div className="studio">
-      <StudioNav page={page} onNavigate={navigate} />
-      <div hidden={page !== 'home' && page !== 'download'}><Landing onNavigate={navigate} /></div>
-      <Suspense fallback={<div className="workspace-page"><span className="signal-bars"><i /><i /><i /></span></div>}>
-        {visited.has('transcribe') && <div hidden={page !== 'transcribe'}><Transcript active={page==='transcribe'} /></div>}
-        {visited.has('cleanup') && <div hidden={page !== 'cleanup'}><Cleanup /></div>}
-        {visited.has('convert') && <div hidden={page !== 'convert'}><Converter active={page === 'convert'} /></div>}
-        {visited.has('compress') && <div hidden={page !== 'compress'} className="legacy-tool"><div className="page-intro"><span className="eyebrow">03 / COMPRESS</span><h1>更轻一点，<em>分享快一点。</em></h1><p>视频留在本机，原文件保持不变。</p></div><Compressor active={page === 'compress'} /></div>}
-      </Suspense>
+  const [view,setView]=useState(currentLocation)
+  const {page,path}=view
+  const [visited,setVisited]=useState<Set<Page>>(()=>new Set([page]))
+  const route=routeForPath(path)??seoRoutes[0]
+  useEffect(()=>{
+    const handle=()=>{const next=currentLocation();setView(next);setVisited(old=>new Set([...old,next.page]));if(pageForHash(location.hash)&&next.page!=='transcribe')history.replaceState(null,'',next.path)}
+    handle();startWebAnalytics()
+    window.addEventListener('hashchange',handle);window.addEventListener('popstate',handle)
+    // Footer links remain real crawlable links, but switching retains running tasks.
+    const click=(event:MouseEvent)=>{const link=(event.target as Element).closest?.('a');if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target||link.hasAttribute('download'))return;const url=new URL(link.href);if(url.origin!==location.origin||url.hash||(!routeForPath(url.pathname)&&url.pathname!=='/privacy'))return;event.preventDefault();history.pushState(null,'',url.pathname);handle();window.scrollTo({top:0,behavior:'smooth'})}
+    document.addEventListener('click',click)
+    return()=>{window.removeEventListener('hashchange',handle);window.removeEventListener('popstate',handle);document.removeEventListener('click',click)}
+  },[])
+  useEffect(()=>{if(path==='/privacy'){document.title='隐私说明 - 轻影 LightVid';document.querySelector('link[rel="canonical"]')?.setAttribute('href','https://www.lightvid.app/privacy')}else updateMetadata(route)},[route,path])
+  function navigate(next:Page){const nextPath=routeForPage(next);history.pushState(null,'',next==='transcribe'?'/#transcribe':nextPath);setView({page:next,path:nextPath});setVisited(old=>new Set([...old,next]));window.scrollTo({top:0,behavior:'smooth'})}
+  // Keep task components mounted while switching pages, including the shared link input.
+  return <div className="studio">
+    <StudioNav page={page} onNavigate={navigate}/>
+    <div hidden={path!=='/privacy'}>{path==='/privacy'&&<Privacy/>}</div>
+    <div hidden={path==='/privacy'}>
+      {path!=='/'&&<ToolIntro route={route}/>}
+      <div hidden={page!=='home'&&page!=='download'}><Landing compact={path!=='/'} onNavigate={navigate}/></div>
+      <div className={path!=='/'?'seo-tool':''}>
+        <Suspense fallback={<div className="workspace-page" role="status">正在打开工具…</div>}>
+          {visited.has('transcribe')&&<div hidden={page!=='transcribe'}><Transcript active={page==='transcribe'}/></div>}
+          {visited.has('cleanup')&&<div hidden={page!=='cleanup'}><Cleanup/></div>}
+          {visited.has('convert')&&<div hidden={page!=='convert'}><Converter active={page==='convert'}/></div>}
+          {visited.has('compress')&&<div hidden={page!=='compress'} className="legacy-tool"><div className="page-intro"><span className="eyebrow">03 / COMPRESS</span><h1>更轻一点，<em>分享快一点。</em></h1><p>视频留在本机，原文件保持不变。</p></div><Compressor active={page==='compress'}/></div>}
+        </Suspense>
+      </div>
+      <ToolHelp route={route}/><SeoLinks/>
     </div>
-  )
+  </div>
 }
-
-export default function App() {
-  return isTauri() ? <DesktopApp /> : <WebApp />
-}
-
+export default function App(){return isTauri()?<DesktopApp/>:<WebApp/>}

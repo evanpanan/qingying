@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node --import tsx scripts/build-seo.tsx",
     "lint": "oxlint",
     "test": "tsx --test tests/*.test.ts",
     "test:extract": "python3 -m unittest discover -s tests -p 'test_*.py'",
