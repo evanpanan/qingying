@@ -1,6 +1,7 @@
 import WorkbenchPanel from './WorkbenchPanel'
 import './desktop-update.css'
 import InstallerCleanup from './InstallerCleanup'
+import {downloadFreshUpdate} from '../lib/update-download'
 import {releaseItems} from '../lib/release-notes'
 import {newerVersion,loadUpdateNotice,saveUpdateNotice,clearUpdateNotice} from '../lib/update-notice'
 import {useEffect,useRef,useState} from 'react'
@@ -21,9 +22,9 @@ export default function DesktopUpdater({hideControls=false}:{hideControls?:boole
  const dialog=useRef<HTMLElement>(null),update=useRef<Update|null>(null),lock=useRef(false),alive=useRef(true),busy=useDesktopBusy()
  const installedVersion=useRef(''),checking=useRef<Promise<boolean>|null>(null),lastCheck=useRef(0)
  async function checkLocation(){const place=await invoke<UpdateLocation>('update_location');if(!place||typeof place.blocked!=='boolean')throw new Error('无法确认安装位置，请重试');setLocation(place);if(place.blocked){setError('');setPhase('location');setOpen(true);return false}return true}
- async function checkNow(manual=false):Promise<boolean>{
+ async function checkNow(manual=false,forDownload=false):Promise<boolean>{
   if(manual)setOpen(true)
-  if(lock.current)return Boolean(update.current)
+  if(lock.current&&!forDownload)return Boolean(update.current)
   if(checking.current)return checking.current
   if(downloadedReady.current&&update.current){setPhase('ready');return true}
   if(manual)setPhase('checking')
@@ -58,14 +59,22 @@ export default function DesktopUpdater({hideControls=false}:{hideControls?:boole
   if(checking.current)await checking.current
   if(phase==='restart'){try{await relaunch()}catch(e){setError(String(e));setOpen(true)}return}
   if(downloadedReady.current){if(desktopBusy()){setPhase('ready');setOpen(true)}else await install();return}
-  if(!update.current)await checkNow(false)
-  if(update.current)await download();else{setError('暂时无法连接更新服务，请稍后点击重试。');setOpen(true)}
+  await download()
  }
  async function download(){
-  const current=update.current;if(!current||lock.current)return
-  lock.current=true;setPhase('downloading');setError('');setDownloaded(0);setTotal(0)
-  try{if(!await checkLocation())return;let bytes=0;await current.download(event=>{if(event.event==='Started'){setTotal(event.data.contentLength||0);bytes=0}else if(event.event==='Progress'){bytes+=event.data.chunkLength;setDownloaded(bytes)}else if(event.event==='Finished'){setPhase('verifying')}} ,{timeout:15*60*1000});downloadedReady.current=true;setPhase('ready')}
-  catch(e){setError(`下载或签名校验失败，当前版本未改动。${String(e)}`);setPhase('available')}finally{lock.current=false}
+  if(lock.current)return
+  lock.current=true;setError('');setPhase('checking')
+  try{
+   if(!await checkLocation())return
+   await downloadFreshUpdate(async()=>{
+    if(!await checkNow(false,true)||!update.current)throw new Error('无法获取最新更新，请稍后重试。')
+    return update.current
+   },async current=>{
+    setPhase('downloading');setDownloaded(0);setTotal(0);let bytes=0
+    await current.download(event=>{if(event.event==='Started'){setTotal(event.data.contentLength||0);bytes=0}else if(event.event==='Progress'){bytes+=event.data.chunkLength;setDownloaded(bytes)}else if(event.event==='Finished'){setPhase('verifying')}},{timeout:15*60*1000})
+   })
+   downloadedReady.current=true;setPhase('ready')
+  }catch(e){setError(`更新未完成，请重新下载。${String(e)}`);setPhase('available');setOpen(true)}finally{lock.current=false}
  }
  async function install(){
   if(lock.current||desktopBusy())return
