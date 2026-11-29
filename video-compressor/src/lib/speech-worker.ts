@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import {translateSpeech,transcribeSpeech,KOKORO} from '../../desktop-ai/translation-core.mjs'
-const nativeFetch=globalThis.fetch.bind(globalThis)
+import {modelFetch} from './model-fetch'
+const nativeFetch=modelFetch(globalThis.fetch.bind(globalThis))
 globalThis.fetch=(input:RequestInfo|URL,init?:RequestInit)=>{const url=String(input instanceof Request?input.url:input);if(url.startsWith('https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/'))return nativeFetch(url.replace('https://huggingface.co/','https://hf-mirror.com/').replace('/resolve/main/',`/resolve/${KOKORO.revision}/`),init);return nativeFetch(input,init)}
 self.onmessage=async event=>{
  try{const {samples,duration,voice,dub,task,language}=event.data;
