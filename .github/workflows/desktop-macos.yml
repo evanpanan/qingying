@@ -136,6 +136,9 @@ jobs:
           node scripts/release-notes.mjs > "$RUNNER_TEMP/lightvid-release-notes.md"
           gh release create v1.22.0 public/downloads/轻影_1.22.0_aarch64.dmg public/downloads/LightVid_1.22.0_aarch64.pkg public/downloads/LightVid_1.22.0_aarch64.app.tar.gz public/downloads/LightVid_1.22.0_aarch64.app.tar.gz.sig public/downloads/latest.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '轻影 1.22.0 · 自动更新提醒与使用统计' --notes-file "$RUNNER_TEMP/lightvid-release-notes.md"
   cleanup:
+    concurrency:
+      group: lightvid-download-statistics
+      cancel-in-progress: false
     name: Retain current and rollback installers only
     needs: release
     runs-on: ubuntu-latest
