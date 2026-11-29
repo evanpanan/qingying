@@ -1,4 +1,4 @@
-# Includes portable native speech, source failover and uncached update checks.
+# Includes link input safeguards, search guides and mobile action contrast.
 name: Release macOS Desktop
 on:
   workflow_dispatch:
