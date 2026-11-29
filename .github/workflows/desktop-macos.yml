@@ -1,4 +1,4 @@
-# Includes unified result open/save actions.
+# Includes native speech acceleration, source failover and uncached update checks.
 name: Release macOS Desktop
 on:
   workflow_dispatch:
