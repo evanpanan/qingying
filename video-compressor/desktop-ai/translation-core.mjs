@@ -47,8 +47,8 @@ export async function transcribeSpeech(samples,duration,{node=false,cacheDir,pro
  if(samples.every(value=>Math.abs(value)<.00001))return []
  const {asr}=await translationEngine({node,cacheDir,progress,dub:false})
  progress('正在识别人声，保留原语言…')
- if(!['chinese','english'].includes(language))throw Error('请选择视频语言')
- const output=await asr(samples,{language,task:'transcribe',return_timestamps:true,chunk_length_s:25,stride_length_s:4,max_new_tokens:384})
+ if(!['auto','chinese','english'].includes(language))throw Error('请选择视频语言')
+ const output=await asr(samples,{language:language==='auto'?undefined:language,task:'transcribe',return_timestamps:true,chunk_length_s:25,stride_length_s:4,max_new_tokens:384})
  if(!String(output.text||'').trim())return []
  return timedText(output,duration,false)
 }

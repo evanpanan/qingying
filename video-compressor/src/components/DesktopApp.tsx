@@ -1,3 +1,4 @@
+import './product-simplify.css'
 import DesktopMoreMenu from './DesktopMoreMenu'
 import {getCurrentWindow} from '@tauri-apps/api/window'
 import {confirm} from '@tauri-apps/plugin-dialog'
@@ -8,7 +9,7 @@ import {useDesktopTasks} from '../lib/desktop-tasks'
 import WorkbenchPanel from './WorkbenchPanel'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { listen } from '@tauri-apps/api/event'
-import { Download, ArrowLeftRight, Minimize2, PanelLeft, Keyboard, Eraser, FileText } from 'lucide-react'
+import { Download, ArrowLeftRight, Minimize2, PanelLeft, Eraser, FileText } from 'lucide-react'
 import DownloadTool from './DownloadTool'
 import DesktopUpdater from './DesktopUpdater'
 import { useDesktopLinks } from '../lib/desktop'
@@ -73,7 +74,7 @@ export default function DesktopApp() {
       <div className="desktop-sidebar-bottom"><DesktopMoreMenu/><DesktopUpdater hideControls/><StorageManager hideEntry/></div>
     </aside>
     <section className="desktop-main">
-      <header className="desktop-toolbar"><button className="icon-button" aria-label={sidebar ? '隐藏侧边栏' : '显示侧边栏'} aria-expanded={sidebar} onClick={() => setSidebar(value => !value)}><PanelLeft size={19} /></button><div><h1>{current.name}</h1><span>{current.detail}</span></div><span className="desktop-toolbar-hint"><Keyboard size={15} /> ⌘1 / ⌘2 / ⌘3 / ⌘4</span></header>
+      <header className="desktop-toolbar"><button className="icon-button" aria-label={sidebar ? '隐藏侧边栏' : '显示侧边栏'} aria-expanded={sidebar} onClick={() => setSidebar(value => !value)}><PanelLeft size={19} /></button><div><h1>{current.name}</h1><span>{current.detail}</span></div></header>
       <div className="desktop-content">
         <section hidden={page !== 'download'} aria-label="视频下载工作区"><div className="desktop-section-heading"><h2>新建下载</h2><span>粘贴分享链接或整段文案 · ⌘L</span></div><DownloadTool guidanceKey={guidance} /></section>
         <Suspense fallback={<p role="status">正在打开工具…</p>}>
@@ -83,7 +84,7 @@ export default function DesktopApp() {
           {visited.has('compress') && <section hidden={page !== 'compress'} aria-label="视频压缩工作区"><div className="desktop-compressor legacy-tool"><Compress active={page === 'compress'} /></div></section>}
         </Suspense>
       </div>
-      <footer className="desktop-statusbar"><span>轻影 1.19.0 · 更新于 2026-11-29</span><button className="quiet-button" onClick={()=>setTasksOpen(true)}>{tasks.length?`${tasks.length} 个任务处理中`:'任务中心'}</button></footer>
+      <footer className="desktop-statusbar"><span>轻影 1.20.0 · 更新于 2026-11-29</span><button className="quiet-button" onClick={()=>setTasksOpen(true)}>{tasks.length?`${tasks.length} 个任务处理中`:'任务中心'}</button></footer>
     </section>{tasksOpen&&<WorkbenchPanel title="任务中心" onClose={()=>setTasksOpen(false)}>{tasks.length?tasks.map((task,i)=><article className="task-center-item" key={i}><strong>{task.label}</strong><progress max={100} value={task.progress||0}/><button className="quiet-button" onClick={()=>{if(isTool(task.tool))navigate(task.tool);setTasksOpen(false)}}>返回任务／停止操作</button></article>):<p>当前没有正在处理的任务。</p>}</WorkbenchPanel>}
   </div>
 }

@@ -112,3 +112,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Native speech recognition
+
+whisper.cpp / ggml (MIT), https://github.com/ggml-org/whisper.cpp , pinned revision 96ec4d9823e9d0211944172da35f9f29134af990. The full license is shipped as desktop-ai/native/WHISPER_LICENSE. Native transcription uses OpenAI Whisper small quantized as ggml-small-q5_1.bin (MIT), https://huggingface.co/ggerganov/whisper.cpp ; SHA-256 ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb. Weights are downloaded and validated at first use, then kept in the local speech cache.

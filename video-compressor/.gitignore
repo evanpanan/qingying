@@ -33,3 +33,6 @@ __pycache__/
 /desktop-ai/native/lightvid-enhance
 
 /desktop-ai/native/lightvid-inpaint
+
+/desktop-ai/native/lightvid-whisper
+/desktop-ai/native/lightvid-whisper.json
