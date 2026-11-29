@@ -1,4 +1,4 @@
-# Includes link input safeguards, search guides and mobile action contrast.
+# Verified link input safeguards, search guides and mobile action contrast.
 name: Release macOS Desktop
 on:
   workflow_dispatch:
