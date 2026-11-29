@@ -1,4 +1,4 @@
-# Includes native speech acceleration, source failover and uncached update checks.
+# Includes portable native speech, source failover and uncached update checks.
 name: Release macOS Desktop
 on:
   workflow_dispatch:
@@ -107,6 +107,9 @@ jobs:
           "$app/Contents/MacOS/ffmpeg" -y -f lavfi -i color=c=black:s=160x120:d=1 -c:v libx264 "$RUNNER_TEMP/input.mp4"
           "$app/Contents/MacOS/ffmpeg" -y -i "$RUNNER_TEMP/input.mp4" -c:v libx264 -crf 30 "$RUNNER_TEMP/output.mov"
           test -s "$RUNNER_TEMP/output.mov"
+          if otool -L "$app/Contents/Resources/desktop-ai/native/lightvid-whisper" | grep -E '/opt/homebrew|/usr/local/'; then
+            echo 'Non-portable dependency in native speech engine'; exit 1
+          fi
           test -s "$app/Contents/Resources/desktop-ai/models/lama_fp32.onnx"
           "$app/Contents/MacOS/node" -e 'const ort=require(process.argv[1]); console.log(ort.listSupportedBackends())' "$app/Contents/Resources/desktop-ai/node_modules/onnxruntime-node"
           LIGHTVID_APP="$app" node scripts/test-desktop-ai.mjs
