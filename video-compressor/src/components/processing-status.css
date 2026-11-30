@@ -16,3 +16,13 @@
 @media(max-width:450px){.processing-stages{column-gap:7px;row-gap:8px}.processing-heading strong{font-size:12px}}
 
 .processing-heading strong{animation:none}
+
+.processing-inline-value{display:none;font-size:11px;font-variant-numeric:tabular-nums;color:var(--feedback-muted)}
+.desktop-app .link-transcript.has-draft .processing-status{padding:8px 12px;margin-bottom:8px}
+.desktop-app .link-transcript.has-draft .processing-heading{min-height:20px}
+.desktop-app .link-transcript.has-draft .processing-orbit{width:20px;height:20px}
+.desktop-app .link-transcript.has-draft .processing-rail{margin:7px 0 0}
+.desktop-app .link-transcript.has-draft .processing-stages,.desktop-app .link-transcript.has-draft>.task-timing{display:none}
+.desktop-app .link-transcript.has-draft .processing-inline-value{display:inline;margin-left:auto}
+.desktop-app .link-transcript.has-draft .processing-heading>.thinking-dots{margin-left:8px}
+.desktop-app .link-transcript.has-draft .transcript-editor{min-height:72px}

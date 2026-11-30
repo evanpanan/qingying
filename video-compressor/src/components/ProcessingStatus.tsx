@@ -10,7 +10,7 @@ export default function ProcessingStatus({ kind = 'transcript', status, progress
   const { stage, title, value, file } = processingState(kind, status, progress)
   const progressLabel = file ? t('模型文件 {0}%', [value]) : value === undefined ? undefined : t('处理进度 {0}%', [value])
   return <div className="processing-status" role="status" aria-label={t(title)}>
-    <div className="processing-heading"><span className="processing-orbit" aria-hidden="true"><i /><i /><i /></span><strong key={t(title)}>{t(title)}</strong><ThinkingDots /></div>
+    <div className="processing-heading"><span className="processing-orbit" aria-hidden="true"><i /><i /><i /></span><strong key={t(title)}>{t(title)}</strong>{value !== undefined && <span className="processing-inline-value" aria-hidden="true">{value}%</span>}<ThinkingDots /></div>
     <div className="processing-rail" role="progressbar" aria-label={file ? t('模型下载进度') : t('当前阶段进度')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-valuetext={progressLabel}>
       {value === undefined ? <span className="processing-beam" /> : <span className="processing-fill" style={{ transform: `scaleX(${value / 100})` }} />}
     </div>
