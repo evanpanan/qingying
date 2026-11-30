@@ -85,7 +85,7 @@ export default function DesktopApp() {
     const current = tools.find(tool => tool.id === page)!;
     return <div className="studio desktop-app" data-sidebar={sidebar}>
     <aside className="desktop-sidebar" aria-label={t("工具侧边栏")}>
-      <div className="desktop-brand"><span className="brand-symbol"><svg viewBox="0 0 48 48" width="35" height="35" aria-hidden="true"><use href={localizedPath("/lightvid.svg?v=2#brand-mark")}/></svg></span><strong>{t("轻影")}<span>LIGHTVID</span></strong></div>
+      <div className="desktop-brand"><span className="brand-symbol"><svg viewBox="0 0 48 48" width="35" height="35" aria-hidden="true"><use href="/lightvid.svg?v=2#brand-mark"/></svg></span><strong>{t("轻影")}<span>LIGHTVID</span></strong></div>
       <div className="desktop-sidebar-label">{t("工具")}</div>
       <nav aria-label={t("媒体工具")}>{tools.filter(tool => tool.id !== 'transcribe').map((tool, index) => <button key={tool.id} data-tool={tool.id} aria-current={(page === tool.id || page === 'transcribe' && tool.id === 'download') ? 'page' : undefined} onClick={() => navigate(tool.id)}><tool.icon size={18}/><span>{uiLabel(tool.name)}</span><kbd>⌘{index + 1}</kbd></button>)}</nav>
       <div className="desktop-sidebar-bottom"><DesktopUpdater /><DesktopMoreMenu /><StorageManager hideEntry/></div>

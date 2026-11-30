@@ -11,7 +11,7 @@ export default function Navbar({ page, onNavigate }: NavbarProps) {
         {/* Logo */}
         <button type="button" onClick={() => onNavigate('home')} className="flex items-center gap-2.5">
           <div className="w-9 h-9 flex items-center justify-center">
-            <svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true"><use href={localizedPath("/lightvid.svg?v=2#brand-mark")}/></svg>
+            <svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true"><use href="/lightvid.svg?v=2#brand-mark"/></svg>
           </div>
           <div className="text-left">
             <div className="font-bold text-gray-900 leading-tight">{t("轻影")}</div>
