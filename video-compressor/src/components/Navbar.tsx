@@ -1,4 +1,4 @@
-import {localizedPath,t} from '../i18n/core'
+import {t} from '../i18n/core'
 import { Download, Sparkles, Link } from 'lucide-react';
 import type { Page } from '../types';
 interface NavbarProps {

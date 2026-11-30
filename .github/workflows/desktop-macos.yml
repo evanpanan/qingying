@@ -1,4 +1,4 @@
-# Chinese-English desktop, shared logo assets and resilient download fallback.
+# Chinese-English desktop with verified shared assets and download fallback.
 name: Release macOS Desktop
 on:
   workflow_dispatch:

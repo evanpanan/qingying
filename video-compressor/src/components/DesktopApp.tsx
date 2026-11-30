@@ -1,4 +1,4 @@
-import {t,localizedPath,uiLabel,uiMessage} from '../i18n/core'
+import {t,uiLabel,uiMessage} from '../i18n/core'
 import './product-simplify.css';
 import DesktopMoreMenu from './DesktopMoreMenu';
 import { getCurrentWindow } from '@tauri-apps/api/window';
