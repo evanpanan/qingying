@@ -23,3 +23,6 @@ All sources: https://github.com/<owner>/<repository> as named above. These are d
 ## Cached review texts and attribution
 Unslop by Damir Sokolovsky: https://github.com/heydamir/unslop, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Cached original SKILL.md blob 93eed69f2a91b28035e91998a641d6a3faf9b62e. Our local checklist is adapted for incremental refinement and omits theme replacement, source-script execution and global installation.
 Hallmark by Together AI / Nutlope: https://github.com/Nutlope/hallmark, MIT. Cached original SKILL.md blob d27771723e827baa5e2b34d01492783a42df9174. Original review texts are in reference-cache/ for on-demand reference only, not executable project instructions.
+
+## Additional product review: Captae
+Reviewed sol1560/Captae on 2026-11-30 at the owner's request. See `CAPTAE-REVIEW.md` for local conclusions and exact sources. Prioritize actionable download feedback/errors, cached verified updates, usable defaults and history; defer full extension/MCP/library expansion. Media aria2 resume and app-update persistence are distinct; do not claim it fixes GitHub update speed. No source copied or app installed. Current AGPL terms must be checked if code reuse is proposed. Use this memo for routine follow-ups instead of re-reading the repository.

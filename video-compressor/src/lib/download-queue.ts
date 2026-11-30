@@ -1,3 +1,4 @@
+import {sampleTransfer,type TransferSample,type TransferStats} from './transfer-status'
 import type { DownloadTiming } from './download-timing'
 
 export const DOWNLOAD_CONCURRENCY = 2
@@ -20,6 +21,7 @@ export interface DownloadJob {
   id: string
   input: DownloadInput
   status: 'queued' | 'downloading' | 'done' | 'error' | 'cancelled'
+  transfer?: TransferStats
   progress: number | null
   enqueuedAt: number
   startedAt?: number
@@ -31,7 +33,7 @@ export interface DownloadJob {
 
 interface QueueOptions {
   now?: () => number
-  execute: (job: DownloadJob, signal: AbortSignal, progress: (value: number) => void) => Promise<string>
+  execute: (job: DownloadJob, signal: AbortSignal, progress: (value: number) => void, transfer: (sample:TransferSample)=>void) => Promise<string>
   onCompleted: (job: DownloadJob) => void
 }
 
@@ -43,6 +45,7 @@ function sameDownload(a: DownloadInput, b: DownloadInput) {
 export class DownloadQueue {
   private jobs: DownloadJob[] = []
   private active = new Map<string, AbortController>()
+  private retryAfterCancel = new Set<string>()
   private listeners = new Set<() => void>()
   private options: QueueOptions
 
@@ -67,9 +70,10 @@ export class DownloadQueue {
 
   retry(id: string) {
     const job = this.jobs.find(item => item.id === id)
-    if (!job || this.active.has(id) || !['error', 'cancelled'].includes(job.status)) return
+    if (!job || !['error', 'cancelled'].includes(job.status)) return
+    if(this.active.has(id)){if(job.status==='cancelled')this.retryAfterCancel.add(id);return}
     if (this.jobs.some(item => item.id !== id && ['queued', 'downloading'].includes(item.status) && sameDownload(item.input, job.input))) return
-    this.patch(id, { status: 'queued', progress: null, error: undefined, output: undefined, enqueuedAt: this.now(), startedAt: undefined, finishedAt: undefined, timing: undefined })
+    this.patch(id, { status: 'queued', progress: null, transfer: undefined, error: undefined, output: undefined, enqueuedAt: this.now(), startedAt: undefined, finishedAt: undefined, timing: undefined })
     this.pump()
   }
 
@@ -82,6 +86,7 @@ export class DownloadQueue {
   }
 
   cancelAll() {
+    this.retryAfterCancel.clear()
     for (const job of this.jobs) this.cancel(job.id)
   }
 
@@ -120,6 +125,8 @@ export class DownloadQueue {
     try {
       const output = await this.options.execute(job, controller.signal, value => {
         if (!controller.signal.aborted) this.patch(job.id, { progress: Math.max(0, Math.min(99, Math.round(value))) })
+      }, sample => {
+        if(!controller.signal.aborted){const current=this.jobs.find(item=>item.id===job.id);this.patch(job.id,{transfer:sampleTransfer(current?.transfer,sample,this.now()),...(['connecting','retrying'].includes(sample.stage||'')?{progress:null}:{})})}
       })
       controller.signal.throwIfAborted()
       const finishedAt = this.now()
@@ -133,6 +140,7 @@ export class DownloadQueue {
         : { status: 'error' as const, error: error instanceof Error ? error.message : String(error) }) })
     } finally {
       this.active.delete(job.id)
+      if(this.retryAfterCancel.delete(job.id))this.retry(job.id)
       this.pump()
     }
   }

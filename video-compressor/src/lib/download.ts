@@ -1,3 +1,4 @@
+import type {TransferSample} from './transfer-status'
 const LIMIT = 500 * 1024 * 1024
 // 4 MiB avoids hundreds of serial function/TLS round trips for ordinary videos.
 export const DOWNLOAD_CHUNK = 4 * 1024 * 1024
@@ -10,6 +11,7 @@ export async function downloadMedia(
   onProgress: (value: number) => void,
   request: typeof fetch = fetch,
   limit = LIMIT,
+  onTransfer?: (sample:TransferSample)=>void,
 ) {
   const chunks: ArrayBuffer[] = []
   let received = 0, total = 0, validator = '', contentType = ''
@@ -62,6 +64,7 @@ export async function downloadMedia(
               await reader.cancel(); throw new Error('下载文件大小异常或过大，请使用桌面版')
             }
             segmentChunks.push(part.value.slice().buffer as ArrayBuffer)
+            onTransfer?.({received:received+segment,total:total||undefined,stage:'download'})
             if (total) onProgress(Math.min(99, Math.round((received + segment) / total * 100)))
           }
         } finally { reader.releaseLock() }

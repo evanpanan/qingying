@@ -10,6 +10,8 @@ mod output_file;
 mod repair;
 mod transcript_link;
 mod update_location;
+mod update_cache;
+mod download_progress;
 #[cfg(test)]
 mod updater_tests;
 
@@ -576,7 +578,9 @@ async fn native_download(
                 "--ffmpeg-location",
                 &ffmpeg.to_string_lossy(),
                 "--progress-template",
-                "download:LIGHTVID_PROGRESS:%(progress._percent_str)s",
+                "download:LIGHTVID_TRANSFER:%(progress)j",
+                "--progress-template",
+                "postprocess:LIGHTVID_PROCESSING",
                 "--print",
                 "after_move:LIGHTVID_FILE:%(filepath)s",
                 "-o",
@@ -607,7 +611,7 @@ async fn native_download(
         };
         jobs.insert(task_id.clone(),child.id());
         drop(jobs);
-        let _=app.emit("download-progress",ProgressPayload{task_id:task_id.clone(),progress:1});
+        let _=app.emit("download-progress",download_progress::DownloadProgress::stage(&task_id,if attempt>0 {"retrying"}else{"connecting"}));
         let stderr = child.stderr.take().ok_or("无法读取下载状态")?;
         let errors = std::thread::spawn(move || {
             let mut reader = BufReader::new(stderr);
@@ -620,6 +624,8 @@ async fn native_download(
         });
         let stdout = child.stdout.take().ok_or("无法读取下载进度")?;
         for line in BufReader::new(stdout).lines().map_while(Result::ok) {
+            if let Some(payload)=download_progress::DownloadProgress::parse(&task_id,&line){let _=app.emit("download-progress",payload);}
+            if line.starts_with("LIGHTVID_PROCESSING"){let _=app.emit("download-progress",download_progress::DownloadProgress::stage(&task_id,"processing"));}
             if let Some(value) = line.strip_prefix("LIGHTVID_PROGRESS:") {
                 if let Ok(value) = value.trim().trim_end_matches('%').parse::<f64>() {
                     let _ = app.emit(
@@ -753,6 +759,7 @@ fn set_ui_language(app: tauri::AppHandle, language: String) -> Result<(), String
 pub fn run() {
     tauri::Builder::default()
         .manage(repair::Jobs::default())
+        .manage(update_cache::Transfers::default())
         .manage(repair::DroppedFiles::default())
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) = event {
@@ -828,6 +835,10 @@ pub fn run() {
             installer::installer_packages,
             installer::installer_trash,
             update_location::update_location,
+            update_cache::update_cached,
+            update_cache::update_fetch,
+            update_cache::update_fetch_cancel,
+            update_cache::update_install_cached,
             update_location::update_open_applications,
             media_output::media_open,
             media_output::media_save_copy,

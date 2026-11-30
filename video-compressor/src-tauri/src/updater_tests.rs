@@ -65,7 +65,12 @@ fn signed_update_rejects_tampering_and_replaces_only_app_bundle() {
         )
         .unwrap();
         let release = updater.restore_update(manifest).unwrap().unwrap();
-        release.verify(&std::fs::read(archive).unwrap()).unwrap();
+        let bytes=std::fs::read(archive).unwrap();
+        release.verify(&bytes).unwrap();
+        let cache=directory.join("verified-update");
+        super::update_cache::save(&cache,release.raw_json.clone(),&bytes).unwrap();
+        let restored=super::update_cache::verified(&release,&cache,&release.raw_json).unwrap();
+        assert_eq!(restored,bytes);
     }
     std::fs::remove_dir_all(directory).unwrap();
 }

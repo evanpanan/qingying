@@ -39,7 +39,7 @@ export function selectMedia(data, options) {
 }
 
 // Stream to disk with backpressure; incomplete responses are never exposed as finished files.
-export async function saveMedia(media, target, request = fetch, progress = () => {}) {
+export async function saveMedia(media, target, request = fetch, progress = () => {}, transfer = () => {}) {
   const proxy = `${SITE}/api/proxy?url=${encodeURIComponent(publicLink(media.url))}`
   const part = `${target}.part`
   const chunkSize = 1024 ** 2
@@ -88,6 +88,7 @@ export async function saveMedia(media, target, request = fetch, progress = () =>
             if (received + segment > MAX_BYTES || (expected !== null && segment > expected)) throw Object.assign(new Error('文件大小不正确'), { permanent: true })
             if (response.status === 206) chunks.push(chunk)
             else await file.writeFile(chunk)
+            transfer({received:received+segment,total:total||undefined})
             if (total) progress(Math.min(99, Math.floor((received + segment) / total * 100)))
           }
           if (!segment || (expected !== null && segment !== expected)) throw new Error('下载中断，请重试')
@@ -136,7 +137,7 @@ export async function download(options, request = fetch, emit = console.log) {
     for (let attempt = 0; attempt < 2; attempt++) {
       if (!media || attempt) { data = await extract(options.url, request); media = selectMedia(data, options) }
       try {
-        saved = await saveMedia(media, working, request, percent => emit(`LIGHTVID_PROGRESS:${options.outputFormat === 'mp3' ? Math.floor(percent * .85) : percent}`))
+        saved = await saveMedia(media, working, request, percent => emit(`LIGHTVID_PROGRESS:${options.outputFormat === 'mp3' ? Math.floor(percent * .85) : percent}`), sample=>emit(`LIGHTVID_TRANSFER:${JSON.stringify(sample)}`))
         break
       } catch (error) { if (attempt) throw error }
     }
@@ -144,6 +145,7 @@ export async function download(options, request = fetch, emit = console.log) {
     let ext = imageExt || media.ext
     let source = working
     if (options.outputFormat === 'mp3') {
+      emit('LIGHTVID_PROCESSING')
       await mp3(options.ffmpeg, working, audio); source = audio; ext = 'mp3'
     }
     const title = String(options.title || data?.title || 'LightVid').replace(/[\\/:*?"<>|\x00-\x1f\x7f]/g, '_').slice(0, 60)

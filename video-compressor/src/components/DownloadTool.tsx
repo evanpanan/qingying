@@ -1,4 +1,6 @@
-import {uiError} from '../i18n/core'
+import TransferStatus from './TransferStatus'
+import {downloadProblem} from '../lib/download-problem'
+import type {TransferSample} from '../lib/transfer-status'
 import {t,uiLabel} from '../i18n/core'
 import { measureFeature, beginFeature } from '../lib/product-analytics';
 import MobileVideoSave from './MobileVideoSave';
@@ -42,17 +44,19 @@ function normalizeNative(info: any, platformName: string): DownloadData {
     return { title: info.title, author: info.uploader, platformName, type: video ? 'video' : 'audio', formats, url: formats[0]?.url };
 }
 let retainedDownload = '';
-async function executeDownloadFile(job: DownloadJob, signal: AbortSignal, onProgress: (value: number) => void) {
+async function executeDownloadFile(job: DownloadJob, signal: AbortSignal, onProgress: (value: number) => void, onTransfer:(sample:TransferSample)=>void) {
     const input = job.input;
     if (input.native) {
         const unlisten = await listen<{
             task_id: string;
-            progress: number;
+            progress: number | null;
+            received?:number;total?:number;speed?:number;stage?:TransferSample["stage"];
         }>('download-progress', event => {
             if (event.payload.task_id === job.id) {
                 if (signal.aborted)
                     void invoke('repair_cancel', { job: job.id });
-                onProgress(event.payload.progress);
+                if(typeof event.payload.progress==='number'&&Number.isFinite(event.payload.progress))onProgress(event.payload.progress);
+                if(event.payload.received!==undefined)onTransfer({received:event.payload.received,total:event.payload.total,speed:event.payload.speed,stage:event.payload.stage});
             }
         });
         const stop = () => { void invoke('repair_cancel', { job: job.id }).catch(() => { }); };
@@ -69,9 +73,10 @@ async function executeDownloadFile(job: DownloadJob, signal: AbortSignal, onProg
     if (!input.mediaUrl)
         throw new Error('此作品请使用桌面版下载');
     let name = `${input.title.replace(/[\\/:*?"<>|\n\r]/g, '_').slice(0, 60)}${input.index === undefined ? '' : `_${input.index + 1}`}.${input.ext.replace(/[^a-z0-9]/gi, '')}`;
-    let blob = await downloadMedia(`/api/proxy?url=${encodeURIComponent(input.mediaUrl)}`, signal, value => onProgress(input.outputFormat === 'mp3' ? Math.round(value * .85) : value));
+    let blob = await downloadMedia(`/api/proxy?url=${encodeURIComponent(input.mediaUrl)}`, signal, value => onProgress(input.outputFormat === 'mp3' ? Math.round(value * .85) : value), fetch, undefined, onTransfer);
     signal.throwIfAborted();
     if (input.outputFormat === 'mp3') {
+        onTransfer({received:blob.size,total:blob.size,stage:'processing'});
         const { convertVideoWasm } = await import('../lib/ffmpeg.wasm');
         const result = await convertVideoWasm(new File([blob], `source.${input.sourceExt || 'mp4'}`), 'mp3', value => onProgress(Math.min(99, 85 + Math.round(value * .14))));
         blob = result;
@@ -106,7 +111,7 @@ async function executeDownloadFile(job: DownloadJob, signal: AbortSignal, onProg
     }
     return retainedDownload === objectUrl ? objectUrl : name;
 }
-async function executeDownload(job: DownloadJob, signal: AbortSignal, onProgress: (value: number) => void) { return measureFeature(job.input.outputFormat === 'mp3' || job.input.type === 'audio' ? 'download_audio' : job.input.type === 'image' ? 'download_image' : 'download_video', () => executeDownloadFile(job, signal, onProgress), signal); }
+async function executeDownload(job: DownloadJob, signal: AbortSignal, onProgress: (value: number) => void, onTransfer:(sample:TransferSample)=>void) { return measureFeature(job.input.outputFormat === 'mp3' || job.input.type === 'audio' ? 'download_audio' : job.input.type === 'image' ? 'download_image' : 'download_video', () => executeDownloadFile(job, signal, onProgress, onTransfer), signal); }
 function rememberDownload(job: DownloadJob) {
     const item = downloadRecord(job.input.title, job.input.sourceUrl, job.timing);
     saveDownloadHistory([item, ...loadDownloadHistory().filter(i => i.url !== item.url)]);
@@ -185,7 +190,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
         setSourceUrl('');
         setResultView('media');
     }
-    async function parse() {
+    async function parse(sourceInput=input) {
         if (busy || transcribing)
             return;
         setResultView('media');
@@ -193,7 +198,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
         setParseMs(null);
         let url: string;
         try {
-            url = shareUrl(input);
+            url = shareUrl(sourceInput);
         }
         catch (e) {
             setError((e as Error).message);
@@ -330,7 +335,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
       <p className="download-platforms"><span>{t("主要平台")}</span><span>{t("抖音 · 小红书 · B站 · 快手 · YouTube · TikTok · X · Instagram")}</span></p>
       {busy && <ProcessingStatus kind="parse" status={t("正在解析链接")}/>}
       {!busy && parseMs !== null && <p className="parse-timing" role="status"><Clock3 size={13}/>{busy ? t("解析中") : error ? t("本次解析用时") : t("解析完成")} · {formatElapsed(busy ? Math.max(0, clock - parseStarted) : parseMs ?? 0)}</p>}
-      {error && <p className="tool-error" role="alert">{uiError(error)}</p>}
+      {error && <DownloadFailure error={error} source={safeShare(input)}/>}
       {data && (transcript || transcribing || transcriptError) && <div className="download-result-tabs" role="group" aria-label={t("解析结果类型")}><button aria-pressed={resultView === 'media'} onClick={() => setResultView('media')}>{t("下载结果")}</button><button aria-pressed={resultView === 'transcript'} onClick={() => setResultView('transcript')}>{t("视频文案")}</button></div>}</div><div className="download-content-panes">{resultView === 'transcript' && <LinkTranscript draftRows={draftRows} title={transcriptTitle || t('视频文案')} recordId={transcriptRecord} onChange={setTranscript} result={transcript} busy={transcribing} progress={transcriptProgress} status={transcriptStatus} error={transcriptError} onStop={() => transcriptAbort.current?.abort()}/>}{isTauri() && !data && !jobs.length && resultView === 'media' && <div className="download-desktop-empty"><ArrowDown size={30}/><p>{t("粘贴链接，保存视频或 MP3")}</p></div>}{data && resultView === 'media' && <div className="download-result reveal" data-testid="download-result">
         <div className="result-heading"><span className="eyebrow">{t(data.platformName)} / {data.type === 'image' ? 'IMAGE' : 'MEDIA'}</span><h3 title={data.title}>{data.title || t("你的文件已就绪")}</h3>{data.author && <p>{data.author}</p>}</div>
         {data.type === 'image' ? <div className="image-results">{data.images?.map((image, index) => <button key={`${index}-${image.url}`} onClick={() => save(image.url, 'jpg', index)} disabled={jobs.some(job => job.input.sourceUrl === sourceUrl && job.input.index === index && ['queued', 'downloading'].includes(job.status))}><img alt={t("图片 {0}", [index + 1])} src={`/api/proxy?url=${encodeURIComponent(image.url)}`} loading="lazy"/><span><ArrowDown size={15}/>{t("保存")}{index + 1}</span></button>)}</div> : <>
@@ -339,7 +344,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
           <div className="result-actions">
           <button className="quiet-button" disabled={transcribing} onClick={() => void extractText(sourceUrl)}><FileText size={16}/>{t("提取文案")}</button>
           {!isTauri() && current && <button className="quiet-button preview-toggle" aria-expanded={previewOpen} aria-controls="download-preview" onClick={() => setPreviewOpen(value => !value)}>{previewOpen ? <ChevronUp size={16}/> : <Play size={16}/>}{previewOpen ? t("收起预览") : data.type === 'audio' || current.audioOnly ? t("试听音频") : t("预览视频")}</button>}
-          {!preparedJob && <button className="primary-button" disabled={Boolean(currentJob)} onClick={() => save(current?.url, current?.ext)}><ArrowDown size={18}/>{currentJob ? currentJob.status === 'queued' ? t("已加入下载队列") : `${mobileVideo ? t("准备中") : t("下载中")}${currentJob.progress !== null ? ` ${currentJob.progress}%` : ''}` : mobileVideo ? t("准备视频并保存") : outputFormat === 'mp3' ? t("保存 MP3 音频") : isTauri() ? data.type === 'audio' ? t("保存音频") : t("保存视频") : t("保存 {0}", [current?.label || t("文件")])}</button>}
+          {!preparedJob && <button className="primary-button" disabled={Boolean(currentJob)} onClick={() => save(current?.url, current?.ext)}><ArrowDown size={18}/>{currentJob ? currentJob.status === 'queued' ? t("已加入下载队列") : currentJob.transfer?.stage==='processing'?t('正在整理文件…'):`${mobileVideo ? t("准备中") : t("下载中")}${currentJob.progress !== null ? ` ${currentJob.progress}%` : ''}` : mobileVideo ? t("准备视频并保存") : outputFormat === 'mp3' ? t("保存 MP3 音频") : isTauri() ? data.type === 'audio' ? t("保存音频") : t("保存视频") : t("保存 {0}", [current?.label || t("文件")])}</button>}
           </div>
           {preparedJob?.output && <MobileVideoSave key={preparedJob.output} url={preparedJob.output}/>}
           {!isTauri() && current && previewOpen && <div className="result-media" id="download-preview">{current.audioOnly || data.type === 'audio' ? <audio controls src={`/api/proxy?url=${encodeURIComponent(current.url)}`}/> : <video key={current.id} controls playsInline preload="metadata" src={`/api/proxy?url=${encodeURIComponent(current.url)}`}/>}</div>}
@@ -352,21 +357,29 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
         } clearPreparedVideos(); queue.clearFinished(); }}>{t("清理已结束")}</button>}</div>
         <p className="download-jobs-hint">{t("同时下载")}{DOWNLOAD_CONCURRENCY}{t("个，其余排队")}</p>
         <ol className="download-job-list">{[...jobs].reverse().map(job => <li className="download-job" key={job.id} data-job-id={job.id} data-status={job.status}>
-          <div className="download-job-top"><div className="download-job-name"><strong title={job.input.title}>{job.input.title}{job.input.index === undefined ? '' : t(" · 图片 {0}", [job.input.index + 1])}</strong><small>{job.input.ext.toUpperCase()} · {job.status === 'queued' ? t("等待下载") : job.status === 'downloading' ? job.input.outputFormat === 'mp3' && (job.progress ?? 0) >= 85 && !job.input.native ? t("生成 MP3 {0}%", [job.progress]) : t("下载中{0}", [job.progress === null ? '' : ` ${job.progress}%`]) : job.status === 'done' ? getPreparedVideo(job.output) ? t("视频已准备好，待保存到手机") : job.input.native ? t("文件已保存") : isMobileBrowser() && job.output?.startsWith('blob:') && job.output !== retainedDownload ? t("视频已释放，可重新准备") : t("文件已交给下载") : job.status === 'cancelled' ? t("已取消") : t("下载失败")}</small></div><div className="download-job-actions">
+          <div className="download-job-top"><div className="download-job-name"><strong title={job.input.title}>{job.input.title}{job.input.index === undefined ? '' : t(" · 图片 {0}", [job.input.index + 1])}</strong><small>{job.input.ext.toUpperCase()} · {job.status === 'queued' ? t("等待下载") : job.status === 'downloading' ? job.transfer?.stage==='processing'?t('正在整理文件…'):job.input.outputFormat === 'mp3' && (job.progress ?? 0) >= 85 && !job.input.native ? t("生成 MP3 {0}%", [job.progress]) : t("下载中{0}", [job.progress === null ? '' : ` ${job.progress}%`]) : job.status === 'done' ? getPreparedVideo(job.output) ? t("视频已准备好，待保存到手机") : job.input.native ? t("文件已保存") : isMobileBrowser() && job.output?.startsWith('blob:') && job.output !== retainedDownload ? t("视频已释放，可重新准备") : t("文件已交给下载") : job.status === 'cancelled' ? t("已取消") : t("下载失败")}</small></div><div className="download-job-actions">
             {job.status === 'done' && <Check size={17} aria-label={t("文件准备完成")}/>}
             {(job.status === 'downloading' || job.status === 'queued') && <button className="quiet-button" onClick={() => queue.cancel(job.id)} aria-label={t("取消 {0}", [job.input.title])}><X size={15}/>{t("取消")}</button>}
-            {['error', 'cancelled'].includes(job.status) && <button className="quiet-button" onClick={() => queue.retry(job.id)} aria-label={t("重试 {0}", [job.input.title])}><RotateCcw size={15}/>{t("重试")}</button>}
+            {(job.status==='cancelled'||job.status==='error'&&!['none','reparse'].includes(downloadProblem(job.error).action)) && <button className="quiet-button" onClick={() => queue.retry(job.id)} aria-label={t("重试 {0}", [job.input.title])}><RotateCcw size={15}/>{t("重试")}</button>}
             {job.status === 'done' && !job.input.native && isMobileBrowser() && job.output?.startsWith('blob:') && !getPreparedVideo(job.output) && job.output !== retainedDownload && <button className="secondary-button" onClick={() => queue.enqueue(job.input)}>{t("重新准备")}</button>}
             {job.status === 'done' && job.input.native && <button className="quiet-button" onClick={() => void invoke('reveal_in_finder', { path: job.output }).catch(() => setError(t("无法打开文件目录")))}><FolderOpen size={16}/>{t("打开目录")}</button>}
           </div></div>
           <p className="job-timing"><Clock3 size={12}/>{job.status === 'queued' ? t("排队 {0}", [formatElapsed(Math.max(0, clock - job.enqueuedAt))]) : <><span>{t("解析")}{formatElapsed(job.input.parseMs ?? 0)}</span><span>{t("下载")}{formatElapsed(job.timing?.downloadMs ?? Math.max(0, clock - (job.startedAt ?? clock)))}</span>{job.timing && <span>{t("合计")}{formatElapsed(job.timing.totalMs ?? 0)}</span>}{(job.timing?.queueMs ?? 0) >= 1000 && <span>{t("含排队")}{formatElapsed(job.timing!.queueMs!)}</span>}</>}</p>
+          {job.status === 'downloading' && <TransferStatus stats={job.transfer} started={job.startedAt??clock} now={clock}/>}
           {job.status === 'downloading' && <div className={`job-progress ${job.progress === null ? 'indeterminate' : ''}`} role="progressbar" aria-label={t("{0} 下载进度", [job.input.title])} aria-valuemin={0} aria-valuemax={100} aria-valuenow={job.progress ?? undefined}><span style={{ width: job.progress === null ? '35%' : `${job.progress}%` }}/></div>}
           {job.status === 'done' && getPreparedVideo(job.output) && job.output && job.id !== preparedJob?.id && <MobileVideoSave key={job.output} url={job.output}/>}
           {job.status === 'done' && job.input.type === 'video' && job.input.ext !== 'mp3' && job.output && (job.input.native || job.output === retainedDownload || getPreparedVideo(job.output)) && <ContinueActions path={job.input.native ? job.output : undefined} url={!job.input.native ? job.output : undefined} name={job.input.title + '.' + job.input.ext}/>}
-          {job.status === 'error' && <p className="tool-error" role="alert">{uiError(job.error)}</p>}
+          {job.status === 'error' && <DownloadFailure error={job.error} source={job.input.sourceUrl} onReparse={() => {replaceInput(job.input.sourceUrl);void parse(job.input.sourceUrl);}}/>}
         </li>)}</ol>
       </section>}
       </div><div className="history-strip"><button className="quiet-button" onClick={() => setShowHistory((v) => !v)} aria-expanded={showHistory}><History size={16}/>{t("最近下载")}<span>{history.length}</span></button><span>{t("仅保存在本机")}</span></div>
       {showHistory && (isTauri() ? <WorkbenchPanel title={t("最近下载")} onClose={() => setShowHistory(false)}>{historyContent}</WorkbenchPanel> : historyContent)}
     </div>);
 }
+
+function DownloadFailure({error,source,onReparse}:{error:unknown;source?:string;onReparse?:()=>void}){
+ const problem=downloadProblem(error)
+ return <div className="download-failure"><p className="tool-error" role="alert">{t(problem.message)}</p>{problem.action==='reparse'&&onReparse&&<button className="secondary-button compact-button" onClick={onReparse}>{t('重新解析此链接')}</button>}{problem.action==='open-source'&&source&&/^https?:\/\//.test(source)&&<a className="secondary-button compact-button" href={source} target="_blank" rel="noopener noreferrer">{t('打开原网页')}</a>}<details><summary>{t('查看错误详情')}</summary><pre>{String(error instanceof Error?error.message:error??'')}</pre></details></div>
+}
+
+function safeShare(value:string){try{return shareUrl(value)}catch{return undefined}}

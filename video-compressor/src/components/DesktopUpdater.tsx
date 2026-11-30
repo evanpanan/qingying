@@ -1,13 +1,16 @@
+import TransferStatus from './TransferStatus'
+import {byteLabel,sampleTransfer,transferStalled,type TransferStats} from '../lib/transfer-status'
+import {cachedUpdate,wrapUpdate,stopUpdateDownload,type UpdateHandle} from '../lib/cached-update'
 import {uiError} from '../i18n/core'
 import {getLocale,t,uiLabel} from '../i18n/core'
 import WorkbenchPanel from './WorkbenchPanel';
 import './desktop-update.css';
 import InstallerCleanup from './InstallerCleanup';
-import { downloadFreshUpdate } from '../lib/update-download';
+import { downloadFreshUpdate,updateDownloadMessage } from '../lib/update-download';
 import { releaseItems } from '../lib/release-notes';
 import { newerVersion, loadUpdateNotice, saveUpdateNotice, clearUpdateNotice } from '../lib/update-notice';
 import { useEffect, useRef, useState } from 'react';
-import { check, type Update } from '@tauri-apps/plugin-updater';
+import { check } from '@tauri-apps/plugin-updater';
 import { relaunch } from '@tauri-apps/plugin-process';
 import { invoke } from '@tauri-apps/api/core';
 import { relocationError, relocationMessage, installFailureMessage, type UpdateLocation } from '../lib/update-location';
@@ -19,11 +22,16 @@ type Phase = 'idle' | 'checking' | 'available' | 'latest' | 'downloading' | 'ver
 export default function DesktopUpdater({ hideControls = false }: {
     hideControls?: boolean;
 }) {
+    const [errorDetails,setErrorDetails]=useState('');
     const [cleanupOpen, setCleanupOpen] = useState(false);
     const [open, setOpen] = useState(false), [phase, setPhase] = useState<Phase>('idle'), [version, setVersion] = useState(''), [target, setTarget] = useState(''), [notes, setNotes] = useState(''), [date, setDate] = useState(''), [error, setError] = useState(''), [downloaded, setDownloaded] = useState(0), [total, setTotal] = useState(0);
     const [location, setLocation] = useState<UpdateLocation | null>(null);
     const downloadedReady = useRef(false);
-    const dialog = useRef<HTMLElement>(null), update = useRef<Update | null>(null), lock = useRef(false), alive = useRef(true), busy = useDesktopBusy();
+    const [transfer,setTransfer]=useState<TransferStats>();
+    const [transferClock,setTransferClock]=useState(0);
+    const transferStart=useRef(0),cancelRequested=useRef(false);
+    useEffect(()=>{if(phase!=='downloading')return;const tick=()=>setTransferClock(performance.now());tick();const timer=window.setInterval(tick,1000);return()=>window.clearInterval(timer)},[phase]);
+    const dialog = useRef<HTMLElement>(null), update = useRef<UpdateHandle | null>(null), lock = useRef(false), alive = useRef(true), busy = useDesktopBusy();
     const installedVersion = useRef(''), checking = useRef<Promise<boolean> | null>(null), lastCheck = useRef(0);
     async function checkLocation() { const place = await invoke<UpdateLocation>('update_location'); if (!place || typeof place.blocked !== 'boolean')
         throw new Error('无法确认安装位置，请重试'); setLocation(place); if (place.blocked) {
@@ -33,8 +41,7 @@ export default function DesktopUpdater({ hideControls = false }: {
         return false;
     } return true; }
     async function checkNow(manual = false, forDownload = false): Promise<boolean> {
-        if (manual)
-            setOpen(true);
+        if (manual){setOpen(true);setErrorDetails('');}
         if (lock.current && !forDownload)
             return Boolean(update.current);
         if (checking.current)
@@ -55,7 +62,7 @@ export default function DesktopUpdater({ hideControls = false }: {
                 }
                 if (found && newerVersion(found.version, installedVersion.current)) {
                     await update.current?.close().catch(() => { });
-                    update.current = found;
+                    update.current = await wrapUpdate(found);
                     downloadedReady.current = false;
                     const notice = { version: found.version, notes: found.body || '功能改进与问题修复', date: found.date ? new Date(found.date).toLocaleDateString(getLocale()==='en'?'en-US':'zh-CN') : '' };
                     setTarget(notice.version);
@@ -97,7 +104,7 @@ export default function DesktopUpdater({ hideControls = false }: {
     useEffect(() => {
         alive.current = true;
         let disposed = false, timer: number | undefined;
-        void getVersion().then(value => { if (disposed)
+        void getVersion().then(async value => { if (disposed)
             return; installedVersion.current = value; setVersion(value); const saved = loadUpdateNotice(value); if (saved) {
             setTarget(saved.version);
             setNotes(saved.notes);
@@ -107,7 +114,11 @@ export default function DesktopUpdater({ hideControls = false }: {
         else {
             setTarget('');
             setPhase('idle');
-        } try {
+        }
+        const cached=await cachedUpdate().catch(()=>null);
+        if(disposed){await cached?.close();return}
+        if(cached){update.current=cached;downloadedReady.current=true;setTarget(cached.version);setNotes(cached.body||'功能改进与问题修复');setDate(cached.date?new Date(cached.date).toLocaleDateString(getLocale()==='en'?'en-US':'zh-CN'):'');setPhase('ready');saveUpdateNotice({version:cached.version,notes:cached.body||'功能改进与问题修复',date:''})}
+        try {
             localStorage.setItem('lightvid-seen-version', value);
             localStorage.removeItem('lightvid-update-target');
         }
@@ -160,37 +171,43 @@ export default function DesktopUpdater({ hideControls = false }: {
         if (lock.current)
             return;
         lock.current = true;
+        setErrorDetails('');
         setError('');
+        cancelRequested.current=false;
         setPhase('checking');
         try {
             if (!await checkLocation())
                 return;
             await downloadFreshUpdate(async () => {
+                if(cancelRequested.current)throw Error('更新下载已停止');
                 if (!await checkNow(false, true) || !update.current)
                     throw new Error('无法获取最新更新，请稍后重试。');
                 return update.current;
             }, async (current) => {
+                transferStart.current=performance.now();setTransfer(undefined);setTransferClock(transferStart.current);
                 setPhase('downloading');
                 setDownloaded(0);
                 setTotal(0);
-                let bytes = 0;
+                let bytes = 0, expected=0;
                 await current.download(event => { if (event.event === 'Started') {
                     setTotal(event.data.contentLength || 0);
-                    bytes = 0;
+                    bytes = 0;expected=event.data.contentLength||0;
                 }
                 else if (event.event === 'Progress') {
                     bytes += event.data.chunkLength;
                     setDownloaded(bytes);
+                    setTransfer(old=>sampleTransfer(old,{received:bytes,total:expected,stage:'download'},performance.now()));
                 }
-                else if (event.event === 'Finished') {
+                else if (event.event === 'Finished'||event.event==='Verifying') {
                     setPhase('verifying');
-                } }, { timeout: 15 * 60 * 1000 });
+                } });
             });
             downloadedReady.current = true;
             setPhase('ready');
         }
         catch (e) {
-            setError(`更新未完成，请重新下载。${String(e)}`);
+            setError(cancelRequested.current?'':updateDownloadMessage(e));
+            setErrorDetails(cancelRequested.current?'':String(e));
             setPhase('available');
             setOpen(true);
         }
@@ -205,6 +222,7 @@ export default function DesktopUpdater({ hideControls = false }: {
         if (!current)
             return;
         lock.current = true;
+        setErrorDetails('');
         setError('');
         setPhase('installing');
         try {
@@ -226,7 +244,8 @@ export default function DesktopUpdater({ hideControls = false }: {
             }
         }
         catch (e) {
-            if (relocationError(e)) {
+            if(/signature|签名|校验/i.test(String(e))){downloadedReady.current=false;setError('更新包校验失败，请重新下载。');setPhase('available');}
+            else if (relocationError(e)) {
                 setError('');
                 setPhase('location');
             }
@@ -245,8 +264,8 @@ export default function DesktopUpdater({ hideControls = false }: {
     useEffect(() => { const check = () => void checkNow(true), cleanup = () => setCleanupOpen(true); window.addEventListener('lightvid:check-update', check); window.addEventListener('lightvid:installer-cleanup', cleanup); return () => { window.removeEventListener('lightvid:check-update', check); window.removeEventListener('lightvid:installer-cleanup', cleanup); }; }, []);
     const locked = phase === 'installing', percent = total ? Math.min(100, Math.floor(downloaded / total * 100)) : null;
     const visible = Boolean(target) && newerVersion(target, version);
-    const badgeText = phase === 'downloading' ? `正在下载${percent === null ? '' : ` ${percent}%`}` : phase === 'verifying' ? '正在校验…' : phase === 'installing' ? '正在安装…' : phase === 'restart' ? '重启完成更新' : downloadedReady.current ? '安装并重启' : '下载更新';
-    return <>{cleanupOpen && <WorkbenchPanel title={t("清理安装包")} onClose={() => setCleanupOpen(false)}><InstallerCleanup /></WorkbenchPanel>}{visible && !hideControls && <div className="desktop-update-controls desktop-update-notice"><button className="desktop-update-entry" disabled={phase === 'installing'} onClick={() => void startUpdate()} aria-label={t("{0} · 轻影 {1}", [badgeText, target])}><span className="update-notice-icon">{downloadedReady.current || phase === 'restart' ? <RefreshCw size={15}/> : <Download size={15}/>}</span><span>{uiLabel(badgeText)}</span><small>v{target}</small>{['downloading', 'verifying', 'installing'].includes(phase) && <i className={percent === null || phase !== 'downloading' ? 'indeterminate' : ''}><span style={phase === 'downloading' && percent !== null ? { width: '100%', transform: `scaleX(${percent / 100})` } : { width: '32%' }}/></i>}</button></div>}{open && <div className="desktop-update-backdrop"><section ref={dialog} tabIndex={-1} onKeyDown={event => { if (event.key === 'Escape' && !locked) {
+    const badgeText = phase === 'downloading' && transferStalled(transfer,transferStart.current,transferClock) ? '下载暂时停滞' : phase === 'downloading' ? `正在下载${percent === null ? '' : ` ${percent}%`}` : phase === 'verifying' ? '正在校验…' : phase === 'installing' ? '正在安装…' : phase === 'restart' ? '重启完成更新' : downloadedReady.current ? '安装并重启' : '下载更新';
+    return <>{cleanupOpen && <WorkbenchPanel title={t("清理安装包")} onClose={() => setCleanupOpen(false)}><InstallerCleanup /></WorkbenchPanel>}{visible && !hideControls && <div className="desktop-update-controls desktop-update-notice"><button className="desktop-update-entry" disabled={phase === 'installing'} onClick={() => void startUpdate()} aria-label={t("{0} · 轻影 {1}", [badgeText, target])}><span className="update-notice-icon">{downloadedReady.current || phase === 'restart' ? <RefreshCw size={15}/> : <Download size={15}/>}</span><span className="update-notice-copy"><span>{uiLabel(badgeText)}</span>{phase==='downloading'&&<small>{byteLabel(downloaded)}{!transferStalled(transfer,transferStart.current,transferClock)&&transfer?.speed?` · ${byteLabel(transfer.speed)}/s`: ''}</small>}</span><small>v{target}</small>{['downloading', 'verifying', 'installing'].includes(phase) && <i className={percent === null || phase !== 'downloading' ? 'indeterminate' : ''}><span style={phase === 'downloading' && percent !== null ? { width: '100%', transform: `scaleX(${percent / 100})` } : { width: '32%' }}/></i>}</button></div>}{open && <div className="desktop-update-backdrop"><section ref={dialog} tabIndex={-1} onKeyDown={event => { if (event.key === 'Escape' && !locked) {
         event.preventDefault();
         dismiss();
     } if (event.key === 'Tab') {
@@ -264,5 +283,5 @@ export default function DesktopUpdater({ hideControls = false }: {
             event.preventDefault();
             first.focus();
         }
-    } }} className="desktop-update-dialog" role="dialog" aria-modal="true" aria-labelledby="update-title"><button className="icon-button update-close" disabled={locked} aria-label={t("关闭更新窗口")} onClick={() => dismiss()}><X size={18}/></button><h2 id="update-title">{phase === 'complete' ? t("轻影 {0} 已就绪", [version]) : phase === 'cleanup' ? t("清理安装包") : phase === 'location' ? t("请先完成应用安装") : phase === 'latest' ? t("已是最新版本") : target ? t("轻影 {0}", [target]) : t("软件更新")}</h2><p className="update-current">{t("当前版本")}{version || '…'}{date ? t(" · 新版发布于 {0}", [date]) : ''}</p><div className="update-body">{phase === 'checking' && <p role="status">{t("正在检查新版本…")}</p>}{phase === 'latest' && <p><CheckCircle2 size={16}/>{t("已检查，目前没有新版本。")}</p>}{(target || phase === 'complete') && <details className="update-release-details" open={phase === 'available' || phase === 'complete'}><summary>{t("本次更新")}</summary><ol className="update-notes">{releaseItems(notes).map((item, i) => <li key={i}>{uiLabel(item)}</li>)}</ol></details>}{phase === 'complete' && <p><CheckCircle2 size={16}/>{t("更新完成。")}</p>}{(phase === 'complete' || phase === 'cleanup') && <InstallerCleanup />}{phase === 'location' && <div className="update-location-help" role="status"><p>{uiLabel(relocationMessage)}</p><ol><li>{t("将轻影.app 拖入“应用程序”文件夹。")}</li><li>{t("退出当前从安装镜像打开的轻影。")}</li><li>{t("从“应用程序”打开轻影，再检查更新。")}</li></ol>{location?.path && <small>{t("当前运行位置：")}{location.path}</small>}</div>}{error && <p className="tool-error" role="alert">{uiError(error)}</p>}{['downloading', 'verifying', 'installing'].includes(phase) && <div className="update-transfer" data-phase={phase}><div className="update-transfer-heading"><span className="update-transfer-icon">{phase === 'installing' ? <RefreshCw size={23}/> : phase === 'verifying' ? <CheckCircle2 size={23}/> : <Download size={23}/>}</span><div><strong>{phase === 'verifying' ? t("正在校验更新") : phase === 'installing' ? t("正在安装更新") : t("正在下载更新")}</strong><span>{phase === 'downloading' ? `${(downloaded / 1024 / 1024).toFixed(1)} MB${total ? ` / ${(total / 1024 / 1024).toFixed(1)} MB` : ''}` : phase === 'verifying' ? t("确认更新包完整、安全") : t("完成后将重新打开轻影")}</span></div>{phase === 'downloading' && percent !== null && <b>{percent}<small>%</small></b>}</div><div className={`update-transfer-track ${phase !== 'downloading' || percent === null ? 'indeterminate' : ''}`} role="progressbar" aria-label={phase === 'downloading' ? t("更新下载进度") : phase === 'verifying' ? t("校验更新") : t("安装更新")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={phase === 'downloading' ? percent ?? undefined : undefined}><span style={phase === 'downloading' && percent !== null ? { width: '100%', transform: `scaleX(${percent / 100})` } : { width: '32%' }}/></div><div className="update-transfer-steps" aria-hidden="true"><span className={phase === 'downloading' ? 'current' : 'done'}>{t("1 下载")}</span><i /><span className={phase === 'verifying' ? 'current' : phase === 'installing' ? 'done' : ''}>{t("2 校验")}</span><i /><span className={phase === 'installing' ? 'current' : ''}>{t("3 安装重启")}</span></div><p>{phase === 'installing' ? t("正在安装，请勿退出轻影。") : phase === 'verifying' ? t("校验完成后，由你选择何时安装。") : t("下载期间可以继续使用轻影。")}</p></div>}{phase === 'ready' && <p>{t("更新包已下载并通过签名校验。安装会重启轻影，保留你的文件和记录。")}</p>}{busy && phase === 'ready' && <p role="status">{t("有任务正在处理，请等待全部任务结束后再安装。")}</p>}{phase === 'restart' && <p role="status">{t("更新已安装，请重新打开轻影。")}</p>}</div><div className="update-actions">{phase === 'location' && <button className="primary-button" onClick={() => void invoke('update_open_applications').catch(e => setError(String(e)))}>{t("打开应用程序文件夹")}</button>}{phase === 'available' && <button className="primary-button" onClick={() => void download()}><Download size={16}/>{error ? t("重新下载") : t("下载更新")}</button>}{phase === 'ready' && <button className="primary-button" disabled={busy} onClick={() => void install()}><RefreshCw size={16}/>{error ? t("重试安装") : t("安装并重启")}</button>}{(phase === 'error' || phase === 'location') && <button className="primary-button" onClick={() => void checkNow()}>{t("重新检查")}</button>}{!locked && <button className={['complete', 'latest', 'cleanup'].includes(phase) ? 'primary-button update-start-button' : 'quiet-button'} onClick={() => dismiss()}>{phase === 'complete' ? t("开始使用") : phase === 'latest' || phase === 'cleanup' ? t("完成") : phase === 'downloading' || phase === 'verifying' ? t("后台下载") : t("稍后")}</button>}</div></section></div>}</>;
+    } }} className="desktop-update-dialog" role="dialog" aria-modal="true" aria-labelledby="update-title"><button className="icon-button update-close" disabled={locked} aria-label={t("关闭更新窗口")} onClick={() => dismiss()}><X size={18}/></button><h2 id="update-title">{phase === 'complete' ? t("轻影 {0} 已就绪", [version]) : phase === 'cleanup' ? t("清理安装包") : phase === 'location' ? t("请先完成应用安装") : phase === 'latest' ? t("已是最新版本") : target ? t("轻影 {0}", [target]) : t("软件更新")}</h2><p className="update-current">{t("当前版本")}{version || '…'}{date ? t(" · 新版发布于 {0}", [date]) : ''}</p><div className="update-body">{phase === 'checking' && <p role="status">{t("正在检查新版本…")}</p>}{phase === 'latest' && <p><CheckCircle2 size={16}/>{t("已检查，目前没有新版本。")}</p>}{(target || phase === 'complete') && <details className="update-release-details" open={phase === 'available' || phase === 'complete'}><summary>{t("本次更新")}</summary><ol className="update-notes">{releaseItems(notes).map((item, i) => <li key={i}>{uiLabel(item)}</li>)}</ol></details>}{phase === 'complete' && <p><CheckCircle2 size={16}/>{t("更新完成。")}</p>}{(phase === 'complete' || phase === 'cleanup') && <InstallerCleanup />}{phase === 'location' && <div className="update-location-help" role="status"><p>{uiLabel(relocationMessage)}</p><ol><li>{t("将轻影.app 拖入“应用程序”文件夹。")}</li><li>{t("退出当前从安装镜像打开的轻影。")}</li><li>{t("从“应用程序”打开轻影，再检查更新。")}</li></ol>{location?.path && <small>{t("当前运行位置：")}{location.path}</small>}</div>}{error && <><p className="tool-error" role="alert">{uiError(error)}</p>{errorDetails&&<details className="update-error-details"><summary>{t('查看错误详情')}</summary><pre>{errorDetails}</pre></details>}</>}{['downloading', 'verifying', 'installing'].includes(phase) && <div className="update-transfer" data-phase={phase}><div className="update-transfer-heading"><span className="update-transfer-icon">{phase === 'installing' ? <RefreshCw size={23}/> : phase === 'verifying' ? <CheckCircle2 size={23}/> : <Download size={23}/>}</span><div><strong>{phase === 'verifying' ? t("正在校验更新") : phase === 'installing' ? t("正在安装更新") : t("正在下载更新")}</strong><span>{phase === 'downloading' ? `${(downloaded / 1024 / 1024).toFixed(1)} MB${total ? ` / ${(total / 1024 / 1024).toFixed(1)} MB` : ''}` : phase === 'verifying' ? t("确认更新包完整、安全") : t("完成后将重新打开轻影")}</span></div>{phase === 'downloading' && percent !== null && <b>{percent}<small>%</small></b>}</div><div className={`update-transfer-track ${phase !== 'downloading' || percent === null ? 'indeterminate' : ''}`} role="progressbar" aria-label={phase === 'downloading' ? t("更新下载进度") : phase === 'verifying' ? t("校验更新") : t("安装更新")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={phase === 'downloading' ? percent ?? undefined : undefined}><span style={phase === 'downloading' && percent !== null ? { width: '100%', transform: `scaleX(${percent / 100})` } : { width: '32%' }}/></div>{phase==='downloading'&&<TransferStatus showBytes={false} stats={transfer} started={transferStart.current} now={transferClock}/>}<div className="update-transfer-steps" aria-hidden="true"><span className={phase === 'downloading' ? 'current' : 'done'}>{t("1 下载")}</span><i /><span className={phase === 'verifying' ? 'current' : phase === 'installing' ? 'done' : ''}>{t("2 校验")}</span><i /><span className={phase === 'installing' ? 'current' : ''}>{t("3 安装重启")}</span></div><p>{phase === 'installing' ? t("正在安装，请勿退出轻影。") : phase === 'verifying' ? t("校验完成后，由你选择何时安装。") : t("下载期间可以继续使用轻影。")}</p></div>}{phase === 'ready' && <p>{t("更新包已下载并通过签名校验。安装会重启轻影，保留你的文件和记录。")}</p>}{busy && phase === 'ready' && <p role="status">{t("有任务正在处理，请等待全部任务结束后再安装。")}</p>}{phase === 'restart' && <p role="status">{t("更新已安装，请重新打开轻影。")}</p>}</div><div className="update-actions">{phase==='downloading'&&<button className="secondary-button" onClick={()=>{cancelRequested.current=true;void stopUpdateDownload().catch(e=>setError(String(e)))}}>{t('停止下载')}</button>}{phase === 'location' && <button className="primary-button" onClick={() => void invoke('update_open_applications').catch(e => setError(String(e)))}>{t("打开应用程序文件夹")}</button>}{phase === 'available' && <button className="primary-button" onClick={() => void download()}><Download size={16}/>{error ? t("重新下载") : t("下载更新")}</button>}{phase === 'ready' && <button className="primary-button" disabled={busy} onClick={() => void install()}><RefreshCw size={16}/>{error ? t("重试安装") : t("安装并重启")}</button>}{(phase === 'error' || phase === 'location') && <button className="primary-button" onClick={() => void checkNow()}>{t("重新检查")}</button>}{!locked && <button className={['complete', 'latest', 'cleanup'].includes(phase) ? 'primary-button update-start-button' : 'quiet-button'} onClick={() => dismiss()}>{phase === 'complete' ? t("开始使用") : phase === 'latest' || phase === 'cleanup' ? t("完成") : phase === 'downloading' || phase === 'verifying' ? t("后台下载") : t("稍后")}</button>}</div></section></div>}</>;
 }
