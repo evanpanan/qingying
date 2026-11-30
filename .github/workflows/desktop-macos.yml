@@ -1,4 +1,4 @@
-# Measured transfer feedback, actionable errors and verified update cache recovery.
+# Verified update recovery, serialized startup state and measured download feedback.
 name: Release macOS Desktop
 on:
   workflow_dispatch:

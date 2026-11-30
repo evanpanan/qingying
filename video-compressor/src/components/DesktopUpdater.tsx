@@ -32,6 +32,7 @@ export default function DesktopUpdater({ hideControls = false }: {
     const transferStart=useRef(0),cancelRequested=useRef(false);
     useEffect(()=>{if(phase!=='downloading')return;const tick=()=>setTransferClock(performance.now());tick();const timer=window.setInterval(tick,1000);return()=>window.clearInterval(timer)},[phase]);
     const dialog = useRef<HTMLElement>(null), update = useRef<UpdateHandle | null>(null), lock = useRef(false), alive = useRef(true), busy = useDesktopBusy();
+    const initialization=useRef<Promise<unknown>|null>(null);
     const installedVersion = useRef(''), checking = useRef<Promise<boolean> | null>(null), lastCheck = useRef(0);
     async function checkLocation() { const place = await invoke<UpdateLocation>('update_location'); if (!place || typeof place.blocked !== 'boolean')
         throw new Error('无法确认安装位置，请重试'); setLocation(place); if (place.blocked) {
@@ -41,6 +42,7 @@ export default function DesktopUpdater({ hideControls = false }: {
         return false;
     } return true; }
     async function checkNow(manual = false, forDownload = false): Promise<boolean> {
+        if(initialization.current)await initialization.current;
         if (manual){setOpen(true);setErrorDetails('');}
         if (lock.current && !forDownload)
             return Boolean(update.current);
@@ -104,7 +106,7 @@ export default function DesktopUpdater({ hideControls = false }: {
     useEffect(() => {
         alive.current = true;
         let disposed = false, timer: number | undefined;
-        void getVersion().then(async value => { if (disposed)
+        const boot=getVersion().then(async value => { if (disposed)
             return; installedVersion.current = value; setVersion(value); const saved = loadUpdateNotice(value); if (saved) {
             setTarget(saved.version);
             setNotes(saved.notes);
@@ -117,14 +119,15 @@ export default function DesktopUpdater({ hideControls = false }: {
         }
         const cached=await cachedUpdate().catch(()=>null);
         if(disposed){await cached?.close();return}
-        if(cached){update.current=cached;downloadedReady.current=true;setTarget(cached.version);setNotes(cached.body||'功能改进与问题修复');setDate(cached.date?new Date(cached.date).toLocaleDateString(getLocale()==='en'?'en-US':'zh-CN'):'');setPhase('ready');saveUpdateNotice({version:cached.version,notes:cached.body||'功能改进与问题修复',date:''})}
+        if(cached&&!lock.current&&!checking.current){update.current=cached;downloadedReady.current=true;setTarget(cached.version);setNotes(cached.body||'功能改进与问题修复');setDate(cached.date?new Date(cached.date).toLocaleDateString(getLocale()==='en'?'en-US':'zh-CN'):'');setPhase('ready');saveUpdateNotice({version:cached.version,notes:cached.body||'功能改进与问题修复',date:''})}
         try {
             localStorage.setItem('lightvid-seen-version', value);
             localStorage.removeItem('lightvid-update-target');
         }
         catch { } ; timer = window.setTimeout(() => { if (!dialog.current)
             void checkNow(false); }, 5000); }).catch(() => { });
-        const refresh = () => { if (!dialog.current && installedVersion.current && Date.now() - lastCheck.current > 60000)
+        initialization.current=boot;void boot.finally(()=>{if(initialization.current===boot)initialization.current=null});
+        const refresh = () => { if (!initialization.current&&!dialog.current && installedVersion.current && Date.now() - lastCheck.current > 60000)
             void checkNow(false); };
         const interval = window.setInterval(refresh, 30 * 60 * 1000);
         window.addEventListener('focus', refresh);
@@ -140,6 +143,7 @@ export default function DesktopUpdater({ hideControls = false }: {
         } };
     }, []);
     async function startUpdate() {
+        if(initialization.current){setOpen(true);setPhase('checking');await initialization.current;if(downloadedReady.current){setPhase('ready');setOpen(true);return}}
         if (lock.current) {
             setOpen(true);
             return;
