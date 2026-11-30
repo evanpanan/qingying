@@ -1,4 +1,5 @@
 import {t} from '../i18n/core'
+import {useLocale} from '../i18n/use-locale'
 import { memo, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowDown, ArrowUpRight, ArrowRight, Check, FileVideo, Play, AudioLines } from 'lucide-react';
 import { useSurfaceMotion } from '../lib/surface-motion';
@@ -49,6 +50,7 @@ const illustrations = [DownloadScene, ConvertScene, CompressScene];
 function ExperienceGallery({ onNavigate }: {
     onNavigate: (page: Page) => void;
 }) {
+    useLocale();
     const [selected, setSelected] = useState(0);
     const [hovered, setHovered] = useState<number | null>(null);
     const [focused, setFocused] = useState<number | null>(null);

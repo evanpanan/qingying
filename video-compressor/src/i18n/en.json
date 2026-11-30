@@ -406,7 +406,7 @@
   "左边": "Left edge",
   "选区调整参数无效": "Invalid region adjustment",
   "AI 画面修复需要桌面版；网页可切换为快速修补。": "AI repair requires the desktop app. Quick repair is available in the browser.",
-  "请先选择或拖入需要处理的视频。": "Choose or drop a video first.",
+  "请先选择或拖入需要处理的视频。": "Choose or drop a video to get started.",
   "正在读取视频信息；如无法读取，请换用 MP4 格式。": "Reading video details. Try MP4 if this file cannot be read.",
   "请至少选择生成英文字幕或英文配音。": "Choose English subtitles, English voice, or both.",
   "请设置有效的选区起止时间，结束时间必须晚于开始时间。": "Set valid region times. The end must be after the start.",
@@ -569,7 +569,7 @@
   "时间以原视频为准，仅在此时间段修补。": "Times refer to the original video. Repair applies only in this interval.",
   "底部字幕位置": "Bottom subtitles",
   "右上角水印位置": "Top-right watermark",
-  "去字幕／水印": "Remove text / watermark",
+  "去字幕／水印": "Remove subtitles / watermarks",
   "只修补选区，保留原声音": "Repair selected areas and keep original audio",
   "生成英文字幕，保留原声音": "Generate English subtitles and keep original audio",
   "生成英文配音，保留原画面和字幕": "Generate English voice and keep the original picture and subtitles",
@@ -990,5 +990,11 @@
   "提取文案时显示实际进度，中英文提示更清楚。": "Show measured transcript progress with clearer Chinese and English status messages.",
   "优化常用按钮、键盘操作和小窗口布局，保留熟悉的界面。": "Refined common buttons, keyboard focus and small-window layouts while keeping the familiar interface.",
   "轻影 1.26.0 · 更新于 2026-11-30": "LightVid 1.26.0 · Updated 2026-11-30",
-  "Apple Silicon · 安装包约 380 MB · v1.26.0 · 更新：": "Apple Silicon · About 380 MB · v1.26.0 · Updated:"
+  "Apple Silicon · 安装包约 380 MB · v1.26.0 · 更新：": "Apple Silicon · About 380 MB · v1.26.0 · Updated:",
+  "补齐英文界面，首次访问自动匹配语言。": "Complete English interface with automatic language selection on first visit.",
+  "语言切换移到桌面版旁，记住你的选择。": "Move the language switch beside the desktop app button and remember your choice.",
+  "恢复两排平台展示，保留搜索与拖动浏览。": "Restore two rows of platforms with search and drag browsing.",
+  "HELLO.": "HOLA.",
+  "轻影 1.27.0 · 更新于 2026-11-30": "LightVid 1.27.0 · Updated 2026-11-30",
+  "Apple Silicon · 安装包约 380 MB · v1.27.0 · 更新：": "Apple Silicon · About 380 MB · v1.27.0 · Updated:"
 }

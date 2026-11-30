@@ -17,3 +17,21 @@ test('所有显式界面翻译都有英文内容，避免新增按钮退回中�
  function inspect(folder:string){for(const name of readdirSync(folder,{withFileTypes:true})){const path=resolve(folder,name.name);if(name.isDirectory())inspect(path);else if(/\.tsx?$/.test(path)){const source=ts.createSourceFile(path,readFileSync(path,'utf8'),ts.ScriptTarget.Latest,true,path.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);function visit(node:ts.Node){if(ts.isCallExpression(node)&&node.expression.getText(source)==='t'&&node.arguments[0]&&ts.isStringLiteralLike(node.arguments[0])){const key=node.arguments[0].text;if(/[\u3400-\u9fff]/.test(key)&&!dictionary[key])missing.push(key)}ts.forEachChild(node,visit)}visit(source)}}}
  inspect(resolve('src'));assert.deepEqual(missing,[]);assert.equal(getLocale(),'zh')
 })
+
+test('首次首页访问匹配系统语言，记住选择，保留明确的中英文链接',async()=>{
+ const {preferredEntryLocale}=await import('../src/i18n/core')
+ assert.equal(preferredEntryLocale('/',null,['en-US']),'en')
+ assert.equal(preferredEntryLocale('/',null,['zh-TW','en']),'zh')
+ assert.equal(preferredEntryLocale('/','zh',['en']),'zh')
+ assert.equal(preferredEntryLocale('/','en',['zh']),'en')
+ assert.equal(preferredEntryLocale('/en/video-repair','zh',['zh']),'en')
+ assert.equal(preferredEntryLocale('/video-repair','en',['en']),'zh')
+ assert.equal(preferredEntryLocale('/',null,[]),'zh')
+ assert.equal(preferredEntryLocale('/',null,['en'],true),'en')
+})
+
+test('修复的空状态、选区与演示文案均有英文翻译',()=>{
+ const code=readFileSync('src/lib/cleanup-state.ts','utf8')
+ const messages=[...code.matchAll(/return '([^']*[\u3400-\u9fff][^']*)'/g)].map(match=>match[1])
+ try{setRenderLocale('en');for(const message of [...messages,'去字幕／水印','试修用时 1.2 秒','浏览器处理范围已调整为 0.0–60.0 秒，较长视频可使用桌面版。','一个好链接','留在身边','灵感流动 · 自动演示','你好'])assert(!/[\u3400-\u9fff]/.test(t(message)),message)}finally{setRenderLocale('zh')}
+})

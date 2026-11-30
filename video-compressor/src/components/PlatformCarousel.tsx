@@ -1,4 +1,5 @@
 import {t} from '../i18n/core'
+import {useLocale} from '../i18n/use-locale'
 import { memo, useEffect, useMemo, useState } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
 import AutoScroll from 'embla-carousel-auto-scroll';
@@ -26,6 +27,7 @@ const PlatformRow = memo(function PlatformRow({ items, direction, onChoose }: {
     direction: 'forward' | 'backward';
     onChoose: () => void;
 }) {
+    useLocale();
     const [hovered, setHovered] = useState(false);
     const [focused, setFocused] = useState(false);
     const { root, active } = useMotionActivity<HTMLDivElement>();
@@ -68,7 +70,8 @@ export default function PlatformCarousel({ items, searching = false, onChoose }:
 }) {
     return <div className="platform-carousel" role="region" aria-label={t("代表性视频平台")}>
     {searching ? <div className="platform-search-results">{items.slice(0, 8).map((platform, index) => <PlatformTile key={t(platform.name)} platform={platform} index={index} onChoose={onChoose}/>)}</div> : <>
-      <PlatformRow items={items} direction="forward" onChoose={onChoose}/>
+      <PlatformRow items={items.filter((_, index) => index % 2 === 0)} direction="forward" onChoose={onChoose}/>
+      <PlatformRow items={items.filter((_, index) => index % 2 === 1)} direction="backward" onChoose={onChoose}/>
     </>}
     <span className="carousel-caption"><span className="chip-dot"/>{searching ? t("找到 {0} 个平台{1}", [items.length, items.length > 8 ? t(" · 展示前 8 项") : '']) : t("主要平台 · 拖动浏览")}{t("· 更多网站直接粘贴链接")}</span>
   </div>;

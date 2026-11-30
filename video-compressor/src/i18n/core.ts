@@ -2,11 +2,20 @@ import english from './en.json'
 export type Locale='zh'|'en'
 const translations:Record<string,string>=english
 const listeners=new Set<()=>void>()
+export function preferredEntryLocale(path:string,saved:string|null,languages:readonly string[],native=false):Locale{
+ if(!native&&/^\/en(?:\/|$)/.test(path))return 'en'
+ // Explicit translated URLs remain shareable. Detect only the unprefixed home entry.
+ if(!native&&path!=='/'&&path!=='')return 'zh'
+ if(saved==='zh'||saved==='en')return saved
+ return (languages[0]||'zh').toLowerCase().startsWith('zh')?'zh':'en'
+}
 function initialLocale():Locale{
  if(typeof window==='undefined')return 'zh'
- if(/^\/en(?:\/|$)/.test(location.pathname))return 'en'
- if('__TAURI_INTERNALS__' in window||'__TAURI__' in window){try{const saved=localStorage.getItem('lightvid-language');if(saved==='zh'||saved==='en')return saved}catch{};return navigator.language.startsWith('zh')?'zh':'en'}
- return 'zh'
+ let saved:string|null=null;try{saved=localStorage.getItem('lightvid-language')}catch{}
+ const native='__TAURI_INTERNALS__' in window||'__TAURI__' in window
+ const value=preferredEntryLocale(location.pathname,saved,navigator.languages?.length?navigator.languages:[navigator.language],native)
+ if(!native&&value==='en'&&!/^\/en(?:\/|$)/.test(location.pathname))history.replaceState(history.state,'','/en'+location.search+location.hash)
+ return value
 }
 let locale:Locale=initialLocale()
 export const getLocale=()=>locale
@@ -15,6 +24,7 @@ export function setRenderLocale(value:Locale){locale=value}
 export function basePath(path:string){return (path.replace(/^\/en(?=\/|$)/,'').replace(/\/+$/,'')||'/')}
 export function localizedPath(path:string,language:Locale=locale):string{if(!path.startsWith('/')||path.startsWith('//')||/^\/(?:api|assets|downloads)\//.test(path)||/\.[a-z0-9]+(?:[?#]|$)/i.test(path))return path;const [pathname,...suffix]=path.split(/(?=[?#])/);const base=basePath(pathname);return (language==='en'?'/en'+(base==='/'?'':base):base)+suffix.join('')}
 export function setLocale(value:Locale){
+ if(typeof window!=='undefined'){try{localStorage.setItem('lightvid-language',value)}catch{}}
  if(value===locale)return
  locale=value
  if(typeof document!=='undefined'){document.documentElement.lang=value==='en'?'en':'zh-CN';try{localStorage.setItem('lightvid-language',value)}catch{}
@@ -23,7 +33,7 @@ export function setLocale(value:Locale){
  listeners.forEach(fn=>fn())
 }
 export function syncLocaleFromPath(){if(typeof window==='undefined'||'__TAURI_INTERNALS__' in window||'__TAURI__' in window)return;const value=/^\/en(?:\/|$)/.test(location.pathname)?'en':'zh';if(value!==locale){locale=value;listeners.forEach(fn=>fn())}}
-const patterns=Object.entries(translations).filter(([key])=>/\{\d+\}/.test(key)).map(([key,value])=>({regex:new RegExp('^'+key.split(/(\{\d+\})/).map(part=>/^\{\d+\}$/.test(part)?'(.*?)':part.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('')+'$'),value}))
+const patterns=Object.entries(translations).filter(([key])=>/\{\d+\}/.test(key)).sort(([a],[b])=>b.replace(/\{\d+\}/g,'').length-a.replace(/\{\d+\}/g,'').length).map(([key,value])=>({regex:new RegExp('^'+key.split(/(\{\d+\})/).map(part=>/^\{\d+\}$/.test(part)?'(.*?)':part.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('')+'$'),value}))
 export function t(value:string,params:unknown[]=[]):string{
  if(locale==='zh')return value.replace(/\{(\d+)\}/g,(_,i)=>String(params[Number(i)]??''))
  let translated=translations[value]
