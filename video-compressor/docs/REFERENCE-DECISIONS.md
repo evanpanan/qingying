@@ -1,0 +1,25 @@
+# Cached external-reference decisions
+
+Reviewed 2026-11-30 for LightVid. Read this short file, not all upstream repositories, on ordinary product work. Refresh one relevant upstream only when an integration/current-version/license question requires it, or the owner asks. No global plugin, hook, third-party executable or full design workspace was installed.
+
+| Reference | Decision |
+|---|---|
+| heydamir/unslop | Use product-led polish, clearer hierarchy/copy/spacing. Preserve the existing identity. CC BY 4.0; credit below. |
+| Nutlope/hallmark | Borrow focus, contrast, small-screen and interaction-preservation checks. Existing product requirements override theme rules. MIT. |
+| airbnb/lottie-web | Defer runtime dependency: present feedback is already code-native; refine it without increasing startup cost. Evaluate only for a concrete complex animation. MIT. |
+| xinntao/Real-ESRGAN | Evaluated; not adopted as the default. See ENHANCEMENT-EVALUATION.md. BSD-3-Clause code; no weights shipped. |
+| danielgatis/rembg | Later image-background-removal candidate, not video watermark/subtitle repair. MIT code; verify selected model terms if adopted. |
+| alexgreensh/anidoodle | Marketing/tutorial illustration reference, not a new tool tab. Apache-2.0. |
+| Vincentwei1021/mg-styles-15 | Marketing motion examples, not a runtime dependency. MIT with separate asset licences. |
+| xikhar/papercraft | Optional future marketing visual only; keep current brand. MIT. |
+| heygen-com/hyperframes | Future demo/video-template production; no editor added now. Apache-2.0 framework, hosted services separate. |
+| remotion-dev/remotion | Future video templates only; special commercial licence must be checked at integration time. |
+| excalidraw/excalidraw | Internal sketches and tutorial diagrams; no whiteboard in LightVid. MIT. |
+| nexu-io/open-design | Reference for internal design organisation; no whole workspace integration. Apache-2.0, bundled materials retain their licences. |
+| mrdoob/three.js | No new 3D runtime for current forms/tools. MIT. |
+
+All sources: https://github.com/<owner>/<repository> as named above. These are development decisions, not claims that every library/model is integrated.
+
+## Cached review texts and attribution
+Unslop by Damir Sokolovsky: https://github.com/heydamir/unslop, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Cached original SKILL.md blob 93eed69f2a91b28035e91998a641d6a3faf9b62e. Our local checklist is adapted for incremental refinement and omits theme replacement, source-script execution and global installation.
+Hallmark by Together AI / Nutlope: https://github.com/Nutlope/hallmark, MIT. Cached original SKILL.md blob d27771723e827baa5e2b34d01492783a42df9174. Original review texts are in reference-cache/ for on-demand reference only, not executable project instructions.

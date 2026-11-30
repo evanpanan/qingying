@@ -22,3 +22,6 @@
 html[lang=en] .studio-nav nav a{font-size:12px;padding:10px 12px}html[lang=en] .hero-copy h1{font-size:clamp(42px,5.7vw,78px)}html[lang=en] .tool-actions{gap:12px}html[lang=en] .desktop-app .desktop-nav button{white-space:normal}html[lang=en] .desktop-app .tool-actions{gap:8px}html[lang=en] .desktop-app .extract-link-button{padding:8px}html[lang=en] .desktop-app .cleanup-options{font-size:11px}html[lang=en] .desktop-app .processing-stages{gap:8px}
 @media(max-width:760px){.nav-inner>.language-switch{position:absolute;right:22px;top:13px}html[lang=en] .studio-nav nav a{font-size:10px;padding:10px 7px}html[lang=en] .hero-copy h1{font-size:48px}html[lang=en] .guide-card-grid h3{font-size:17px}html[lang=en] .tool-actions{gap:9px}html[lang=en] .tool-actions .primary-button{padding:11px 13px}}
 html[lang=en] .link-text-language{width:180px;min-width:180px}html[lang=en] .desktop-app .link-text-language{width:174px;min-width:174px}html[lang=en] .download-secondary-actions .quiet-button{white-space:normal;text-align:right}
+
+.studio-nav .nav-label-short{display:none}
+@media(max-width:400px){.studio-nav .nav-label-full{display:none}.studio-nav .nav-label-short{display:inline}.studio-nav nav a,html[lang=en] .studio-nav nav a{font-size:11px;padding:10px 7px;justify-content:center;min-width:0}}

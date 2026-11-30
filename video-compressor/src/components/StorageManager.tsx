@@ -16,7 +16,7 @@ export default function StorageManager({ hideEntry = false }: {
     temporary: number;
     results: number;
 } | null>(null), [error, setError] = useState(''), [working, setWorking] = useState(false), [version, setVersion] = useState(0), [tab, setTab] = useState<'overview' | 'results'>('overview'), busy = useDesktopBusy(); useEffect(() => { const changed = () => setVersion(v => v + 1), show = () => setOpen(true); window.addEventListener('lightvid:storage-change', changed); window.addEventListener('lightvid:storage-open', show); return () => { window.removeEventListener('lightvid:storage-change', changed); window.removeEventListener('lightvid:storage-open', show); }; }, []); useEffect(() => { if (open)
-    void invoke<typeof usage>('storage_usage').then(setUsage).catch(e => setError(String(e))); }, [open, version]); const total = usage ? usage.models + usage.temporary + usage.results : 0; async function clear() { if (!await confirm(t('清除后，下一次语音任务会重新下载模型。原视频和处理结果会保留。'), { title: '清除语音模型缓存', kind: 'warning' }))
+    void invoke<typeof usage>('storage_usage').then(setUsage).catch(e => setError(String(e))); }, [open, version]); const total = usage ? usage.models + usage.temporary + usage.results : 0; async function clear() { if (!await confirm(t('清除后，下一次语音任务会重新下载模型。原视频和处理结果会保留。'), { title: t('清除语音模型缓存'), kind: 'warning' }))
     return; setWorking(true); setError(''); try {
     await invoke('storage_clear_models');
     setVersion(v => v + 1);

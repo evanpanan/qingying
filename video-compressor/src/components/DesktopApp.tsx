@@ -101,7 +101,7 @@ export default function DesktopApp() {
           {visited.has('compress') && <section hidden={page !== 'compress'} aria-label={t("视频压缩工作区")}><div className="desktop-compressor legacy-tool"><Compress active={page === 'compress'}/></div></section>}
         </Suspense>
       </div>
-      <footer className="desktop-statusbar"><span>{t("轻影 1.25.0 · 更新于 2026-11-30")}</span><button className="quiet-button" onClick={() => setTasksOpen(true)}>{tasks.length ? t("{0} 个任务处理中", [tasks.length]) : t("任务中心")}</button></footer>
+      <footer className="desktop-statusbar"><span>{t("轻影 1.26.0 · 更新于 2026-11-30")}</span><button className="quiet-button" onClick={() => setTasksOpen(true)}>{tasks.length ? t("{0} 个任务处理中", [tasks.length]) : t("任务中心")}</button></footer>
     </section>{tasksOpen && <WorkbenchPanel title={t("任务中心")} onClose={() => setTasksOpen(false)}>{tasks.length ? tasks.map((task, i) => <article className="task-center-item" key={i}><strong>{uiMessage(task.label)}</strong><progress max={100} value={task.progress || 0}/><button className="quiet-button" onClick={() => { if (isTool(task.tool))
         navigate(task.tool); setTasksOpen(false); }}>{t("返回任务／停止操作")}</button></article>) : <p>{t("当前没有正在处理的任务。")}</p>}</WorkbenchPanel>}
   </div>;

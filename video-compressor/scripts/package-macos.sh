@@ -10,6 +10,10 @@ app="$root/src-tauri/target/release/bundle/macos/轻影.app"
 staging="$(mktemp -d "${TMPDIR:-/tmp/}lightvid-dmg.XXXXXX")"
 trap 'rm -rf "$staging"' EXIT
 
+# A revisioned flat icon prevents LaunchServices from retaining an older resource.
+cp "$root/src-tauri/icons/lightvid-mark.icns" "$app/Contents/Resources/lightvid-mark.icns"
+/usr/libexec/PlistBuddy -c 'Set :CFBundleIconFile lightvid-mark.icns' "$app/Contents/Info.plist"
+
 # Seal sidecars and resources after bundling. This is ad-hoc, not Apple notarization.
 for binary in "$app"/Contents/MacOS/*; do
   codesign --force --sign - "$binary"

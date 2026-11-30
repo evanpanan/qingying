@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod installer;
+mod brand_icon;
 mod library;
 mod media_output;
 mod storage;
@@ -763,6 +764,8 @@ pub fn run() {
             }
         })
         .setup(|app| {
+            let icon_app = app.handle().clone();
+            tauri::async_runtime::spawn_blocking(move || brand_icon::refresh(icon_app));
             // Only per-process temporary repair copies; saved originals/results are elsewhere.
             library::migrate_legacy(app.handle());
             Ok(())

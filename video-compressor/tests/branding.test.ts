@@ -67,3 +67,12 @@ test('原生图标格式和 Safari 单色镂空 Logo 正确', () => {
   const triangle = text('public/lightvid.svg').match(/<path d="([^"]+)"/)![1]
   assert(text('public/safari-pinned-tab.svg').includes(triangle))
 })
+
+
+test('桌面包与网站共享纯色标记并使用独立图标资源修订', () => {
+  const config=JSON.parse(text('src-tauri/tauri.conf.json'))
+  assert(config.bundle.icon.includes('icons/lightvid-mark.icns'))
+  assert.deepEqual(file('src-tauri/icons/lightvid-mark.icns'),file('src-tauri/icons/icon.icns'))
+  assert.doesNotMatch(text('public/app-icon.svg'),/linearGradient|radialGradient|filter=|opacity=/)
+  assert.match(text('scripts/package-macos.sh'),/CFBundleIconFile lightvid-mark.icns/)
+})

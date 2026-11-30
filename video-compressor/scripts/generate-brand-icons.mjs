@@ -66,6 +66,7 @@ try {
   copyFileSync(path.join(scratch, 'web', '512x512.png'), path.join(publicDir, 'lightvid-maskable-512.png'))
   writeFileSync(path.join(publicDir, 'favicon.ico'), ico([16, 32, 48, 64, 256], path.join(scratch, 'favicon')))
   generate(path.join(publicDir, 'app-icon.svg'), path.join(root, 'src-tauri', 'icons'))
+  copyFileSync(path.join(root, 'src-tauri', 'icons', 'icon.icns'), path.join(root, 'src-tauri', 'icons', 'lightvid-mark.icns'))
   // 历史自定义尺寸不在 Tauri 默认导出列表中。
   generate(path.join(publicDir, 'app-icon.svg'), path.join(scratch, 'extra'), [64])
   copyFileSync(path.join(scratch, 'extra', '64x64.png'), path.join(root, 'src-tauri', 'icons', '64x64.png'))
