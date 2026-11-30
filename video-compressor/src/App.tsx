@@ -55,7 +55,7 @@ function WebApp() {
           {visited.has('compress')&&<div hidden={page!=='compress'} className="legacy-tool"><div className="page-intro"><span className="eyebrow">03 / COMPRESS</span><h1>更轻一点，<em>分享快一点。</em></h1><p>视频留在本机，原文件保持不变。</p></div><Compressor active={page==='compress'}/></div>}
         </Suspense>
       </div>
-      <ToolHelp route={route}/><SeoLinks/>
+      {path!=='/'&&<><ToolHelp route={route}/><SeoLinks/></>}
     </div>
   </div>
 }

@@ -16,6 +16,7 @@ import { isTauri } from '../lib/env'
 import release from '../../release-notes.json'
 import './landing-refresh.css'
 import {GuideCards} from '../seo/GuidePages'
+import {SeoLinks} from '../seo/SeoContent'
 const faq = [
  ['哪些网站可以下载？','抖音、小红书、B站、YouTube 等公开作品，粘贴链接即可。'],
  ['在线版与桌面版有什么不同？','网页打开即用；桌面增加原生 AI 修复、大文件处理和应用内更新。网页语音与高清任务限 60 秒、200 MB。'],
@@ -60,6 +61,7 @@ export default function Landing({ onNavigate, compact = false, intent='download'
       <div className="footer-top"><div className="footer-brand"><span className="eyebrow">A LITTLE TOOL. A LOT OF CARE.</span><ParticleWordmark /><div className="footer-tagline">轻影 / 让好内容，留在身边。</div><p>让创作，轻一点。</p></div>
         <div className="footer-maker"><span className="eyebrow">MEET THE MAKER</span><a className="author-card" href="https://x.com/Yep_Cooper" target="_blank" rel="noopener noreferrer" aria-label="访问作者 Cooper 的 X（推特）主页"><span className="author-avatar"><img src="/cooper-avatar.jpg" alt="Cooper 的头像" width={52} height={52} loading="lazy" /><span className="author-status" aria-hidden="true" title="装饰性呼吸光点，不代表实时在线状态" /></span><span className="author-details"><strong>Cooper <span className="author-x">𝕏</span></strong><small>@Yep_Cooper</small></span><span className="author-arrow"><ArrowUpRight size={19} /></span></a><p>更新与交流，欢迎来聊。</p><a className="footer-source" href="https://github.com/evanpanan/qingying" target="_blank" rel="noopener noreferrer"><CodeXml size={15} />查看开源代码 <ArrowUpRight size={14} /></a></div>
       </div>
+      <SeoLinks variant="footer"/>
       <div className="footer-bottom"><small>© 2026 LightVid · 仅下载你拥有或获授权的内容</small><FooterAppreciation /><a href="#home" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>回到顶部 <ArrowUpRight size={13} /></a></div>
     </footer>
 
