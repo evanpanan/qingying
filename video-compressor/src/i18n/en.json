@@ -1026,5 +1026,6 @@
   "更新包无法保存，请先释放磁盘空间后重试。": "Cannot save the update. Free some disk space and retry.",
   "更新包无法保存，请检查应用缓存文件夹的写入权限。": "Cannot save the update. Check write permission for the app cache folder.",
   "更新下载连接中断，请重试。": "Update connection interrupted. Please retry.",
-  "更新下载未完成，请重试。": "The update did not finish downloading. Please retry."
+  "更新下载未完成，请重试。": "The update did not finish downloading. Please retry.",
+  "更新包已失效，请重新下载。": "The cached update is unavailable. Please download it again."
 }

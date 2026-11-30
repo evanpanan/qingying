@@ -245,6 +245,7 @@ export default function DesktopUpdater({ hideControls = false }: {
         }
         catch (e) {
             if(/signature|签名|校验/i.test(String(e))){downloadedReady.current=false;setError('更新包校验失败，请重新下载。');setPhase('available');}
+            else if(/更新缓存不可用/i.test(String(e))){downloadedReady.current=false;setError('更新包已失效，请重新下载。');setPhase('available');}
             else if (relocationError(e)) {
                 setError('');
                 setPhase('location');

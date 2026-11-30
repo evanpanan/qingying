@@ -1,4 +1,4 @@
-# Bilingual interface, first-visit language selection and restored platform rows.
+# Measured transfer feedback, actionable errors and verified update cache recovery.
 name: Release macOS Desktop
 on:
   workflow_dispatch:

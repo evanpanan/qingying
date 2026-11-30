@@ -135,7 +135,7 @@ pub async fn update_install_cached(app: AppHandle, manifest: Value) -> Result<()
     let _guard=Guard(app.clone());
     tauri::async_runtime::spawn_blocking(move || {
         let update = restore(&app, manifest.clone())?.ok_or("该更新不比当前版本新")?;
-        let bytes=verified(&update,&directory(&app)?,&manifest)?;
+        let bytes=verified(&update,&directory(&app)?,&manifest).map_err(|e|format!("更新缓存不可用：{e}"))?;
         update.install(bytes).map_err(|e| e.to_string())
     }).await.map_err(|e| e.to_string())?
 }
