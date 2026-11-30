@@ -1,4 +1,4 @@
-# Verified update recovery, serialized startup state and measured download feedback.
+# Release verified update recovery and compact measured transfer feedback.
 name: Release macOS Desktop
 on:
   workflow_dispatch:
