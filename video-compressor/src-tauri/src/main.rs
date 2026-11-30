@@ -515,9 +515,13 @@ async fn native_download(
     title: Option<String>,
     image_index: Option<usize>,
     format_id: Option<String>,
+    media_type: Option<String>,
 ) -> Result<String, String> {
     validate_share_url(&url)?;
-    let format_args = download_format_args(output_format.as_deref())?;
+    let mut format_args = download_format_args(output_format.as_deref())?;
+    if media_url.is_some() && output_format.as_deref().unwrap_or("original") == "original" {
+        format_args = vec!["-f", "b"];
+    }
     if task_id.is_empty() || task_id.len() > 128 || !task_id
         .chars()
         .all(|c| c.is_ascii_alphanumeric() || c == '-')
@@ -533,7 +537,13 @@ async fn native_download(
         std::fs::create_dir_all(&directory).map_err(|e| e.to_string())?;
         let ffmpeg = resolve_ffmpeg_path(&app)?;
         let template = directory
-            .join(format!("{task_id}-%(title).80B.%(ext)s"))
+            .join(if media_url.is_some() {
+                let title = title.as_deref().unwrap_or("LightVid").chars().filter(|c| !c.is_control())
+                    .map(|c| if "\\/:*?\"<>|".contains(c) { '_' } else { c })
+                    .scan(0, |bytes, c| { *bytes += c.len_utf8(); (*bytes <= 160).then_some(c) })
+                    .collect::<String>().replace('%', "%%");
+                format!("{task_id}-{title}.%(ext)s")
+            } else { format!("{task_id}-%(title).80B.%(ext)s") })
             .to_string_lossy()
             .to_string();
         let engine = downloader_path(&app)?;
@@ -542,7 +552,7 @@ async fn native_download(
         let website = website_download_command(&engine, serde_json::json!({
             "mode":"download", "url":url, "taskId":task_id, "directory":directory,
             "ffmpeg":ffmpeg, "mediaUrl":media_url, "sourceExt":source_ext,
-            "title":title, "imageIndex":image_index, "formatId":format_id, "outputFormat":output_format.as_deref().unwrap_or("original")
+            "title":title, "imageIndex":image_index, "formatId":format_id, "expectedType":media_type, "outputFormat":output_format.as_deref().unwrap_or("original")
         }))?;
         let mut local = media_command(engine);
         local.args([
@@ -571,12 +581,19 @@ async fn native_download(
                 "-o",
                 &template,
             ])
-            .args(format_args)
-            .args(["--", &url]);
+            .args(format_args);
+        if media_url.is_some() {
+            let host = tauri::Url::parse(&url).ok().and_then(|u|u.host_str().map(str::to_owned)).unwrap_or_default();
+            let referer = if host.ends_with("douyin.com") || host.ends_with("iesdouyin.com") { "https://www.douyin.com/".to_string() }
+                else if host.ends_with("xiaohongshu.com") || host.ends_with("xhslink.com") { "https://www.xiaohongshu.com/".to_string() }
+                else { format!("https://{host}/") };
+            local.args(["--force-generic-extractor", "--referer", &referer]);
+        }
+        local.args(["--", media_url.as_deref().unwrap_or(&url)]);
         // Reuse the selected complete file. Separate-stream sources keep the local merger.
-        let mut commands = if media_url.is_some() { vec![website, local] } else { vec![local, website] };
+        let mut commands = vec![local, website];
         // A photo must never silently turn into a video after a retry.
-        if image_index.is_some() { commands.truncate(1); }
+        if image_index.is_some() { commands.remove(0); }
         let mut path = None;
         let mut last_error = String::new();
         for (attempt, mut command) in commands.into_iter().enumerate() {

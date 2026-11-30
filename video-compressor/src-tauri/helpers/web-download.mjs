@@ -30,7 +30,9 @@ export function selectMedia(data, options) {
     if (!image?.url) throw new Error('未找到可下载的图片')
     return { url: publicLink(image.url), ext: 'jpg' }
   }
-  const formats = data.formats || []
+  if (options.expectedType === 'video' && options.outputFormat === 'original' && data.type !== 'video') throw new Error('此作品需要合并音画，请稍后重试')
+  const formats = (data.formats || []).filter(f => !(options.expectedType === 'video' && options.outputFormat === 'original' && f.audioOnly))
+  if (options.expectedType === 'video' && options.outputFormat === 'original' && !formats.length && data.formats?.length) throw new Error('此作品需要合并音画，请稍后重试')
   const media = formats.find(f => f.id === options.formatId) ||
     (options.outputFormat === 'mp3' && formats.find(f => f.audioOnly)) || formats[0] || { url: data.url, ext: 'mp4' }
   return { url: publicLink(media.url), ext: extensions.has(media.ext) ? media.ext : 'mp4' }

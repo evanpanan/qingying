@@ -59,7 +59,7 @@ async function executeDownloadFile(job: DownloadJob, signal: AbortSignal, onProg
         signal.addEventListener('abort', stop, { once: true });
         try {
             signal.throwIfAborted();
-            return await invoke<string>('native_download', { url: input.sourceUrl, taskId: job.id, outputFormat: input.outputFormat || 'original', mediaUrl: input.mediaUrl, sourceExt: input.sourceExt || input.ext, title: input.title, imageIndex: input.index, formatId: input.formatId });
+            return await invoke<string>('native_download', { url: input.sourceUrl, taskId: job.id, outputFormat: input.outputFormat || 'original', mediaUrl: input.mediaUrl, sourceExt: input.sourceExt || input.ext, title: input.title, imageIndex: input.index, formatId: input.formatId, mediaType: input.type });
         }
         finally {
             signal.removeEventListener('abort', stop);
@@ -291,12 +291,13 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
             return;
         const native = isTauri();
         const type = outputFormat === 'mp3' && data.type !== 'image' ? 'audio' : data.type === 'image' ? 'image' : data.type === 'video' && (native || !current?.audioOnly) ? 'video' : 'audio';
-        queue.enqueue({ sourceUrl, formatId: outputFormat === 'mp3' ? audioSource?.id : current?.id, title: data.title || '视频', type, mediaUrl: outputFormat === 'mp3' && data.type !== 'image' ? audioSource?.url : url, ext: outputFormat === 'mp3' && data.type !== 'image' ? 'mp3' : ext, sourceExt: outputFormat === 'mp3' ? audioSource?.ext : ext, outputFormat: data.type === 'image' ? 'original' : outputFormat, index, native, parseMs: parseMs ?? undefined });
+        const mergeVideo = native && data.type === 'video' && current?.audioOnly && outputFormat === 'original';
+        queue.enqueue({ sourceUrl, formatId: outputFormat === 'mp3' ? audioSource?.id : mergeVideo ? undefined : current?.id, title: data.title || '视频', type, mediaUrl: outputFormat === 'mp3' && data.type !== 'image' ? audioSource?.url : mergeVideo ? undefined : url, ext: outputFormat === 'mp3' && data.type !== 'image' ? 'mp3' : mergeVideo ? 'mp4' : ext, sourceExt: outputFormat === 'mp3' ? audioSource?.ext : ext, outputFormat: data.type === 'image' ? 'original' : outputFormat, index, native, parseMs: parseMs ?? undefined });
     }
     const formats = data?.formats?.length ? data.formats : data?.url ? [{ id: 'original', label: '原文件', url: data.url, ext: data.type === 'audio' ? 'm4a' : 'mp4' }] : [];
     const current = formats[selected];
     const audioSource = formats.find(f => f.audioOnly) || current;
-    const currentJob = jobs.find(job => job.input.sourceUrl === sourceUrl && job.input.mediaUrl === (outputFormat === 'mp3' ? audioSource?.url : current?.url) && (job.input.outputFormat || 'original') === outputFormat && ['queued', 'downloading'].includes(job.status));
+    const currentJob = jobs.find(job => job.input.sourceUrl === sourceUrl && job.input.mediaUrl === (outputFormat === 'mp3' ? audioSource?.url : isTauri() && data?.type === 'video' && current?.audioOnly ? undefined : current?.url) && (job.input.outputFormat || 'original') === outputFormat && ['queued', 'downloading'].includes(job.status));
     const mobileVideo = !isTauri() && isMobileBrowser() && data?.type === 'video' && outputFormat !== 'mp3';
     const preparedJob = mobileVideo ? [...jobs].reverse().find(job => job.status === 'done' && job.input.sourceUrl === sourceUrl && job.input.mediaUrl === current?.url && job.input.outputFormat !== 'mp3' && getPreparedVideo(job.output)) : undefined;
     const running = jobs.filter(job => job.status === 'downloading').length;
@@ -338,7 +339,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
           <div className="result-actions">
           <button className="quiet-button" disabled={transcribing} onClick={() => void extractText(sourceUrl)}><FileText size={16}/>{t("提取文案")}</button>
           {!isTauri() && current && <button className="quiet-button preview-toggle" aria-expanded={previewOpen} aria-controls="download-preview" onClick={() => setPreviewOpen(value => !value)}>{previewOpen ? <ChevronUp size={16}/> : <Play size={16}/>}{previewOpen ? t("收起预览") : data.type === 'audio' || current.audioOnly ? t("试听音频") : t("预览视频")}</button>}
-          {!preparedJob && <button className="primary-button" disabled={Boolean(currentJob)} onClick={() => save(current?.url, current?.ext)}><ArrowDown size={18}/>{currentJob ? currentJob.status === 'queued' ? t("已加入下载队列") : `${mobileVideo ? t("准备中") : t("下载中")}${currentJob.progress !== null ? ` ${currentJob.progress}%` : ''}` : mobileVideo ? t("准备视频并保存") : outputFormat === 'mp3' ? t("保存 MP3 音频") : isTauri() ? data.type === 'audio' ? t("保存音频") : t("保存完整视频 · 最高 1080p") : t("保存 {0}", [current?.label || t("文件")])}</button>}
+          {!preparedJob && <button className="primary-button" disabled={Boolean(currentJob)} onClick={() => save(current?.url, current?.ext)}><ArrowDown size={18}/>{currentJob ? currentJob.status === 'queued' ? t("已加入下载队列") : `${mobileVideo ? t("准备中") : t("下载中")}${currentJob.progress !== null ? ` ${currentJob.progress}%` : ''}` : mobileVideo ? t("准备视频并保存") : outputFormat === 'mp3' ? t("保存 MP3 音频") : isTauri() ? data.type === 'audio' ? t("保存音频") : t("保存视频") : t("保存 {0}", [current?.label || t("文件")])}</button>}
           </div>
           {preparedJob?.output && <MobileVideoSave key={preparedJob.output} url={preparedJob.output}/>}
           {!isTauri() && current && previewOpen && <div className="result-media" id="download-preview">{current.audioOnly || data.type === 'audio' ? <audio controls src={`/api/proxy?url=${encodeURIComponent(current.url)}`}/> : <video key={current.id} controls playsInline preload="metadata" src={`/api/proxy?url=${encodeURIComponent(current.url)}`}/>}</div>}

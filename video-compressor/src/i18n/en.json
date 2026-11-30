@@ -980,5 +980,6 @@
   "下载已停止": "Download stopped.",
   "无法写入下载文件夹，请检查文件夹权限": "Cannot save to Downloads. Check folder permissions.",
   "下载失败，请检查网络或稍后重试": "Download failed. Check your connection or try again later.",
-  "修复部分链接网页能下载、桌面版无法下载的问题。": "Fixed some links downloading on the website but failing in the desktop app."
+  "修复部分链接网页能下载、桌面版无法下载的问题。": "Fixed some links downloading on the website but failing in the desktop app.",
+  "保存视频": "Save video"
 }

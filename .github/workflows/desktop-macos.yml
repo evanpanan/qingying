@@ -1,4 +1,4 @@
-# Verified complete source files, link workflows and search guides.
+# Chinese-English desktop and resilient website download fallback.
 name: Release macOS Desktop
 on:
   workflow_dispatch:
@@ -134,7 +134,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node scripts/release-notes.mjs > "$RUNNER_TEMP/lightvid-release-notes.md"
-          gh release create v1.25.0 public/downloads/轻影_1.25.0_aarch64.dmg public/downloads/LightVid_1.25.0_aarch64.pkg public/downloads/LightVid_1.25.0_aarch64.app.tar.gz public/downloads/LightVid_1.25.0_aarch64.app.tar.gz.sig public/downloads/latest.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '轻影 1.25.0 · 中英文界面与英文站点' --notes-file "$RUNNER_TEMP/lightvid-release-notes.md"
+          gh release create v1.25.0 public/downloads/轻影_1.25.0_aarch64.dmg public/downloads/LightVid_1.25.0_aarch64.pkg public/downloads/LightVid_1.25.0_aarch64.app.tar.gz public/downloads/LightVid_1.25.0_aarch64.app.tar.gz.sig public/downloads/latest.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '轻影 1.25.0 · 中英文界面与下载修复' --notes-file "$RUNNER_TEMP/lightvid-release-notes.md"
   cleanup:
     concurrency:
       group: lightvid-download-statistics

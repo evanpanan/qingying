@@ -66,6 +66,7 @@ test('fallback never fetches arbitrary origins or exposes IP/private/local entry
     assert.equal(url,'https://www.lightvid.app/api/extract')
     return Response.json({ok:false,error:'not available'},{status:400})
   }),/not available/)
+  assert.throws(()=>selectMedia({type:'audio',formats:[{id:'audio',url:'https://media.example.com/a.m4a',ext:'m4a',audioOnly:true}]},{expectedType:'video',outputFormat:'original'}),/合并音画/)
   assert.equal(selectMedia({type:'video',formats:[{id:'a',url:'https://media.example.com/a.mp4',ext:'mp4'},{id:'b',url:'https://media.example.com/b.webm',ext:'webm'}]},{formatId:'b'}).ext,'webm')
 })
 
