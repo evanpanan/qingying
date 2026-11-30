@@ -19,7 +19,7 @@ test('精选轮播只含代表平台，完整解析目录仍保留', () => {
 test('从链接开始引导到输入框，不是桌面锚点滚动', () => {
   const landing = source('src/pages/Landing.tsx')
   assert.match(landing, /aria-controls="share-link"/)
-  assert.match(landing, /从一个链接开始 <span><ArrowRight/)
+  assert.match(landing, /t\("从一个链接开始"\).*?<span><ArrowRight/s)
   assert.doesNotMatch(landing, /className="text-link" href=/)
   const tool = source('src/components/DownloadTool.tsx')
   assert.match(tool, /field\.focus\(\{ preventScroll: true \}\)/)

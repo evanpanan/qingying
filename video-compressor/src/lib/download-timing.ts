@@ -1,3 +1,4 @@
+import {t} from '../i18n/core'
 export interface DownloadTiming {
   parseMs?: number
   queueMs?: number
@@ -7,9 +8,9 @@ export interface DownloadTiming {
 
 export function formatElapsed(ms: number) {
   const tenths = Math.max(0, Math.round(ms / 100))
-  if (tenths < 600) return `${(tenths / 10).toFixed(1)} 秒`
+  if (tenths < 600) return t('{0} 秒',[(tenths/10).toFixed(1)])
   const seconds = Math.floor(tenths / 10)
-  return `${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒`
+  return t('{0} 分 {1} 秒',[Math.floor(seconds/60),seconds%60])
 }
 
 export function validTiming(value: unknown): value is DownloadTiming {

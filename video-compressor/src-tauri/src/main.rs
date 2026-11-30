@@ -13,7 +13,7 @@ mod update_location;
 mod updater_tests;
 
 use serde::{Deserialize, Serialize};
-use std::io::{BufRead, BufReader};
+use std::io::{BufRead, BufReader, Read};
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use tauri::{Emitter, Manager};
@@ -418,6 +418,13 @@ fn javascript_runtime(engine: &std::path::Path) -> Result<String, String> {
     Ok(format!("node:{}", runtime.to_string_lossy()))
 }
 
+fn website_download_command(engine: &std::path::Path, options: serde_json::Value) -> Result<Command, String> {
+    let runtime = javascript_runtime(engine)?;
+    let mut command = media_command(runtime.strip_prefix("node:").ok_or("下载引擎目录异常")?);
+    command.args(["--input-type=module", "-e", include_str!("../helpers/web-download.mjs"), "--", "--lightvid-web-download", &options.to_string()]);
+    Ok(command)
+}
+
 #[tauri::command]
 async fn native_engine_info(app: tauri::AppHandle) -> Result<serde_json::Value, String> {
     tauri::async_runtime::spawn_blocking(move || {
@@ -440,7 +447,7 @@ async fn native_extract(app: tauri::AppHandle, url: String) -> Result<serde_json
     tauri::async_runtime::spawn_blocking(move || {
         let engine = downloader_path(&app)?;
         let runtime = javascript_runtime(&engine)?;
-        let output = media_command(engine)
+        let output = media_command(&engine)
             .args([
                 "--ignore-config",
                 "--js-runtimes",
@@ -463,7 +470,12 @@ async fn native_extract(app: tauri::AppHandle, url: String) -> Result<serde_json
             .output()
             .map_err(|e| format!("启动下载引擎失败：{e}"))?;
         if !output.status.success() {
-            return Err("平台暂时拒绝访问，请使用公开作品链接重试".into());
+            let fallback = website_download_command(&engine, serde_json::json!({"mode":"extract", "url":url}))?
+                .output().map_err(|_| "网络连接失败，请稍后重试")?;
+            if !fallback.status.success() {
+                return Err("暂时无法访问此作品，请检查网络或稍后重试".into());
+            }
+            return serde_json::from_slice(&fallback.stdout).map_err(|_| "解析结果异常，请重试".into());
         }
         serde_json::from_slice(&output.stdout).map_err(|_| "下载引擎返回异常".into())
     })
@@ -498,10 +510,15 @@ async fn native_download(
     url: String,
     task_id: String,
     output_format: Option<String>,
+    media_url: Option<String>,
+    source_ext: Option<String>,
+    title: Option<String>,
+    image_index: Option<usize>,
+    format_id: Option<String>,
 ) -> Result<String, String> {
     validate_share_url(&url)?;
     let format_args = download_format_args(output_format.as_deref())?;
-    if !task_id
+    if task_id.is_empty() || task_id.len() > 128 || !task_id
         .chars()
         .all(|c| c.is_ascii_alphanumeric() || c == '-')
     {
@@ -521,8 +538,14 @@ async fn native_download(
             .to_string();
         let engine = downloader_path(&app)?;
         let runtime = javascript_runtime(&engine)?;
-        let mut child = media_command(engine)
-            .args([
+        if let Some(media) = media_url.as_deref() { validate_share_url(media)?; }
+        let website = website_download_command(&engine, serde_json::json!({
+            "mode":"download", "url":url, "taskId":task_id, "directory":directory,
+            "ffmpeg":ffmpeg, "mediaUrl":media_url, "sourceExt":source_ext,
+            "title":title, "imageIndex":image_index, "formatId":format_id, "outputFormat":output_format.as_deref().unwrap_or("original")
+        }))?;
+        let mut local = media_command(engine);
+        local.args([
                 "--ignore-config",
                 "--js-runtimes",
                 &runtime,
@@ -549,15 +572,35 @@ async fn native_download(
                 &template,
             ])
             .args(format_args)
-            .args(["--", &url])
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .spawn()
-            .map_err(|e| format!("启动下载失败：{e}"))?;
-        app.state::<repair::Jobs>().0.lock().map_err(|_|"任务状态异常")?.insert(task_id.clone(),child.id());
-        let _=app.emit("download-progress",ProgressPayload{task_id:task_id.clone(),progress:1});
-        let stdout = child.stdout.take().ok_or("无法读取下载进度")?;
+            .args(["--", &url]);
+        // Reuse the selected complete file. Separate-stream sources keep the local merger.
+        let mut commands = if media_url.is_some() { vec![website, local] } else { vec![local, website] };
+        // A photo must never silently turn into a video after a retry.
+        if image_index.is_some() { commands.truncate(1); }
         let mut path = None;
+        let mut last_error = String::new();
+        for (attempt, mut command) in commands.into_iter().enumerate() {
+        let state = app.state::<repair::Jobs>();
+        let mut jobs = state.0.lock().map_err(|_| "任务状态异常")?;
+        if attempt > 0 && !jobs.contains_key(&task_id) { return Err("下载已停止".into()); }
+        let mut child = match command.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn() {
+            Ok(child) => child,
+            Err(error) => { jobs.remove(&task_id); return Err(format!("启动下载失败：{error}")); }
+        };
+        jobs.insert(task_id.clone(),child.id());
+        drop(jobs);
+        let _=app.emit("download-progress",ProgressPayload{task_id:task_id.clone(),progress:1});
+        let stderr = child.stderr.take().ok_or("无法读取下载状态")?;
+        let errors = std::thread::spawn(move || {
+            let mut reader = BufReader::new(stderr);
+            let mut tail = Vec::new(); let mut block = [0u8;4096];
+            while let Ok(n) = reader.read(&mut block) {
+                if n == 0 { break; } tail.extend_from_slice(&block[..n]);
+                if tail.len() > 8192 { tail.drain(..tail.len()-8192); }
+            }
+            String::from_utf8_lossy(&tail).into_owned()
+        });
+        let stdout = child.stdout.take().ok_or("无法读取下载进度")?;
         for line in BufReader::new(stdout).lines().map_while(Result::ok) {
             if let Some(value) = line.strip_prefix("LIGHTVID_PROGRESS:") {
                 if let Ok(value) = value.trim().trim_end_matches('%').parse::<f64>() {
@@ -575,9 +618,15 @@ async fn native_download(
             }
         }
         let status = child.wait().map_err(|e| e.to_string())?;
+        last_error = errors.join().unwrap_or_default();
+        if !state.0.lock().map_err(|_| "任务状态异常")?.contains_key(&task_id) { return Err("下载已停止".into()); }
+        if status.success() && path.is_some() { break; }
+        path = None;
+        }
         let _=app.state::<repair::Jobs>().0.lock().map(|mut jobs|jobs.remove(&task_id));
-        if !status.success() {
-            return Err("下载失败，可能受到平台登录或访问限制，请换一条公开链接重试".into());
+        if path.is_none() {
+            // Keep raw extractor output out of the UI (it may include signed media URLs).
+            return Err(if last_error.to_lowercase().contains("permission denied") { "无法写入下载文件夹，请检查文件夹权限" } else { "下载失败，请检查网络或稍后重试" }.into());
         }
         let path = path.ok_or("未生成下载文件")?;
         let _ = app.emit(
@@ -648,6 +697,40 @@ fn reveal_in_finder(path: String) -> Result<(), String> {
     Ok(())
 }
 
+#[tauri::command]
+fn set_ui_language(app: tauri::AppHandle, language: String) -> Result<(), String> {
+    if language != "en" && language != "zh" { return Err("Unsupported interface language".into()); }
+    let english = language == "en";
+    fn update(items: Vec<tauri::menu::MenuItemKind<tauri::Wry>>, en: bool) -> tauri::Result<()> {
+        use tauri::menu::MenuItemKind;
+        for item in items {
+            match item {
+                MenuItemKind::Submenu(menu) => {
+                    if menu.id().as_ref() == "tools-menu" { menu.set_text(if en { "Tools" } else { "工具" })?; }
+                    update(menu.items()?, en)?;
+                }
+                MenuItemKind::MenuItem(item) => {
+                    let text = match item.id().as_ref() {
+                        "download" => Some(if en { "Download video" } else { "视频下载" }),
+                        "cleanup" => Some(if en { "Repair video" } else { "画面修复" }),
+                        "convert" => Some(if en { "Convert format" } else { "格式转换" }),
+                        "compress" => Some(if en { "Compress video" } else { "视频压缩" }),
+                        "transcribe" => Some(if en { "Transcribe" } else { "文案提取" }),
+                        "check-update" => Some(if en { "Check for Updates…" } else { "检查更新…" }),
+                        _ => None,
+                    };
+                    if let Some(text) = text { item.set_text(text)?; }
+                }
+                _ => {},
+            }
+        }
+        Ok(())
+    }
+    if let Some(menu) = app.menu() { update(menu.items().map_err(|e|e.to_string())?, english).map_err(|e|e.to_string())?; }
+    if let Some(window) = app.get_webview_window("main") { let _ = window.set_title(if english { "LightVid" } else { "轻影" }); }
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -671,8 +754,9 @@ pub fn run() {
             use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
             // Retain standard macOS application, Edit and Window menus.
             let menu = Menu::default(app)?;
-            let tools = Submenu::with_items(
+            let tools = Submenu::with_id_and_items(
                 app,
+                "tools-menu",
                 "工具",
                 true,
                 &[
@@ -720,6 +804,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .invoke_handler(tauri::generate_handler![
+            set_ui_language,
             installer::installer_packages,
             installer::installer_trash,
             update_location::update_location,

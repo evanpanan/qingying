@@ -419,8 +419,7 @@ pub fn repair_cancel(
         .0
         .lock()
         .map_err(|_| "任务状态异常")?
-        .get(&job)
-        .copied()
+        .remove(&job)
     {
         #[cfg(not(windows))]
         {

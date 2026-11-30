@@ -259,6 +259,248 @@
       ],
       "destination": "https://www.lightvid.app/guides/compress-video",
       "permanent": true
+    },
+    {
+      "source": "/en",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en",
+      "permanent": true
+    },
+    {
+      "source": "/en",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en",
+      "permanent": true
+    },
+    {
+      "source": "/en/video-downloader",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/video-downloader",
+      "permanent": true
+    },
+    {
+      "source": "/en/video-downloader",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/video-downloader",
+      "permanent": true
+    },
+    {
+      "source": "/en/video-to-text",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/video-to-text",
+      "permanent": true
+    },
+    {
+      "source": "/en/video-to-text",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/video-to-text",
+      "permanent": true
+    },
+    {
+      "source": "/en/video-repair",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/video-repair",
+      "permanent": true
+    },
+    {
+      "source": "/en/video-repair",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/video-repair",
+      "permanent": true
+    },
+    {
+      "source": "/en/video-converter",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/video-converter",
+      "permanent": true
+    },
+    {
+      "source": "/en/video-converter",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/video-converter",
+      "permanent": true
+    },
+    {
+      "source": "/en/video-compressor",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/video-compressor",
+      "permanent": true
+    },
+    {
+      "source": "/en/video-compressor",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/video-compressor",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/save-video-on-phone",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/save-video-on-phone",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/save-video-on-phone",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/save-video-on-phone",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/video-to-text",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/video-to-text",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/video-to-text",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/video-to-text",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/compress-video",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/compress-video",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/compress-video",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/compress-video",
+      "permanent": true
+    },
+    {
+      "source": "/en/privacy",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/en/privacy",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/privacy",
+      "permanent": true
     }
   ]
 }

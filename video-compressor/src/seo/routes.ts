@@ -1,3 +1,4 @@
+import {t,localizedPath,basePath,getLocale} from '../i18n/core'
 import type { Page } from '../types'
 export const SITE_URL = 'https://www.lightvid.app'
 export const seoRoutes = [
@@ -9,17 +10,22 @@ export const seoRoutes = [
   {path:'/video-compressor',page:'compress',label:'视频压缩',title:'视频压缩工具｜减小视频体积、保留原文件 - 轻影',description:'使用轻影压缩本地视频，选择压缩程度和分辨率，减小文件体积以便分享。网页或 Mac 桌面版均可使用，原视频保持不变。',heading:'体积轻一点，分享快一点。',summary:'选择视频，调整压缩程度，保存更小的副本。',steps:['选择需要压缩的视频。','选择压缩程度和输出分辨率。','压缩完成后查看体积并保存文件。'],note:'更小的文件通常会损失一些画质，实际压缩幅度取决于原视频。'},
 ] as const
 export type SeoRoute = typeof seoRoutes[number]
-export const routeForPage = (page: Page): string => seoRoutes.find(route=>route.page===page)?.path ?? '/'
-export function routeForPath(path: string): SeoRoute | undefined { return seoRoutes.find(route=>route.path===(path.replace(/\/+$/, '')||'/')) }
+export const routeForPage = (page: Page): string => localizedPath(seoRoutes.find(route=>route.page===page)?.path ?? '/')
+export function routeForPath(path: string): SeoRoute | undefined { return seoRoutes.find(route=>route.path===basePath(path)) }
 export function pageForHash(hash: string): Page | undefined { const name=hash.replace(/^#/,'');return ['home','download','cleanup','convert','compress','transcribe'].includes(name)?name as Page:undefined }
 export type SearchPage={path:string;title:string;description:string;updatedAt?:string}
 export function updateMetadata(route: SearchPage) {
+  route=localizedSearchPage(route)
   document.title=route.title
   const meta=(name:string,content:string,property=false)=>{const key=property?'property':'name';let element=document.querySelector<HTMLMetaElement>(`meta[${key}="${name}"]`);if(!element){element=document.createElement('meta');element.setAttribute(key,name);document.head.appendChild(element)}element.content=content}
   meta('description',route.description)
+  for(const [language,url] of Object.entries(languageAlternates(route.path))){let link=document.querySelector<HTMLLinkElement>(`link[rel=alternate][hreflang="${language}"]`);if(!link){link=document.createElement('link');link.rel='alternate';link.hreflang=language;document.head.appendChild(link)}link.href=url}
   let canonical=document.querySelector<HTMLLinkElement>('link[rel="canonical"]');if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.appendChild(canonical)}canonical.href=SITE_URL+route.path
-  for(const [key,value] of Object.entries({'og:title':route.title,'og:description':route.description,'og:url':SITE_URL+route.path,'og:image':SITE_URL+'/social-card.png'}))meta(key,value,true)
+  for(const [key,value] of Object.entries({'og:title':route.title,'og:description':route.description,'og:url':SITE_URL+route.path,'og:image':SITE_URL+(getLocale()==='en'?'/social-card-en.png':'/social-card.png')}))meta(key,value,true)
+  meta('og:locale',getLocale()==='en'?'en_US':'zh_CN',true);meta('og:type',basePath(route.path).startsWith('/guides/')?'article':'website',true);meta('twitter:image',SITE_URL+(getLocale()==='en'?'/social-card-en.png':'/social-card.png'))
   meta('twitter:title',route.title);meta('twitter:description',route.description)
   let schema=document.getElementById('page-schema');if(!schema){schema=document.createElement('script');schema.id='page-schema';schema.setAttribute('type','application/ld+json');document.head.appendChild(schema)}schema.textContent=JSON.stringify(pageSchema(route))
 }
-export function pageSchema(route: SearchPage) {return {'@context':'https://schema.org','@type':route.path==='/'?'WebSite':'WebPage',name:route.title,url:SITE_URL+route.path,inLanguage:'zh-CN',description:route.description,...(route.path==='/'?{}:{isPartOf:{'@type':'WebSite',name:'轻影 LightVid',url:SITE_URL}})}}
+export function localizedSearchPage(route:SearchPage):SearchPage{return {...route,path:localizedPath(route.path),title:t(route.title),description:t(route.description)}}
+export function languageAlternates(path:string){return {'zh-CN':SITE_URL+localizedPath(path,'zh'),en:SITE_URL+localizedPath(path,'en'),'x-default':SITE_URL+localizedPath(path,'zh')}}
+export function pageSchema(input:SearchPage){const route=localizedSearchPage(input);return {'@context':'https://schema.org','@type':basePath(route.path)==='/'?'WebSite':'WebPage',name:route.title,url:SITE_URL+route.path,inLanguage:getLocale()==='en'?'en':'zh-CN',description:route.description,...(basePath(route.path)==='/'?{}:{isPartOf:{'@type':'WebSite',name:'LightVid',url:SITE_URL+localizedPath('/')}})}}

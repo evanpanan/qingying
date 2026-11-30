@@ -7,6 +7,7 @@ export interface DownloadInput {
   title: string
   type: 'video' | 'audio' | 'image'
   mediaUrl?: string
+  formatId?: string
   ext: string
   index?: number
   native: boolean
