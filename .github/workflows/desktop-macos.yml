@@ -1,4 +1,4 @@
-# Preserved product design, compact streaming feedback and consistent desktop brand.
+# Bilingual interface, first-visit language selection and restored platform rows.
 name: Release macOS Desktop
 on:
   workflow_dispatch:
