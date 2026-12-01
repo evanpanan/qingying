@@ -1033,5 +1033,15 @@
   "保留必要操作提示，中英文同步优化。": "Kept essential instructions and refined both languages.",
   "轻影 1.28.1 · 更新于 2026-12-01": "LightVid 1.28.1 · Updated 2026-12-01",
   "轻影 1.28.1 · 更新于 2026-11-30": "LightVid 1.28.1 · Updated 2026-11-30",
-  "Apple Silicon · 安装包约 380 MB · v1.28.1 · 更新：": "Apple Silicon · About 380 MB · v1.28.1 · Updated:"
+  "Apple Silicon · 安装包约 380 MB · v1.28.1 · 更新：": "Apple Silicon · About 380 MB · v1.28.1 · Updated:",
+  "可拖入 · 最大 500 MB": "Drop video · Up to 500 MB",
+  "仅适合固定浅色字；其他内容用整个选区。": "For fixed light text; use the whole region for other content.",
+  "仅移除可开关字幕。": "Removes switchable subtitles only.",
+  "配音会替换原声和背景音乐。": "Dubbing replaces speech and background audio.",
+  "适合简单背景、固定位置。": "For simple backgrounds and fixed content.",
+  "按选区修复。": "Repairs selected regions.",
+  "每次最多 60 秒 · 200 MB": "Up to 60 seconds · 200 MB",
+  "画面和声音不变。": "Picture and audio unchanged.",
+  "需要支持的 macOS 26 设备。": "Requires supported macOS 26 hardware.",
+  "字幕输出最高 720p · 24 帧": "Subtitle output: up to 720p · 24 fps"
 }
