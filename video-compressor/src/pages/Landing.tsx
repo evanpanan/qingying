@@ -15,7 +15,6 @@ import { PLATFORMS, REPRESENTATIVE_PLATFORMS } from '../lib/media';
 import type { Page } from '../types';
 import { isTauri } from '../lib/env';
 import release from '../../release-notes.json';
-import './landing-refresh.css';
 import { GuideCards } from '../seo/GuidePages';
 import { SeoLinks } from '../seo/SeoContent';
 const faq = [
@@ -46,9 +45,10 @@ export default function Landing({ onNavigate, compact = false, intent = 'downloa
     const filtered = PLATFORMS.filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase()));
     return <main className={compact ? "seo-landing" : undefined}>
     <section className="hero-stage" data-working={working} ref={heroRef} data-motion={heroActive ? 'running' : 'paused'}>
-      <div className="hero-copy reveal"><h1>{t("喜欢的视频，")}<br /><em>{t("留在你身边。")}</em></h1><HeroRibbon /></div>
+      {!compact && <div className="hero-copy reveal"><h1>{t("喜欢的视频，")}<br /><em>{t("留在你身边。")}</em></h1><HeroRibbon /></div>}
       <div className={compact ? "hero-tool" : "hero-tool reveal"} id="download-tool" onPointerMove={surface.onPointerMove} onPointerLeave={surface.onPointerLeave}><DownloadTool intent={intent} guidanceKey={guidanceKey} onWorkingChange={workingChanged}/></div>
     </section>
+    {!compact && <>
     <ExperienceGallery onNavigate={onNavigate}/>
     <section className="platform-section" id="platforms"><div className="section-heading"><div><h2>{t("从这些地方，")}<em>{t("带走灵感。")}</em></h2></div><div className="platform-search"><Search size={15}/><label className="sr-only" htmlFor="platform-search">{t("搜索平台")}</label><input id="platform-search" placeholder={t("搜索平台")} value={query} onChange={(e) => setQuery(e.target.value)}/>{query ? <button className="icon-button" aria-label={t("清除平台搜索")} onClick={() => setQuery('')}><X size={14}/></button> : <span className="search-hint">⌕</span>}</div></div>
 
@@ -66,6 +66,7 @@ export default function Landing({ onNavigate, compact = false, intent = 'downloa
       <SeoLinks variant="footer"/>
       <div className="footer-bottom"><small>{t("© 2026 LightVid · 仅下载你拥有或获授权的内容")}</small><FooterAppreciation /><a href="#home" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>{t("回到顶部")}<ArrowUpRight size={13}/></a></div>
     </footer>
+    </>}
 
   </main>;
 }

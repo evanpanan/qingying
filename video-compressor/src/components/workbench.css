@@ -1,0 +1,27 @@
+.workbench-backdrop{position:fixed;inset:0;z-index:900;background:#20281d66;display:flex;justify-content:flex-end;padding:18px;backdrop-filter:blur(3px)}
+/* Shared tool panels, without the desktop workspace shell. */
+.workbench-panel{width:min(620px,100%);height:100%;min-height:0;display:flex;flex-direction:column;border:1px solid #d8dfcd;border-radius:16px;background:#faf9f2;color:#30382b;box-shadow:0 20px 70px #15200d35;outline:none;font-family:inherit}
+.workbench-panel>header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 20px;border-bottom:1px solid #dce1d3;flex-shrink:0}
+.workbench-panel h2{font-size:16px;font-weight:500;margin:0}
+.workbench-panel-content{flex:1;min-height:0;overflow:auto;padding:20px;overscroll-behavior:contain}
+.workbench-panel-content .result-history,.workbench-panel-content .transcript-history{margin:0;border:0;padding:0}
+.workbench-panel-content .result-history .history-explanation{font-size:11px}
+.workbench-panel-content .download-history{margin:0}
+.workbench-panel-content .region-purpose{display:grid;gap:8px;font-size:12px;margin-bottom:16px}
+.workbench-panel-content .region-timing{margin:18px 0}
+.workbench-panel-content .cleanup-coordinates{margin-top:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.workbench-preview-image{max-width:100%;max-height:calc(100dvh - 130px);display:block;margin:auto;object-fit:contain}
+.task-timing{display:block;font-size:12px;color:#75836a}
+.processing-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.continue-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px;border-top:1px solid var(--line);padding-top:9px;margin-top:9px;font-size:12px}
+.continue-actions>.quiet-button{font-size:12px!important;padding:5px 7px!important;min-height:28px}
+.continue-actions>small{width:100%;color:#af4430}
+.completed-result>strong{font-size:12px}
+.completed-result .result-record-actions{margin-top:8px;flex-wrap:wrap}
+.repair-comparison{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.repair-comparison video{width:100%;max-height:55vh;background:#20271d;border-radius:8px;margin-top:8px}
+.repair-comparison small{grid-column:1/-1}
+.workbench-panel .result-record-actions{flex-wrap:wrap}
+.completed-next{margin-top:8px;font-size:12px}
+.completed-next summary{cursor:pointer}
+.completed-next .continue-actions{margin-top:6px;padding-top:6px}

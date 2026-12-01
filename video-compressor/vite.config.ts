@@ -143,6 +143,7 @@ function localVideoEngine(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
+  build: {manifest:true},
   worker: {format: 'es'},
   plugins: [react(), speechRuntime(), apiDevServer(), desktopAssets(),  localVideoEngine()],
   // Tauri expects the dev server on port 1420

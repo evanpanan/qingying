@@ -1,3 +1,4 @@
+import './workbench.css'
 import {t} from '../i18n/core'
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';

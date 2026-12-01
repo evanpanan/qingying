@@ -1,3 +1,4 @@
+import './usage-preference.css'
 import {t} from '../i18n/core'
 import * as React from 'react';
 import { useSyncExternalStore } from 'react';

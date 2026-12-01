@@ -136,7 +136,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
     const [outputFormat, setOutputFormat] = useState<'original' | 'mp3'>('original');
     const [queue] = useState(() => new DownloadQueue({ execute: executeDownload, onCompleted: rememberDownload }));
     const jobs = useSyncExternalStore(queue.subscribe, queue.getSnapshot, queue.getSnapshot);
-    const [history, setHistory] = useState(loadDownloadHistory);
+    const [history, setHistory] = useState(() => isTauri() ? loadDownloadHistory() : []);
     const [showHistory, setShowHistory] = useState(false);
     const [guided, setGuided] = useState(false);
     const requestRef = useRef<AbortController | null>(null);
@@ -154,7 +154,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
         return () => window.clearInterval(timer);
     }, [ticking]);
     useEffect(() => () => { requestRef.current?.abort(); transcriptAbort.current?.abort(); queue.cancelAll(); }, [queue]);
-    useEffect(() => subscribeDownloadHistory(() => setHistory(loadDownloadHistory())), []);
+    useEffect(() => { setHistory(loadDownloadHistory()); return subscribeDownloadHistory(() => setHistory(loadDownloadHistory())); }, []);
     useEffect(() => {
         const field = fieldRef.current;
         if (!guidanceKey || !field)

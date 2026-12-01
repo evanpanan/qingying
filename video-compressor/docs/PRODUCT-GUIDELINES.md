@@ -7,7 +7,7 @@ Owner decision, 2026-11-30. This is the product baseline, not a new visual theme
 - Four primary tools: download, repair, convert, compress. Transcript stays within download, with local-file/history access as a secondary flow.
 - Desktop fixed workspace, stable sidebar and compact bottom menu. Scroll long results/settings inside their panels, not the entire application.
 - Clear primary actions; progressive disclosure for advanced repair settings. Keep defaults usable, original files preserved, result preview/export and task continuity.
-- Chinese/English URLs, own canonical/hreflang, 20 indexed pages, existing guides and free analytics. Language changes retain input and running tasks; user titles, paths and transcripts are never translated.
+- Chinese/English URLs, own canonical/hreflang, 26 indexable pages, existing guides and free analytics. Indexing and traffic require search-console evidence. Language changes retain input and running tasks; user titles, paths and transcripts are never translated.
 - Direct desktop downloads, native audio/video merging, automatic website fallback, signed cross-version updates and persistent update notices.
 
 ## Refine

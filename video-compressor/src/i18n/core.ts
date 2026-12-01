@@ -13,8 +13,8 @@ function initialLocale():Locale{
  if(typeof window==='undefined')return 'zh'
  let saved:string|null=null;try{saved=localStorage.getItem('lightvid-language')}catch{}
  const native='__TAURI_INTERNALS__' in window||'__TAURI__' in window
- const value=preferredEntryLocale(location.pathname,saved,navigator.languages?.length?navigator.languages:[navigator.language],native)
- if(!native&&value==='en'&&!/^\/en(?:\/|$)/.test(location.pathname))history.replaceState(history.state,'','/en'+location.search+location.hash)
+ // Web language is fixed by its URL. First-visit negotiation happens before HTML is served.
+ const value=native?preferredEntryLocale(location.pathname,saved,navigator.languages?.length?navigator.languages:[navigator.language],true):(/^\/en(?:\/|$)/.test(location.pathname)?'en':'zh')
  return value
 }
 let locale:Locale=initialLocale()
@@ -25,6 +25,7 @@ export function basePath(path:string){return (path.replace(/^\/en(?=\/|$)/,'').r
 export function localizedPath(path:string,language:Locale=locale):string{if(!path.startsWith('/')||path.startsWith('//')||/^\/(?:api|assets|downloads)\//.test(path)||/\.[a-z0-9]+(?:[?#]|$)/i.test(path))return path;const [pathname,...suffix]=path.split(/(?=[?#])/);const base=basePath(pathname);return (language==='en'?'/en'+(base==='/'?'':base):base)+suffix.join('')}
 export function setLocale(value:Locale){
  if(typeof window!=='undefined'){try{localStorage.setItem('lightvid-language',value)}catch{}}
+ if(typeof document!=='undefined'&&!('__TAURI_INTERNALS__' in window)&&!('__TAURI__' in window)){try{document.cookie=`lightvid-language=${value}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol==='https:'?'; Secure':''}`}catch{}}
  if(value===locale)return
  locale=value
  if(typeof document!=='undefined'){document.documentElement.lang=value==='en'?'en':'zh-CN';try{localStorage.setItem('lightvid-language',value)}catch{}

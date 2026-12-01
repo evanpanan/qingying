@@ -501,6 +501,183 @@
       ],
       "destination": "https://www.lightvid.app/en/privacy",
       "permanent": true
+    },
+    {
+      "source": "/guides/mov-to-mp4",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/mov-to-mp4",
+      "permanent": true
+    },
+    {
+      "source": "/guides/mov-to-mp4",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/mov-to-mp4",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/mov-to-mp4",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/mov-to-mp4",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/mov-to-mp4",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/mov-to-mp4",
+      "permanent": true
+    },
+    {
+      "source": "/guides/video-to-mp3",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/video-to-mp3",
+      "permanent": true
+    },
+    {
+      "source": "/guides/video-to-mp3",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/video-to-mp3",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/video-to-mp3",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/video-to-mp3",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/video-to-mp3",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/video-to-mp3",
+      "permanent": true
+    },
+    {
+      "source": "/guides/remove-video-subtitles",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/remove-video-subtitles",
+      "permanent": true
+    },
+    {
+      "source": "/guides/remove-video-subtitles",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/remove-video-subtitles",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/remove-video-subtitles",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/remove-video-subtitles",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/remove-video-subtitles",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/remove-video-subtitles",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "lightvid-language",
+          "value": "en"
+        }
+      ],
+      "destination": "/en",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^((?![zZ][hH](?:-|,|;|$))[A-Za-z]{2,3})(?:[-,;].*)?$"
+        }
+      ],
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "lightvid-language"
+        }
+      ],
+      "destination": "/en",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Vary",
+          "value": "Accept-Language, Cookie"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
     }
   ]
 }

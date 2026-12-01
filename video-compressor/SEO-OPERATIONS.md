@@ -10,7 +10,9 @@ Cloudflare Web Analytics 的公开站点 token 配置在 `src/seo/analytics.ts`�
 
 ## SEO 页面
 
-`src/seo/routes.ts` 是页面地址、标题、摘要和简短使用方法的共同来源。`scripts/build-seo.tsx` 在网页构建时生成初始 HTML、规范链接、分享标签、结构化数据、robots.txt、sitemap.xml 和真实 404 页面。相同说明也展示在实际网页中，不使用仅给搜索引擎看的隐藏内容。
+`src/seo/routes.ts` 是工具页面地址和搜索摘要的共同来源；`src/seo/guides.ts` 管理场景指南。`scripts/build-seo.tsx` 用实际应用组件预渲染完整界面，并生成规范链接、分享标签、结构化数据、robots.txt、sitemap.xml 和真实 404 页面。客户端接续同一界面，不另做搜索引擎专用内容。
+
+共 26 个可索引网址：6 个首页／工具页面、指南目录和 6 篇指南，各有中英文版本。隐私页面有双语页面，不放入 sitemap。构建会检查真实控件、单个主标题、无折叠栏和未完成的异步内容；指南输出 Article 与面包屑结构化数据。新增主题限真实功能场景，首页仍只展示原有 3 篇指南。
 
 工具使用独立路径；旧的 `#download`、`#cleanup`、`#convert`、`#compress` 链接继续工作。切换页面保留已挂载的任务组件。本地视频文案/历史仍为次级入口，不增加主导航。
 
@@ -23,9 +25,11 @@ Cloudflare Web Analytics 的公开站点 token 配置在 `src/seo/analytics.ts`�
 
 网页与桌面共用构建，但 Tauri 构建不生成网站 SEO 文件，也不会加载统计脚本。这批是网站更新，不需要重新打包桌面安装程序。
 
+网页与桌面入口分开加载；指南首次打开不初始化首页工具。首次访问根网址时，由服务器根据语言偏好临时跳转英文首页；明确的中英文路径不自动改语言。手动选择保存在同站点 cookie 中，根网址响应不进入共享缓存，避免规范网址在页面加载后改变。
+
 ## 搜索引擎后台（需站点所有者完成验证）
 
-1. 在 Google Search Console 添加 `https://www.lightvid.app/`，按提示完成网址前缀验证，再提交 `https://www.lightvid.app/sitemap.xml`。
+1. Google Search Console 已由站点所有者确认完成验证并提交 `https://www.lightvid.app/sitemap.xml`（2026-11-30）。后续查看真实收录、展示、点击和搜索词；页面数量不能当作已收录数量。
 2. 在 Bing Webmaster Tools 添加同一站点并提交同一 sitemap；可从已验证的 Search Console 导入。
 3. 面向中国用户，可在百度搜索资源平台添加站点并提交同一 sitemap（开放方式以该账号后台为准）。
 

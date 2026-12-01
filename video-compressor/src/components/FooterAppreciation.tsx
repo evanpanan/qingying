@@ -3,16 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import { LikeButton } from './dissolve/like-button';
 const KEY = 'lightvid.appreciation.v1';
 export default function FooterAppreciation() {
-    const [liked, setLiked] = useState(() => {
-        try {
-            return localStorage.getItem(KEY) === 'liked';
-        }
-        catch {
-            return false;
-        }
-    });
+    const [liked, setLiked] = useState(false);
     const [thanks, setThanks] = useState(false);
     const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    useEffect(() => {
+        try { setLiked(localStorage.getItem(KEY) === 'liked'); }
+        catch { /* This local easter egg works without storage. */ }
+    }, []);
     useEffect(() => () => clearTimeout(timer.current), []);
     function change(next: boolean) {
         setLiked(next);

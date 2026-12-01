@@ -1,30 +1,65 @@
-import React from 'react'
-import {renderToStaticMarkup} from 'react-dom/server'
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
-import {resolve} from 'node:path'
+import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync} from 'node:fs'
+import {resolve,join} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {build} from 'vite'
+import react from '@vitejs/plugin-react'
+import {assertPrerenderedPage} from './prerender-check'
 import {seoRoutes,SITE_URL,pageSchema,localizedSearchPage,languageAlternates,type SearchPage} from '../src/seo/routes'
 import {guides,guideIndex} from '../src/seo/guides'
-import {GuideArticle,GuideIndex,GuideCards} from '../src/seo/GuidePages'
-import {HomeIntro,ToolIntro,ToolHelp,SeoLinks,Privacy} from '../src/seo/SeoContent'
 import {setRenderLocale,localizedPath,type Locale} from '../src/i18n/core'
-if(!process.env.TAURI_ENV_PLATFORM){
+
+type RenderPage=(path:string,locale:Locale)=>Promise<string>
+const escape=(text:string)=>text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+
+async function prerender(){
  const template=readFileSync('dist/index.html','utf8')
- const escape=(text:string)=>text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
- function output(route:SearchPage,body:React.ReactNode,language:Locale){
-  const image=language==='en'?'social-card-en.png':'social-card.png'
-  const page=localizedSearchPage(route),head=`<link rel="canonical" href="${SITE_URL+page.path}"/>${Object.entries(languageAlternates(route.path)).map(([lang,url])=>`<link rel="alternate" hreflang="${lang}" href="${url}"/>`).join('')}<meta name="robots" content="index,follow,max-image-preview:large"/><meta property="og:type" content="${route.path.startsWith('/guides/')?'article':'website'}"/><meta property="og:site_name" content="LightVid"/><meta property="og:locale" content="${language==='en'?'en_US':'zh_CN'}"/><meta property="og:title" content="${escape(page.title)}"/><meta property="og:description" content="${escape(page.description)}"/><meta property="og:url" content="${SITE_URL+page.path}"/><meta property="og:image" content="${SITE_URL}/${image}"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${escape(page.title)}"/><meta name="twitter:description" content="${escape(page.description)}"/><meta name="twitter:image" content="${SITE_URL}/${image}"/><script type="application/ld+json" id="page-schema">${JSON.stringify(pageSchema(route)).replaceAll('<','\\u003c')}</script>`
-  const html=template.replace('<html lang="zh-CN">',`<html lang="${language==='en'?'en':'zh-CN'}">`).replace(/<title>.*?<\/title>/s,`<title>${escape(page.title)}</title>`).replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?\s*>/s,`<meta name="description" content="${escape(page.description)}"/>`).replace('</head>',head+'</head>').replace('<div id="root"></div>',`<div id="root">${renderToStaticMarkup(body)}</div>`)
-  const directory=resolve('dist',page.path.slice(1));mkdirSync(directory,{recursive:true});writeFileSync(resolve(directory,'index.html'),html)
- }
- for(const language of ['zh','en'] as const){
-  setRenderLocale(language)
-  for(const route of seoRoutes)output(route,<div className="studio">{route.path==='/'?<><HomeIntro/><GuideCards/></>:<ToolIntro route={route}/>} {route.path==='/'?<footer className="studio-footer"><SeoLinks variant="footer"/></footer>:<><ToolHelp route={route}/><SeoLinks/></>}</div>,language)
-  for(const route of [guideIndex,...guides])output(route,<div className="studio">{'sections' in route?<GuideArticle guide={route}/>:<GuideIndex/>}<SeoLinks/></div>,language)
-  output({path:'/privacy',title:'隐私说明 - 轻影 LightVid',description:'了解轻影如何处理视频、记录与匿名统计。'},<Privacy/>,language)
-  const path=localizedPath('/404');const dir=resolve('dist',path.slice(1));mkdirSync(dir,{recursive:true});const error=`<!doctype html><html lang="${language==='en'?'en':'zh-CN'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${language==='en'?'Page not found — LightVid':'页面不存在 - 轻影'}</title><body style="font:18px system-ui;padding:10%;background:#f7f6f2"><h1>${language==='en'?'This page does not exist':'这个页面不存在'}</h1><a href="${localizedPath('/')}">${language==='en'?'Back to LightVid':'返回轻影首页'}</a></body></html>`;writeFileSync(resolve(dir,'index.html'),error);if(language==='zh')writeFileSync('dist/404.html',error)
- }
- const urls=[...seoRoutes,guideIndex,...guides]
- writeFileSync('dist/robots.txt',`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /downloads/\nSitemap: ${SITE_URL}/sitemap.xml\n`)
- writeFileSync('dist/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${(['zh','en'] as const).flatMap(language=>urls.map(route=>`<url><loc>${SITE_URL+localizedPath(route.path,language)}</loc>${Object.entries(languageAlternates(route.path)).map(([lang,url])=>`<xhtml:link rel="alternate" hreflang="${lang}" href="${url}"/>`).join('')}${'updatedAt' in route?`<lastmod>${route.updatedAt}</lastmod>`:''}</url>`)).join('')}</urlset>\n`)
- setRenderLocale('zh');console.log(`SEO: generated ${urls.length*2} indexable pages and bilingual privacy pages.`)
+ if(!template.includes('<div id="root"></div>'))throw new Error('Prerender requires the fresh Vite client template')
+ const scratchRoot=resolve('node_modules/.tmp');mkdirSync(scratchRoot,{recursive:true})
+ const scratch=mkdtempSync(join(scratchRoot,'lightvid-ssr-'))
+ try{
+  // Use a separate build without the client asset-copy plugins. This strips CSS imports,
+  // resolves lazy tool modules, and never writes server-only code into the public dist.
+  await build({configFile:false,plugins:[react()],logLevel:'warn',ssr:{external:['react','react-dom','react-dom/static']},build:{ssr:resolve('scripts/seo-server-entry.tsx'),outDir:scratch,emptyOutDir:true,copyPublicDir:false,minify:false,rolldownOptions:{output:{entryFileNames:'entry.mjs'}}}})
+  const {renderPage}=await import(pathToFileURL(join(scratch,'entry.mjs')).href) as {renderPage:RenderPage}
+  const manifest=readClientManifest()
+  async function output(route:SearchPage,language:Locale){
+   setRenderLocale(language)
+   const page=localizedSearchPage(route),body=await renderPage(route.path,language)
+   assertPrerenderedPage(route.path,body)
+   const image=language==='en'?'social-card-en.png':'social-card.png'
+   const head=`<link rel="canonical" href="${SITE_URL+page.path}"/>${Object.entries(languageAlternates(route.path)).map(([lang,url])=>`<link rel="alternate" hreflang="${lang}" href="${url}"/>`).join('')}<meta name="robots" content="index,follow,max-image-preview:large"/><meta property="og:type" content="${route.path.startsWith('/guides/')?'article':'website'}"/><meta property="og:site_name" content="LightVid"/><meta property="og:locale" content="${language==='en'?'en_US':'zh_CN'}"/><meta property="og:title" content="${escape(page.title)}"/><meta property="og:description" content="${escape(page.description)}"/><meta property="og:url" content="${SITE_URL+page.path}"/><meta property="og:image" content="${SITE_URL}/${image}"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${escape(page.title)}"/><meta name="twitter:description" content="${escape(page.description)}"/><meta name="twitter:image" content="${SITE_URL}/${image}"/><script type="application/ld+json" id="page-schema">${JSON.stringify(pageSchema(route)).replaceAll('<','\\u003c')}</script>`
+   const css=routeStyles(route.path,manifest,template)
+   const html=template.replace('<html lang="zh-CN">',`<html lang="${language==='en'?'en':'zh-CN'}">`).replace(/<title>.*?<\/title>/s,`<title>${escape(page.title)}</title>`).replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?\s*>/s,`<meta name="description" content="${escape(page.description)}"/>`).replace('</head>',head+css+'</head>').replace('<div id="root"></div>',`<div id="root" data-prerendered="true" data-route="${escape(route.path)}" data-locale="${language}">${body}</div>`)
+   const directory=resolve('dist',page.path.slice(1));mkdirSync(directory,{recursive:true});writeFileSync(resolve(directory,'index.html'),html)
+  }
+  for(const language of ['zh','en'] as const){
+   for(const route of [...seoRoutes,guideIndex,...guides])await output(route,language)
+   await output({path:'/privacy',title:'隐私说明 - 轻影 LightVid',description:'了解轻影如何处理视频、记录与匿名统计。'},language)
+   setRenderLocale(language)
+   const path=localizedPath('/404'),directory=resolve('dist',path.slice(1));mkdirSync(directory,{recursive:true})
+   const error=`<!doctype html><html lang="${language==='en'?'en':'zh-CN'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${language==='en'?'Page not found — LightVid':'页面不存在 - 轻影'}</title><body style="font:18px system-ui;padding:10%;background:#f7f6f2"><h1>${language==='en'?'This page does not exist':'这个页面不存在'}</h1><a href="${localizedPath('/')}">${language==='en'?'Back to LightVid':'返回轻影首页'}</a></body></html>`
+   writeFileSync(resolve(directory,'index.html'),error);if(language==='zh')writeFileSync('dist/404.html',error)
+  }
+  const urls=[...seoRoutes,guideIndex,...guides]
+  writeFileSync('dist/robots.txt',`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /downloads/\nSitemap: ${SITE_URL}/sitemap.xml\n`)
+  writeFileSync('dist/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${(['zh','en'] as const).flatMap(language=>urls.map(route=>`<url><loc>${SITE_URL+localizedPath(route.path,language)}</loc>${Object.entries(languageAlternates(route.path)).map(([lang,url])=>`<xhtml:link rel="alternate" hreflang="${lang}" href="${url}"/>`).join('')}${'updatedAt' in route?`<lastmod>${route.updatedAt}</lastmod>`:''}</url>`)).join('')}</urlset>\n`)
+  setRenderLocale('zh');console.log(`SEO: prerendered ${urls.length*2} real application pages and bilingual privacy pages.`)
+ }finally{rmSync(scratch,{recursive:true,force:true})}
 }
+
+interface ManifestChunk{file:string;css?:string[];imports?:string[];src?:string;isEntry?:boolean}
+type Manifest=Record<string,ManifestChunk>
+function readClientManifest():Manifest{
+ const file='dist/.vite/manifest.json'
+ try{return JSON.parse(readFileSync(file,'utf8')) as Manifest}catch(error){throw new Error('Prerender requires build.manifest: true in the client Vite build',{cause:error})}
+}
+
+function routeStyles(path:string,manifest:Manifest,template:string):string{
+ const sources=path==='/'||path==='/video-downloader'||path==='/video-to-text'?['src/pages/Landing.tsx']:path==='/video-repair'?['src/pages/Cleanup.tsx']:path==='/video-converter'?['src/pages/Convert.tsx']:path==='/video-compressor'?['src/components/Compressor.tsx']:[]
+ const css=new Set<string>(),seen=new Set<string>()
+ const visit=(key:string)=>{if(seen.has(key))return;seen.add(key);const chunk=manifest[key];if(!chunk)return;for(const dependency of chunk.imports??[])visit(dependency);for(const file of chunk.css??[])css.add(file)}
+ for(const source of sources)visit(source)
+ return [...css].filter(file=>!template.includes(`href="/${file}"`)).map(file=>`<link rel="stylesheet" href="/${file}"/>`).join('')
+}
+
+if(!process.env.TAURI_ENV_PLATFORM)await prerender()

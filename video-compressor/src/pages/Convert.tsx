@@ -1,4 +1,5 @@
 import {uiError} from '../i18n/core'
+import {converterEntryFormat} from '../lib/converter-entry'
 import {t,uiLabel} from '../i18n/core'
 import FileResultActions from '../components/FileResultActions';
 import ContinueActions from '../components/ContinueActions';
@@ -22,8 +23,9 @@ interface Job {
     size?: number;
     error?: string;
 }
-export default function Converter({ active = true }: {
+export default function Converter({ active = true, hideIntro = false }: {
     active?: boolean;
+    hideIntro?: boolean;
 }) {
     const [format, setFormat] = useState<OutputFormat>('mp4');
     const [jobs, setJobs] = useState<Job[]>([]);
@@ -33,6 +35,7 @@ export default function Converter({ active = true }: {
     const systemBusy = useDesktopBusy();
     const busyRef = useRef(false), abort = useRef<AbortController | null>(null);
     const urls = useRef<string[]>([]);
+    useEffect(() => { if (!isTauri() && !busyRef.current) setFormat(converterEntryFormat(window.location.search)); }, []);
     useEffect(() => () => urls.current.forEach((url) => URL.revokeObjectURL(url)), []);
     function add(inputs: CompressInput[]) {
         setJobs((old) => [...old, ...inputs.map((input) => ({ id: crypto.randomUUID(), input, state: 'ready' as const, progress: 0 }))]);
@@ -81,7 +84,7 @@ export default function Converter({ active = true }: {
         }
     }
     return <main className="workspace-page convert-page">
-    <div className="page-intro reveal"><span className="eyebrow">03 / CONVERT</span><h1>{t("换个格式，")}<em>{t("继续创作。")}</em></h1><p>{t("视频格式转换，或只留下你喜欢的声音。")}</p></div>
+    {!hideIntro && <div className="page-intro reveal"><span className="eyebrow">03 / CONVERT</span><h1>{t("换个格式，")}<em>{t("继续创作。")}</em></h1><p>{t("视频格式转换，或只留下你喜欢的声音。")}</p></div>}
     <div className="conversion-layout">
       <section className="studio-panel">
         <div className="section-label"><span>{t("选择输出格式")}</span><ShieldCheck size={17}/></div>
