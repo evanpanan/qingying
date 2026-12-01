@@ -1100,5 +1100,13 @@
   "免费视频格式转换｜MOV 转 MP4、视频转 MP3 - 轻影": "Free Video Converter — MOV to MP4 & Video to MP3 | LightVid",
   "免费视频格式转换工具，支持 MOV 转 MP4、MKV 转 MP4及视频转 MP3。浏览器本地转换，保留原文件，也可使用 Mac 桌面版处理大文件。": "Convert videos for free, including MOV to MP4, MKV to MP4 and video to MP3. Processing runs locally in your browser and keeps the original. Use the Mac app for larger files.",
   "免费视频压缩｜在线减小视频大小 - 轻影": "Free Online Video Compressor — Reduce Video File Size | LightVid",
-  "免费视频压缩工具，在浏览器本地减小视频大小，支持调整画质与分辨率，保留原文件。适合视频太大无法发送的场景，也提供 Mac 桌面版。": "Compress videos for free in your browser. Adjust quality and resolution to reduce file size for sharing, while keeping the original. Also available as a Mac app."
+  "免费视频压缩工具，在浏览器本地减小视频大小，支持调整画质与分辨率，保留原文件。适合视频太大无法发送的场景，也提供 Mac 桌面版。": "Compress videos for free in your browser. Adjust quality and resolution to reduce file size for sharing, while keeping the original. Also available as a Mac app.",
+  "体积增加": "Size increased by",
+  "调整设置后重新压缩": "Adjust settings and compress again",
+  "修复不同清晰度下载任务被误判为重复的问题。": "Fixed downloads at different quality levels being treated as duplicates.",
+  "压缩统计只计算已完成任务，结果未变小时可调整后重试。": "Compression totals now count completed files only, with a retry when the output is not smaller.",
+  "Apple Silicon · 安装包约 380 MB · v1.28.2 · 更新：": "Apple Silicon · About 380 MB · v1.28.2 · Updated:",
+  "优先画质": "Prioritize quality",
+  "保留更多细节，体积可能增加": "Keep more detail; file size may increase",
+  "更小体积，画质有所下降": "Smaller files with some quality loss"
 }

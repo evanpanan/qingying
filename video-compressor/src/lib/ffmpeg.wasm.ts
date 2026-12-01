@@ -11,6 +11,17 @@ let ffmpegInstance: FFmpeg | null = null
 let isLoading = false
 let jobQueue: Promise<unknown> = Promise.resolve()
 
+// The caller may stop waiting immediately; the internal queue still owns engine cleanup.
+function cancellableJob<T>(job:Promise<T>,signal?:AbortSignal):Promise<T>{
+ if(!signal)return job
+ return new Promise((resolve,reject)=>{
+  const stop=()=>{signal.removeEventListener('abort',stop);reject(signal.reason??new DOMException('Stopped','AbortError'))}
+  signal.addEventListener('abort',stop,{once:true})
+  job.then(value=>{signal.removeEventListener('abort',stop);resolve(value)},error=>{signal.removeEventListener('abort',stop);reject(error)})
+  if(signal.aborted)stop()
+ })
+}
+
 /**
  * Lazily load the FFmpeg.wasm instance.
  */
@@ -117,7 +128,7 @@ function runWasmJob(file: File, format: OutputFormat, args: string[], onProgress
   // 一个引擎只执行一个任务，防止切换工具后同时覆盖虚拟文件。
   const job = jobQueue.then(() => executeJob(file, format, args, onProgress, signal))
   jobQueue = job.catch(() => undefined)
-  return job
+  return cancellableJob(job,signal)
 }
 
 async function executeJob(file: File, format: OutputFormat, args: string[], onProgress: (value: number) => void, signal?: AbortSignal) {
@@ -176,10 +187,18 @@ async function executeJob(file: File, format: OutputFormat, args: string[], onPr
 
 
 /** Serialize advanced frame jobs with conversion/compression on the same engine. */
-export function withWasmEngine<T>(task: (ffmpeg: FFmpeg) => Promise<T>): Promise<T> {
-  const job = jobQueue.then(async () => task(await getFfmpeg()))
+export function withWasmEngine<T>(task: (ffmpeg: FFmpeg) => Promise<T>, signal?:AbortSignal): Promise<T> {
+  const job = jobQueue.then(async () => {
+    signal?.throwIfAborted()
+    const ffmpeg=await getFfmpeg(signal)
+    signal?.throwIfAborted()
+    const stop=()=>{ffmpeg.terminate();if(ffmpegInstance===ffmpeg)ffmpegInstance=null}
+    signal?.addEventListener('abort',stop,{once:true})
+    try{const result=await task(ffmpeg);signal?.throwIfAborted();return result}
+    finally{signal?.removeEventListener('abort',stop)}
+  })
   jobQueue = job.catch(() => undefined)
-  return job
+  return cancellableJob(job,signal)
 }
 export function repairVideoWasm(file: File, args: string[], onProgress: (value: number) => void, signal?: AbortSignal) {
   return runWasmJob(file, 'mp4', args, onProgress, signal).catch((error: unknown) => {

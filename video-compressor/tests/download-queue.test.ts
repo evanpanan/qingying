@@ -20,6 +20,13 @@ function harness() {
   return { queue, pending, started, completed }
 }
 
+test('同一作品不同清晰度独立排队，省略与显式原格式仍能去重',()=>{
+ const {queue}=harness();const original=input('quality',true)
+ const first=queue.enqueue({...original,formatId:'720'})
+ assert.notEqual(queue.enqueue({...original,formatId:'1080'}),first)
+ assert.equal(queue.enqueue({...original,formatId:'720',outputFormat:'original'}),first)
+})
+
 test('多个下载并行且上限为2，进度与原始标题链接保持独立，后续自动排队', async () => {
   const { queue, pending, started, completed } = harness()
   assert.equal(DOWNLOAD_CONCURRENCY, 2)
