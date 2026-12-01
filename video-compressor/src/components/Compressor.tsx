@@ -1,4 +1,5 @@
 import {t} from '../i18n/core'
+import {compressionSummary} from '../lib/compression-summary'
 import FileResultActions from './FileResultActions';
 import ContinueActions from './ContinueActions';
 import TaskTiming from './TaskTiming';
@@ -33,7 +34,7 @@ export default function Compressor({ active = true }: {
     const [isProcessing, setIsProcessing] = useState(false);
     useDesktopTask(isProcessing, 'compress', '视频压缩', results.find(r => r.status === 'processing')?.progress);
     const inputMapRef = useRef<Map<string, CompressInput>>(new Map());
-    const objectUrlsRef = useRef<string[]>([]);
+    const objectUrlsRef = useRef(new Map<string,string>());
     const processingRef = useRef(false), abort = useRef<AbortController | null>(null);
     useEffect(() => () => objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url)), []);
     const addInputs = useCallback((inputs: CompressInput[]) => {
@@ -70,20 +71,21 @@ export default function Compressor({ active = true }: {
         setResults((prev) => [...prev, ...newResults]);
     }, []);
     const handleRemove = useCallback((id: string) => {
+        const previous=objectUrlsRef.current.get(id);if(previous)URL.revokeObjectURL(previous);objectUrlsRef.current.delete(id);
         setResults((prev) => prev.filter((r) => r.id !== id));
         inputMapRef.current.delete(id);
     }, []);
     const updateResult = useCallback((id: string, patch: Partial<FileState>) => {
         setResults((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
     }, []);
-    const startCompression = useCallback(async () => {
+    const startCompression = useCallback(async (retryId?:string) => {
         if (processingRef.current)
             return;
         processingRef.current = true;
         setIsProcessing(true);
         const controller = new AbortController();
         abort.current = controller;
-        const pending = results.filter((r) => r.status === 'pending' || r.status === 'error');
+        const pending = results.filter((r) => retryId ? r.id===retryId : r.status === 'pending' || r.status === 'error');
         for (const item of pending) {
             if (controller.signal.aborted)
                 break;
@@ -100,8 +102,10 @@ export default function Compressor({ active = true }: {
             });
             try {
                 const result = await compressVideo(input, outputHint, settings, (progress) => updateResult(item.id, { progress }), controller.signal);
-                if (result.output.startsWith('blob:'))
-                    objectUrlsRef.current.push(result.output);
+                if (result.output.startsWith('blob:')) {
+                    const previous=objectUrlsRef.current.get(item.id);if(previous)URL.revokeObjectURL(previous);
+                    objectUrlsRef.current.set(item.id,result.output);
+                }
                 updateResult(item.id, {
                     status: 'done',
                     progress: 100,
@@ -121,10 +125,7 @@ export default function Compressor({ active = true }: {
         processingRef.current = false;
     }, [results, settings, updateResult]);
     const hasPending = results.some((r) => r.status === 'pending' || r.status === 'error');
-    const totalOriginal = results.reduce((s, r) => s + r.originalSize, 0);
-    const totalCompressed = results
-        .filter((r) => r.status === 'done')
-        .reduce((s, r) => s + r.compressedSize, 0);
+    const summary = compressionSummary(results);
     return (<div className="compress-workspace min-h-screen bg-gradient-to-b from-slate-50 via-blue-50/30 to-gray-100">
       <div className="compress-workspace-inner max-w-3xl mx-auto px-5 py-8">
         {/* Header badge */}
@@ -162,11 +163,11 @@ export default function Compressor({ active = true }: {
             <div className="compress-actions sticky bottom-4 z-20 bg-white/90 backdrop-blur rounded-2xl border border-gray-100 shadow-lg p-4 flex items-center justify-between gap-3 mt-5">
               <div className="text-sm">
                 <span className="text-gray-500">{t("共")}<span className="font-semibold text-gray-700 tabular-nums">{results.length}</span>{t("个文件")}</span>
-                {totalCompressed > 0 && (<span className="ml-3 inline-flex items-center gap-1 text-green-600 font-semibold tabular-nums">
-                    <CheckCircle2 className="w-4 h-4"/>{t("已节省")}{formatBytes(totalOriginal - totalCompressed)}
+                {summary.compressed > 0 && (<span className={`ml-3 inline-flex items-center gap-1 ${summary.saved>=0?'text-green-600':'text-amber-700'} font-semibold tabular-nums`}>
+                    <CheckCircle2 className="w-4 h-4"/>{t(summary.saved>=0?"已节省":"体积增加")}{formatBytes(Math.abs(summary.saved))}
                   </span>)}
               </div>
-              <button type="button" onClick={startCompression} disabled={!hasPending || isProcessing} className="inline-flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium rounded-xl hover:shadow-lg hover:shadow-blue-500/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+              <button type="button" onClick={()=>void startCompression()} disabled={!hasPending || isProcessing} className="inline-flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium rounded-xl hover:shadow-lg hover:shadow-blue-500/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
                 {isProcessing ? (<>
                     <span className="signal-bars"><i /><i /><i /></span>{t("压缩中…")}</>) : (<>
                     <Play className="w-4 h-4"/>{t("开始压缩")}</>)}
@@ -175,7 +176,7 @@ export default function Compressor({ active = true }: {
 
             {/* File list */}
             <div className="compress-file-list space-y-3 mt-5">
-              {results.map((r) => (<FileRow key={r.id} result={r} onRemove={handleRemove} disabled={isProcessing}/>))}
+              {results.map((r) => (<FileRow key={r.id} result={r} onRemove={handleRemove} onRetry={id=>void startCompression(id)} disabled={isProcessing}/>))}
             </div>
           </>)}
         {results.length === 0 && <div className="studio-panel empty-jobs"><FileIconPlaceholder />{!isTauri() && <><p>{t("文件与记录")}</p><span>{t("添加视频，完成后即可保存压缩结果。")}</span></>}</div>}
@@ -187,9 +188,10 @@ function deriveOutputPathWeb(inputPath: string): string {
     const base = lastDot > 0 ? inputPath.slice(0, lastDot) : inputPath;
     return `${base}_compressed.mp4`;
 }
-function FileRow({ result, onRemove, disabled, }: {
+function FileRow({ result, onRemove, onRetry, disabled, }: {
     result: FileState;
     onRemove: (id: string) => void;
+    onRetry: (id: string) => void;
     disabled: boolean;
 }) {
     const systemBusy = useDesktopBusy();
@@ -265,6 +267,7 @@ function FileRow({ result, onRemove, disabled, }: {
                 </div>
 
                 <ContinueActions path={outputPath} url={outputPath} name={name.replace(/\.[^.]+$/, '') + '_compressed.mp4'} exclude="compress"/>
+                {compressedSize>=originalSize&&<button className="secondary-button compact-button" disabled={disabled||systemBusy} onClick={()=>onRetry(result.id)}>{t('调整设置后重新压缩')}</button>}
                 {isTauri() && displayDir && (<div className="flex items-center gap-2 bg-gray-50 rounded-lg px-2.5 py-1.5">
                     <span className="text-xs text-gray-500 truncate flex-1 font-mono">
                       {displayDir}

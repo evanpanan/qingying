@@ -7,7 +7,11 @@ export function prepareMobileVideo(blob:Blob,name:string):PreparedVideo|undefine
  if(blob.size>MAX_BYTES)return undefined
  const ext=name.split('.').at(-1)?.toLowerCase()
  const mime:Record<string,string>={mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',webm:'video/webm',mkv:'video/x-matroska'}
- const file=new File([blob],name,{type:mime[ext??'']||blob.type||'application/octet-stream'})
+ const actual=blob.type.split(';')[0].toLowerCase()
+ const known:Record<string,string>={'video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm','video/x-matroska':'mkv'}
+ const actualExt=known[actual]
+ const filename=actualExt&&mime[ext??'']!==actual?name.replace(/\.[^.]+$/,'')+'.'+actualExt:name
+ const file=new File([blob],filename,{type:actualExt?actual:mime[ext??'']||blob.type||'application/octet-stream'})
  while(videos.size&&([...videos.values()].reduce((sum,value)=>sum+value.file.size,0)+file.size>MAX_BYTES||videos.size>=2)){const oldest=videos.keys().next().value!;URL.revokeObjectURL(oldest);videos.delete(oldest)}
  const url=URL.createObjectURL(file);const value={file,url};videos.set(url,value);return value
 }

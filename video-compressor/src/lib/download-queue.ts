@@ -39,7 +39,8 @@ interface QueueOptions {
 
 function sameDownload(a: DownloadInput, b: DownloadInput) {
   return a.sourceUrl === b.sourceUrl && a.mediaUrl === b.mediaUrl &&
-    a.outputFormat === b.outputFormat && a.ext === b.ext && a.index === b.index && a.native === b.native
+    a.formatId === b.formatId && a.type === b.type && a.sourceExt === b.sourceExt &&
+    (a.outputFormat ?? 'original') === (b.outputFormat ?? 'original') && a.ext === b.ext && a.index === b.index && a.native === b.native
 }
 
 export class DownloadQueue {

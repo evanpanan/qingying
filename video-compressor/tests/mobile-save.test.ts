@@ -2,6 +2,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {prepareMobileVideo,getPreparedVideo,clearPreparedVideos,canShareVideo,sharePreparedVideo,isMobileBrowser} from '../src/lib/mobile-save'
 
+test('known media MIME wins over a misleading extension so phones receive a correctly named file',()=>{
+ try{
+  const webm=prepareMobileVideo(new Blob(['video'],{type:'video/webm'}),'video.mp4')!
+  assert.equal(webm.file.type,'video/webm');assert.equal(webm.file.name,'video.webm')
+  const mp4=prepareMobileVideo(new Blob(['video'],{type:'video/mp4'}),'video.mp4')!
+  assert.equal(mp4.file.name,'video.mp4')
+ }finally{clearPreparedVideos()}
+})
+
 test('mobile videos get proper MIME and stay available after sharing is cancelled',async()=>{
  const original=Object.getOwnPropertyDescriptor(globalThis,'navigator')
  let calls=0

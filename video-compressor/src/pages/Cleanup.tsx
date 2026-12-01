@@ -244,7 +244,7 @@ export default function Cleanup({ active: visible = true, hideIntro = false }: {
             setStatus('正在生成修补预览…');
             if (!native && !(file instanceof File))
                 throw new Error('请重新选择视频');
-            const blob = native ? await desktop.run(file, processingMode, effectiveRegions, size.width, size.height, start, end, time, true, (p, text) => { setProgress(p); setStatus(text); }, signal, { enhancement, enhancementSize, duration: size.duration }) : await previewQuick(file as File, regions, size.width, size.height, time, { enhancement, enhancementSize, duration: size.duration }, processingMode === 'enhance');
+            const blob = native ? await desktop.run(file, processingMode, effectiveRegions, size.width, size.height, start, end, time, true, (p, text) => { setProgress(p); setStatus(text); }, signal, { enhancement, enhancementSize, duration: size.duration }) : await previewQuick(file as File, regions, size.width, size.height, time, { enhancement, enhancementSize, duration: size.duration }, processingMode === 'enhance', signal);
             signal.throwIfAborted();
             if (!(blob instanceof Blob))
                 throw new Error('未生成预览');
@@ -282,7 +282,7 @@ export default function Cleanup({ active: visible = true, hideIntro = false }: {
                     setSrt(translated.srt);
                 }
                 else
-                    blob = await cleanVideo(file, regions, size.width, size.height, p => updateProgress(p, '正在处理视频…'), mode === 'subtitle-track', { enhancement, enhancementSize, duration: size.duration }, processingMode === 'enhance');
+                    blob = await cleanVideo(file, regions, size.width, size.height, p => updateProgress(p, '正在处理视频…'), mode === 'subtitle-track', { enhancement, enhancementSize, duration: size.duration }, processingMode === 'enhance', signal);
                 signal.throwIfAborted();
                 setResult(URL.createObjectURL(blob));
                 try {

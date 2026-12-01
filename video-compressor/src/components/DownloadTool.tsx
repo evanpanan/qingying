@@ -25,6 +25,7 @@ import { errorMessage } from '../lib/error-message';
 import { transcribeLink, type TranscriptResult } from '../lib/transcript';
 import { formatElapsed } from '../lib/download-timing';
 import { downloadMedia } from '../lib/download';
+import { downloadWithRefresh } from '../lib/download-refresh';
 import { readClipboard } from '../lib/desktop';
 import { downloadRecord, loadDownloadHistory, saveDownloadHistory, subscribeDownloadHistory } from '../lib/download-history';
 import { DownloadQueue, DOWNLOAD_CONCURRENCY, type DownloadJob } from '../lib/download-queue';
@@ -73,12 +74,17 @@ async function executeDownloadFile(job: DownloadJob, signal: AbortSignal, onProg
     if (!input.mediaUrl)
         throw new Error('此作品请使用桌面版下载');
     let name = `${input.title.replace(/[\\/:*?"<>|\n\r]/g, '_').slice(0, 60)}${input.index === undefined ? '' : `_${input.index + 1}`}.${input.ext.replace(/[^a-z0-9]/gi, '')}`;
-    let blob = await downloadMedia(`/api/proxy?url=${encodeURIComponent(input.mediaUrl)}`, signal, value => onProgress(input.outputFormat === 'mp3' ? Math.round(value * .85) : value), fetch, undefined, onTransfer);
+    let blob = await downloadWithRefresh(input, signal, media => downloadMedia(`/api/proxy?url=${encodeURIComponent(media)}`, signal, value => onProgress(input.outputFormat === 'mp3' ? Math.round(value * .85) : value), fetch, undefined, onTransfer), async () => {
+        const response=await fetch('/api/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:input.sourceUrl}),signal});
+        const json=await response.json().catch(()=>null);
+        if(!response.ok||!json?.ok)throw Error(json?.error||'解析暂时不可用，请稍后重试');
+        return json.data as DownloadData;
+    },()=>onTransfer({received:0,stage:'retrying'}));
     signal.throwIfAborted();
     if (input.outputFormat === 'mp3') {
         onTransfer({received:blob.size,total:blob.size,stage:'processing'});
         const { convertVideoWasm } = await import('../lib/ffmpeg.wasm');
-        const result = await convertVideoWasm(new File([blob], `source.${input.sourceExt || 'mp4'}`), 'mp3', value => onProgress(Math.min(99, 85 + Math.round(value * .14))));
+        const result = await convertVideoWasm(new File([blob], `source.${input.sourceExt || 'mp4'}`), 'mp3', value => onProgress(Math.min(99, 85 + Math.round(value * .14))), signal);
         blob = result;
     }
     signal.throwIfAborted();
@@ -299,9 +305,10 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
     const formats = data?.formats?.length ? data.formats : data?.url ? [{ id: 'original', label: '原文件', url: data.url, ext: data.type === 'audio' ? 'm4a' : 'mp4' }] : [];
     const current = formats[selected];
     const audioSource = formats.find(f => f.audioOnly) || current;
-    const currentJob = jobs.find(job => job.input.sourceUrl === sourceUrl && job.input.mediaUrl === (outputFormat === 'mp3' ? audioSource?.url : isTauri() && data?.type === 'video' && current?.audioOnly ? undefined : current?.url) && (job.input.outputFormat || 'original') === outputFormat && ['queued', 'downloading'].includes(job.status));
+    const selectedFormatId = outputFormat === 'mp3' ? audioSource?.id : isTauri() && data?.type === 'video' && current?.audioOnly ? undefined : current?.id;
+    const currentJob = jobs.find(job => job.input.formatId === selectedFormatId && job.input.sourceUrl === sourceUrl && job.input.mediaUrl === (outputFormat === 'mp3' ? audioSource?.url : isTauri() && data?.type === 'video' && current?.audioOnly ? undefined : current?.url) && (job.input.outputFormat || 'original') === outputFormat && ['queued', 'downloading'].includes(job.status));
     const mobileVideo = !isTauri() && isMobileBrowser() && data?.type === 'video' && outputFormat !== 'mp3';
-    const preparedJob = mobileVideo ? [...jobs].reverse().find(job => job.status === 'done' && job.input.sourceUrl === sourceUrl && job.input.mediaUrl === current?.url && job.input.outputFormat !== 'mp3' && getPreparedVideo(job.output)) : undefined;
+    const preparedJob = mobileVideo ? [...jobs].reverse().find(job => job.status === 'done' && job.input.formatId === selectedFormatId && job.input.sourceUrl === sourceUrl && job.input.mediaUrl === current?.url && job.input.outputFormat !== 'mp3' && getPreparedVideo(job.output)) : undefined;
     const running = jobs.filter(job => job.status === 'downloading').length;
     const waiting = jobs.filter(job => job.status === 'queued').length;
     const historyContent = <div className="download-history">{history.length ? history.map((item) => <button key={item.url} disabled={busy} onClick={() => { replaceInput(item.url); setShowHistory(false); fieldRef.current?.focus(); }}><span className="history-item-copy"><strong>{item.title}</strong>{item.timing && <small>{t("解析")}{formatElapsed(item.timing.parseMs ?? 0)}{t("· 下载")}{formatElapsed(item.timing.downloadMs ?? 0)}{t("· 合计")}{formatElapsed(item.timing.totalMs ?? 0)}</small>}</span><small>{item.date}</small><ArrowUpRight size={16}/></button>) : <p>{t("还没有记录，保存第一个视频后会出现在这里。")}</p>}{history.length > 0 && <button className="quiet-button" onClick={() => saveDownloadHistory([])}>{t("清除记录")}</button>}</div>;
@@ -363,7 +370,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
           {job.status === 'downloading' && <TransferStatus stats={job.transfer} started={job.startedAt??clock} now={clock}/>}
           {job.status === 'downloading' && <div className={`job-progress ${job.progress === null ? 'indeterminate' : ''}`} role="progressbar" aria-label={t("{0} 下载进度", [job.input.title])} aria-valuemin={0} aria-valuemax={100} aria-valuenow={job.progress ?? undefined}><span style={{ width: job.progress === null ? '35%' : `${job.progress}%` }}/></div>}
           {job.status === 'done' && getPreparedVideo(job.output) && job.output && job.id !== preparedJob?.id && <MobileVideoSave key={job.output} url={job.output}/>}
-          {job.status === 'done' && job.input.type === 'video' && job.input.ext !== 'mp3' && job.output && (job.input.native || job.output === retainedDownload || getPreparedVideo(job.output)) && <ContinueActions path={job.input.native ? job.output : undefined} url={!job.input.native ? job.output : undefined} name={job.input.title + '.' + job.input.ext}/>}
+          {job.status === 'done' && job.input.type === 'video' && job.input.ext !== 'mp3' && job.output && (job.input.native || job.output === retainedDownload || getPreparedVideo(job.output)) && <ContinueActions path={job.input.native ? job.output : undefined} url={!job.input.native ? job.output : undefined} name={getPreparedVideo(job.output)?.file.name ?? job.input.title + '.' + job.input.ext}/>}
           {job.status === 'error' && <DownloadFailure error={job.error} source={job.input.sourceUrl} onReparse={() => {replaceInput(job.input.sourceUrl);void parse(job.input.sourceUrl);}}/>}
         </li>)}</ol>
       </section>}
