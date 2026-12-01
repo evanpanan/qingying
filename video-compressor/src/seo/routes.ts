@@ -33,5 +33,7 @@ export function pageSchema(input:SearchPage){
  const schema={ '@context':'https://schema.org','@type':home?'WebSite':article?'Article':'WebPage',name:route.title,url:SITE_URL+route.path,inLanguage:getLocale()==='en'?'en':'zh-CN',description:route.description,...(home?{}:{isPartOf:{'@type':'WebSite',name:'LightVid',url:SITE_URL+localizedPath('/')}}) }
  if(!article)return schema
  const heading=(input as SearchPage&{heading?:string}).heading??input.title
- return {...schema,headline:t(heading),mainEntityOfPage:SITE_URL+route.path,publisher:{'@type':'Organization',name:'LightVid',url:SITE_URL},...(input.updatedAt?{dateModified:input.updatedAt}:{}),breadcrumb:{'@type':'BreadcrumbList',itemListElement:[{name:t('轻影'),path:'/'},{name:t('使用指南'),path:'/guides'},{name:t(heading),path}].map((item,index)=>({'@type':'ListItem',position:index+1,name:item.name,item:SITE_URL+localizedPath(item.path)}))}}
+ const articleNode={...schema,'@id':SITE_URL+route.path+'#article',headline:t(heading),mainEntityOfPage:SITE_URL+route.path,publisher:{'@type':'Organization',name:'LightVid',url:SITE_URL},...(input.updatedAt?{dateModified:input.updatedAt}:{})}
+ const breadcrumb={'@type':'BreadcrumbList','@id':SITE_URL+route.path+'#breadcrumb',itemListElement:[{name:t('轻影'),path:'/'},{name:t('使用指南'),path:'/guides'},{name:t(heading),path}].map((item,index)=>({'@type':'ListItem',position:index+1,name:item.name,item:SITE_URL+localizedPath(item.path)}))}
+ return {'@context':'https://schema.org','@graph':[articleNode,breadcrumb]}
 }

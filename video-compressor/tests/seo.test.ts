@@ -18,5 +18,5 @@ test('legacy hashes map to functional tool paths, local transcript stays seconda
 test('指南的文章和面包屑信息对应实际语言网址，不虚构评分',async()=>{
  const {guides}=await import('../src/seo/guides')
  const {setRenderLocale}=await import('../src/i18n/core')
- try{for(const locale of ['zh','en'] as const){setRenderLocale(locale);for(const guide of guides){const schema=pageSchema(guide);assert.equal(schema['@type'],'Article');assert.equal(schema.inLanguage,locale==='en'?'en':'zh-CN');assert.equal(schema.dateModified,guide.updatedAt);assert.equal(schema.breadcrumb.itemListElement.at(-1)?.item,schema.url);assert(!('aggregateRating' in schema))}}}finally{setRenderLocale('zh')}
+ try{for(const locale of ['zh','en'] as const){setRenderLocale(locale);for(const guide of guides){const graph=(pageSchema(guide) as any)['@graph'];const schema=graph.find((node:any)=>node['@type']==='Article'),breadcrumb=graph.find((node:any)=>node['@type']==='BreadcrumbList');assert(schema);assert(breadcrumb);assert.equal(schema.inLanguage,locale==='en'?'en':'zh-CN');assert.equal(schema.dateModified,guide.updatedAt);assert.equal(breadcrumb.itemListElement.at(-1)?.item,schema.url);assert(!('breadcrumb' in schema));assert(!('aggregateRating' in schema))}}}finally{setRenderLocale('zh')}
 })
