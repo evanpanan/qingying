@@ -1,4 +1,4 @@
-# Release verified update recovery and compact measured transfer feedback.
+# Release verified download recovery, cancellation and honest compression results.
 name: Release macOS Desktop
 on:
   workflow_dispatch:

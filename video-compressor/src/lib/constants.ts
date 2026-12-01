@@ -3,8 +3,8 @@ import type { QualityOption, ResolutionOption } from '../types'
 export const QUALITY_OPTIONS: QualityOption[] = [
   {
     id: 'lossless',
-    label: '原画无损',
-    description: '几乎无损，体积略有减小',
+    label: '优先画质',
+    description: '保留更多细节，体积可能增加',
     crf: 18,
     icon: '💎',
   },
@@ -25,7 +25,7 @@ export const QUALITY_OPTIONS: QualityOption[] = [
   {
     id: 'high-compress',
     label: '高压缩',
-    description: '体积最小，画质有所下降',
+    description: '更小体积，画质有所下降',
     crf: 32,
     icon: '🗜️',
   },
@@ -40,3 +40,4 @@ export const RESOLUTION_OPTIONS: ResolutionOption[] = [
 
 export const SUPPORTED_FORMATS =
   'MP4, MOV, MKV, AVI, WMV, FLV, WEBM, M4V, 3GP, MPG, TS'
+

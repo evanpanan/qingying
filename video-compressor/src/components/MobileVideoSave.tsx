@@ -8,7 +8,7 @@ export default function MobileVideoSave({ url }: {
     const [busy, setBusy] = useState(false), [message, setMessage] = useState('');
     const value = getPreparedVideo(url);
     if (!value)
-        return <p className="mobile-save-hint">{t("视频已释放，需要保存时请重新准备。")}</p>;
+        return <p className="mobile-save-hint" role="status">{t("视频已释放，需要保存时请重新准备。")}</p>;
     const shareable = canShareVideo(value);
     async function share() { setBusy(true); setMessage(''); try {
         await sharePreparedVideo(url);
