@@ -1027,5 +1027,8 @@
   "更新包无法保存，请检查应用缓存文件夹的写入权限。": "Cannot save the update. Check write permission for the app cache folder.",
   "更新下载连接中断，请重试。": "Update connection interrupted. Please retry.",
   "更新下载未完成，请重试。": "The update did not finish downloading. Please retry.",
-  "更新包已失效，请重新下载。": "The cached update is unavailable. Please download it again."
+  "更新包已失效，请重新下载。": "The cached update is unavailable. Please download it again.",
+  "精简桌面界面的重复说明和快捷键展示。": "Removed repetitive desktop descriptions and shortcut labels.",
+  "保留必要操作提示，中英文同步优化。": "Kept essential instructions and refined both languages.",
+  "轻影 1.28.1 · 更新于 2026-12-01": "LightVid 1.28.1 · Updated 2026-12-01"
 }

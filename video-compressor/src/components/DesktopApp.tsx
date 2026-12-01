@@ -21,11 +21,11 @@ const Transcript = lazy(() => import('../pages/Transcript'));
 const Cleanup = lazy(() => import('../pages/Cleanup'));
 const Compress = lazy(() => import('./Compressor'));
 const tools = [
-    { id: 'download', name: '视频下载', detail: '保存视频、音频与图集', icon: Download },
-    { id: 'cleanup', name: '画面修复', detail: '去字幕水印 · 高清增强 · 字幕与配音', icon: Eraser },
-    { id: 'convert', name: '格式转换', detail: '转换格式与提取音频', icon: ArrowLeftRight },
-    { id: 'compress', name: '视频压缩', detail: '调整画质、分辨率与体积', icon: Minimize2 },
-    { id: 'transcribe', name: '文案提取', detail: '识别人声 · 复制文案 · 导出字幕', icon: FileText },
+    { id: 'download', name: '视频下载', icon: Download },
+    { id: 'cleanup', name: '画面修复', icon: Eraser },
+    { id: 'convert', name: '格式转换', icon: ArrowLeftRight },
+    { id: 'compress', name: '视频压缩', icon: Minimize2 },
+    { id: 'transcribe', name: '文案提取', icon: FileText },
 ] as const;
 type Tool = typeof tools[number]['id'];
 function isTool(value: string): value is Tool { return tools.some(tool => tool.id === value); }
@@ -87,11 +87,11 @@ export default function DesktopApp() {
     <aside className="desktop-sidebar" aria-label={t("工具侧边栏")}>
       <div className="desktop-brand"><span className="brand-symbol"><svg viewBox="0 0 48 48" width="35" height="35" aria-hidden="true"><use href="/lightvid.svg?v=2#brand-mark"/></svg></span><strong>{t("轻影")}<span>LIGHTVID</span></strong></div>
       <div className="desktop-sidebar-label">{t("工具")}</div>
-      <nav aria-label={t("媒体工具")}>{tools.filter(tool => tool.id !== 'transcribe').map((tool, index) => <button key={tool.id} data-tool={tool.id} aria-current={(page === tool.id || page === 'transcribe' && tool.id === 'download') ? 'page' : undefined} onClick={() => navigate(tool.id)}><tool.icon size={18}/><span>{uiLabel(tool.name)}</span><kbd>⌘{index + 1}</kbd></button>)}</nav>
+      <nav aria-label={t("媒体工具")}>{tools.filter(tool => tool.id !== 'transcribe').map((tool) => <button key={tool.id} data-tool={tool.id} aria-current={(page === tool.id || page === 'transcribe' && tool.id === 'download') ? 'page' : undefined} onClick={() => navigate(tool.id)}><tool.icon size={18}/><span>{uiLabel(tool.name)}</span></button>)}</nav>
       <div className="desktop-sidebar-bottom"><DesktopUpdater /><DesktopMoreMenu /><StorageManager hideEntry/></div>
     </aside>
     <section className="desktop-main">
-      <header className="desktop-toolbar"><button className="icon-button" aria-label={sidebar ? t("隐藏侧边栏") : t("显示侧边栏")} aria-expanded={sidebar} onClick={() => setSidebar(value => !value)}><PanelLeft size={19}/></button><div><h1>{uiLabel(current.name)}</h1><span>{uiLabel(current.detail)}</span></div></header>
+      <header className="desktop-toolbar"><button className="icon-button" aria-label={sidebar ? t("隐藏侧边栏") : t("显示侧边栏")} aria-expanded={sidebar} onClick={() => setSidebar(value => !value)}><PanelLeft size={19}/></button><div><h1>{uiLabel(current.name)}</h1></div></header>
       <div className="desktop-content">
         <section hidden={page !== 'download'} aria-label={t("视频下载工作区")}><div className="desktop-section-heading"><h2>{t("新建下载")}</h2><span>{t("粘贴分享链接或整段文案 · ⌘L")}</span></div><DownloadTool guidanceKey={guidance}/></section>
         <Suspense fallback={<p role="status">{t("正在打开工具…")}</p>}>
@@ -101,7 +101,7 @@ export default function DesktopApp() {
           {visited.has('compress') && <section hidden={page !== 'compress'} aria-label={t("视频压缩工作区")}><div className="desktop-compressor legacy-tool"><Compress active={page === 'compress'}/></div></section>}
         </Suspense>
       </div>
-      <footer className="desktop-statusbar"><span>{t("轻影 1.28.0 · 更新于 2026-11-30")}</span><button className="quiet-button" onClick={() => setTasksOpen(true)}>{tasks.length ? t("{0} 个任务处理中", [tasks.length]) : t("任务中心")}</button></footer>
+      <footer className="desktop-statusbar"><span>{t("轻影 1.28.1 · 更新于 2026-12-01")}</span><button className="quiet-button" onClick={() => setTasksOpen(true)}>{tasks.length ? t("{0} 个任务处理中", [tasks.length]) : t("任务中心")}</button></footer>
     </section>{tasksOpen && <WorkbenchPanel title={t("任务中心")} onClose={() => setTasksOpen(false)}>{tasks.length ? tasks.map((task, i) => <article className="task-center-item" key={i}><strong>{uiMessage(task.label)}</strong><progress max={100} value={task.progress || 0}/><button className="quiet-button" onClick={() => { if (isTool(task.tool))
         navigate(task.tool); setTasksOpen(false); }}>{t("返回任务／停止操作")}</button></article>) : <p>{t("当前没有正在处理的任务。")}</p>}</WorkbenchPanel>}
   </div>;

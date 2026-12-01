@@ -178,7 +178,7 @@ export default function Compressor({ active = true }: {
               {results.map((r) => (<FileRow key={r.id} result={r} onRemove={handleRemove} disabled={isProcessing}/>))}
             </div>
           </>)}
-        {results.length === 0 && <div className="studio-panel empty-jobs"><FileIconPlaceholder /><p>{t("文件与记录")}</p><span>{t("添加视频，完成后即可保存压缩结果。")}</span></div>}
+        {results.length === 0 && <div className="studio-panel empty-jobs"><FileIconPlaceholder />{!isTauri() && <><p>{t("文件与记录")}</p><span>{t("添加视频，完成后即可保存压缩结果。")}</span></>}</div>}
       </div>
     </div>);
 }
