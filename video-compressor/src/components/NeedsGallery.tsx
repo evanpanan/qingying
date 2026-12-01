@@ -1,6 +1,6 @@
 import {t,uiLabel} from '../i18n/core'
 import { useRef, useState, type CSSProperties } from 'react';
-import { ArrowDown, ArrowRight, ArrowLeft, AudioLines, FileVideo, ScanLine, Sparkles, Play, Expand, Shrink, Check } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowLeft, AudioLines, FileVideo, ScanLine, Sparkles, Play, Check } from 'lucide-react';
 import { chooseCleanupGoal } from '../lib/tool-source';
 import type { Page } from '../types';
 import './feature-deck.css';
@@ -14,9 +14,9 @@ const features = [
 export default function NeedsGallery({ onNavigate }: {
     onNavigate: (page: Page) => void;
 }) {
-    const [selected, setSelected] = useState(0), [expanded, setExpanded] = useState(false), [hovered, setHovered] = useState(false), [focused, setFocused] = useState(false);
+    const [selected, setSelected] = useState(0), [hovered, setHovered] = useState(false), [focused, setFocused] = useState(false);
     const stage = useRef<HTMLDivElement>(null);
-    const inspecting = expanded || hovered || focused;
+    const inspecting = hovered || focused;
     useCardChoreography(stage, selected, inspecting, setSelected);
     const item = features[selected];
     function navigate(page: Page) { if (page === 'download') {
@@ -35,11 +35,10 @@ export default function NeedsGallery({ onNavigate }: {
  <div className="feature-deck-visual"><div className="feature-deck-stage" aria-label={t("四项功能")}><div ref={stage} className="feature-deck-stack" onPointerEnter={e => { if (e.pointerType === 'mouse')
         setHovered(true); }} onPointerLeave={() => setHovered(false)} onFocusCapture={() => setFocused(true)} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget))
         setFocused(false); }} onKeyDown={e => { if (e.key === 'Escape') {
-        setExpanded(false);
         setHovered(false);
         setFocused(false);
         (e.target as HTMLElement).blur();
-    } }}>{features.map((feature, index) => { const offset = (index - selected + 4) % 4, Icon = feature.icon; return <button key={feature.tag} className={`feature-sheet ${index === selected ? 'is-selected' : ''}`} style={{ '--offset': offset, '--index': index, '--order': 4 - offset } as CSSProperties} aria-pressed={index === selected} aria-label={t(feature.name)} onClick={() => { setSelected(index); }}><span className="feature-card-face"><span className="feature-sheet-top">{t(feature.name)}<Icon size={21}/></span><div className={`feature-art art-${index}`} aria-hidden="true">{index === 0 ? <><div className="art-file"><Play size={35}/></div><div className="art-badge"><Check size={14}/>MP4 / MP3</div></> : index === 1 ? <><div className="art-picture"><Sparkles size={30}/><span className="repair-stamp">WATERMARK</span><span className="art-selection"/><span className="repair-scan"/><span className="repair-done"><Check size={17}/></span></div><div className="art-badge">REPAIR + HD</div></> : index === 2 ? <><span className="art-language">{t('你好')}<span>{t('HELLO.')}</span></span><div className="art-wave">{Array.from({ length: 16 }, (_, n) => <i key={n} style={{ height: 14 + (n * 17 % 43) }}/>)}</div></> : <><div className="art-formats"><span>MOV</span><ArrowRight /><span>MP4</span></div><div className="art-size"><span /></div></>}</div><strong>{t(feature.title)}</strong><span className="feature-sheet-chips">{feature.chips.map(chip => <span key={t(chip)}>{t(chip)}</span>)}</span></span></button>; })}</div></div><div className="feature-deck-controls"><div className="feature-deck-pagination"><button className="icon-button" aria-label={t("上一项功能")} onClick={() => { setSelected(n => (n + 3) % 4); }}><ArrowLeft size={17}/></button>{features.map((f, i) => <button key={f.tag} className="feature-deck-dot" aria-label={t("查看{0}", [t(f.name)])} aria-pressed={selected === i} onClick={() => { setSelected(i); }}/>)}<button className="icon-button" aria-label={t("下一项功能")} onClick={() => { setSelected(n => (n + 1) % 4); }}><ArrowRight size={17}/></button></div><button className="quiet-button" aria-expanded={inspecting} onClick={() => setExpanded(!expanded)}>{inspecting ? <Shrink size={15}/> : <Expand size={15}/>} {inspecting ? t("收起卡片") : t("展开四项功能")}</button></div></div>
+    } }}>{features.map((feature, index) => { const offset = (index - selected + 4) % 4, Icon = feature.icon; return <button key={feature.tag} className={`feature-sheet ${index === selected ? 'is-selected' : ''}`} style={{ '--offset': offset, '--index': index, '--order': 4 - offset } as CSSProperties} aria-pressed={index === selected} aria-label={t(feature.name)} onClick={() => { setSelected(index); }}><span className="feature-card-face"><span className="feature-sheet-top">{t(feature.name)}<Icon size={21}/></span><div className={`feature-art art-${index}`} aria-hidden="true">{index === 0 ? <><div className="art-file"><Play size={35}/></div><div className="art-badge"><Check size={14}/>MP4 / MP3</div></> : index === 1 ? <><div className="art-picture"><Sparkles size={30}/><span className="repair-stamp">WATERMARK</span><span className="art-selection"/><span className="repair-scan"/><span className="repair-done"><Check size={17}/></span></div><div className="art-badge">REPAIR + HD</div></> : index === 2 ? <><span className="art-language">{t('你好')}<span>{t('HELLO.')}</span></span><div className="art-wave">{Array.from({ length: 16 }, (_, n) => <i key={n} style={{ height: 14 + (n * 17 % 43) }}/>)}</div></> : <><div className="art-formats"><span>MOV</span><ArrowRight /><span>MP4</span></div><div className="art-size"><span /></div></>}</div><strong>{t(feature.title)}</strong><span className="feature-sheet-chips">{feature.chips.map(chip => <span key={t(chip)}>{t(chip)}</span>)}</span></span></button>; })}</div></div><div className="feature-deck-controls"><div className="feature-deck-pagination"><button className="icon-button" aria-label={t("上一项功能")} onClick={() => { setSelected(n => (n + 3) % 4); }}><ArrowLeft size={17}/></button>{features.map((f, i) => <button key={f.tag} className="feature-deck-dot" aria-label={t("查看{0}", [t(f.name)])} aria-pressed={selected === i} onClick={() => { setSelected(i); }}/>)}<button className="icon-button" aria-label={t("下一项功能")} onClick={() => { setSelected(n => (n + 1) % 4); }}><ArrowRight size={17}/></button></div></div></div>
  </div>
  </section>;
 }

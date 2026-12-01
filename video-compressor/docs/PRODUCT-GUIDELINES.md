@@ -15,6 +15,8 @@ Owner clarification, 2026-12-01: also remove ornamental English micro-slogans, s
 
 When removing copy, rebalance spacing, alignment and panel density in the same change. Secondary actions must look clickable: use a visible surface, border, hover/focus and disabled states; reserve plain text for labels and prose.
 
+Owner rule: no accordion or click-to-expand/collapse content anywhere on the website, including FAQs, help, release notes, coordinates and result actions. Use visible concise content or a normal guide link; preview/history may open a focused dialog. Keep dropdown choice menus as choice controls.
+
 Show current-task controls directly: output size, repair method, processing range and secondary tool actions should not require opening a redundant settings wrapper on the website. Select only controls relevant to the chosen task; reserve disclosure for genuinely detailed coordinate editing or help.
 
 Hints should normally be one short sentence, attached to the relevant selected option. Do not show unrelated hardware requirements, repeat file-selection prompts, or collect multiple output caveats in one paragraph. Preserve real limits and show them only when applicable.

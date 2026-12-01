@@ -1,6 +1,6 @@
-import {t,uiLabel} from '../i18n/core'
+import {t,uiLabel,localizedPath} from '../i18n/core'
 import { useCallback, useState } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, Monitor, X, Search, CodeXml } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Monitor, X, Search, CodeXml } from 'lucide-react';
 import DesktopTour from '../components/DesktopTour';
 import DownloadTool from '../components/DownloadTool';
 import ExperienceGallery from '../components/ExperienceGallery';
@@ -38,8 +38,6 @@ export default function Landing({ onNavigate, compact = false, intent = 'downloa
     const [working, setWorking] = useState(false);
     const workingChanged = useCallback((value: boolean) => setWorking(value), []);
     const [query, setQuery] = useState('');
-    const [showAllFaq, setShowAllFaq] = useState(false);
-    const [faqIndex, setFaqIndex] = useState<number | null>(null);
     const [guidanceKey, setGuidanceKey] = useState(0);
     const { root: heroRef, active: heroActive } = useMotionActivity<HTMLElement>();
     const { root: footerRef, active: footerActive } = useMotionActivity<HTMLElement>();
@@ -58,8 +56,8 @@ export default function Landing({ onNavigate, compact = false, intent = 'downloa
       {!filtered.length && <p className="muted-note">{t("直接粘贴链接试试。")}</p>}
     </section>
     <NeedsGallery onNavigate={onNavigate}/>
-    {!isTauri() && <section className="desktop-section" id="desktop"><div><h2>{t("更大的文件，")}<br /><em>{t("更从容地处理。")}</em></h2><a className="primary-button" href="https://github.com/evanpanan/qingying/releases/download/v1.28.1/LightVid_1.28.1_aarch64.pkg" download><Monitor size={18}/>{t("下载 macOS 安装版")}<ArrowDown size={17}/></a><a className="desktop-dmg-alternative" href="https://github.com/evanpanan/qingying/releases/download/v1.28.1/_1.28.1_aarch64.dmg" download>{t("使用 DMG 拖拽安装 ↗")}</a><p className="muted-note">{t("Apple Silicon · 安装包约 380 MB · v1.28.1 · 更新：")}<time dateTime="2026-12-01">2026-12-01</time></p><details className="release-summary"><summary>{t("本次更新")}</summary><ol>{release.items.map(item => <li key={item}>{uiLabel(item)}</li>)}</ol></details><details className="install-help"><summary>{t("macOS 提示无法打开？")}</summary><p>{t("打开 PKG 后按系统向导安装；DMG 可拖入“应用程序”。若 macOS 拦截，请前往“系统设置 → 隐私与安全性”允许本次打开。")}</p></details></div><DesktopTour /></section>}
-    <section className="faq-section" aria-label={t("常见问题")}><div className="faq-heading"><h2>{t("常见问题")}</h2><button className="quiet-button" aria-expanded={showAllFaq} aria-controls="faq-list" onClick={() => { setShowAllFaq(!showAllFaq); setFaqIndex(null); }}>{showAllFaq ? t("收起问题") : t("查看全部 {0} 个问题", [faq.length])}<ArrowRight size={13}/></button></div><div id="faq-list" className="faq-grid">{faq.slice(0, showAllFaq ? faq.length : 4).map(([question, answer], index) => <div className="faq-item" key={t(question)}><button aria-expanded={faqIndex === index} aria-controls={`faq-answer-${index}`} onClick={() => setFaqIndex(faqIndex === index ? null : index)}><span>{uiLabel(question)}</span><PlusSign open={faqIndex === index}/></button>{faqIndex === index && <p id={`faq-answer-${index}`} className="reveal">{uiLabel(answer)}</p>}</div>)}</div></section>
+    {!isTauri() && <section className="desktop-section" id="desktop"><div><h2>{t("更大的文件，")}<br /><em>{t("更从容地处理。")}</em></h2><a className="primary-button" href="https://github.com/evanpanan/qingying/releases/download/v1.28.1/LightVid_1.28.1_aarch64.pkg" download><Monitor size={18}/>{t("下载 macOS 安装版")}<ArrowDown size={17}/></a><a className="desktop-dmg-alternative" href="https://github.com/evanpanan/qingying/releases/download/v1.28.1/_1.28.1_aarch64.dmg" download>{t("使用 DMG 拖拽安装 ↗")}</a><p className="muted-note">{t("Apple Silicon · 安装包约 380 MB · v1.28.1 · 更新：")}<time dateTime="2026-12-01">2026-12-01</time></p><section className="release-summary"><h3>{t("本次更新")}</h3><ol>{release.items.map(item => <li key={item}>{uiLabel(item)}</li>)}</ol></section><a className="desktop-help-link" href="https://github.com/evanpanan/qingying#readme" target="_blank" rel="noopener noreferrer">{t("安装帮助")} ↗</a></div><DesktopTour /></section>}
+    <section className="faq-section" aria-label={t("常见问题")}><div className="faq-heading"><h2>{t("常见问题")}</h2><a className="quiet-button" href={localizedPath('/guides')}>{t("使用指南")} →</a></div><div className="faq-grid">{faq.map(([question, answer]) => <article className="faq-item" key={question}><h3>{uiLabel(question)}</h3><p>{uiLabel(answer)}</p></article>)}</div></section>
     <GuideCards />
     <footer className="studio-footer" ref={footerRef} data-motion={footerActive ? 'running' : 'paused'}>
       <div className="footer-top"><div className="footer-brand"><ParticleWordmark /><div className="footer-tagline">{t("轻影 / 让好内容，留在身边。")}</div></div>
@@ -71,6 +69,3 @@ export default function Landing({ onNavigate, compact = false, intent = 'downloa
 
   </main>;
 }
-function PlusSign({ open }: {
-    open: boolean;
-}) { return <span className={`faq-plus ${open ? 'open' : ''}`} aria-hidden="true">+</span>; }

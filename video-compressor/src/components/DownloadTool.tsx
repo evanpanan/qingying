@@ -16,7 +16,7 @@ import WorkbenchPanel from './WorkbenchPanel';
 import './download-tool.css';
 import { useDesktopTask } from '../lib/desktop-tasks';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowDown, ArrowUpRight, Check, Clipboard, Link2, X, FolderOpen, History, RotateCcw, Clock3, Play, ChevronUp, FileText } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Check, Clipboard, Link2, X, FolderOpen, History, RotateCcw, Clock3, FileText } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { isTauri } from '../lib/env';
@@ -129,7 +129,6 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [data, setData] = useState<DownloadData | null>(null);
-    const [previewOpen, setPreviewOpen] = useState(false);
     const [parseMs, setParseMs] = useState<number | null>(null);
     const [clock, setClock] = useState(0);
     const [parseStarted, setParseStarted] = useState(0);
@@ -186,7 +185,6 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
         setTranscriptStatus('');
         setError('');
         setParseMs(null);
-        setPreviewOpen(false);
         setSourceUrl('');
         setResultView('media');
     }
@@ -209,7 +207,6 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
         setParseStarted(startedAt);
         setClock(startedAt);
         setParseMs(null);
-        setPreviewOpen(false);
         if (fieldRef.current)
             fieldRef.current.scrollTop = 0;
         setBusy(true);
@@ -342,11 +339,10 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
           {outputFormat !== 'mp3' && !isTauri() && formats.length > 1 && <div className="format-choices">{formats.map((f, index) => <button key={f.id} className={index === selected ? 'selected' : ''} onClick={() => setSelected(index)}>{uiLabel(f.label)}</button>)}</div>}
           <div className="result-actions">
           <button className="quiet-button" disabled={transcribing} onClick={() => void extractText(sourceUrl)}><FileText size={16}/>{t("提取文案")}</button>
-          {!isTauri() && current && <button className="quiet-button preview-toggle" aria-expanded={previewOpen} aria-controls="download-preview" onClick={() => setPreviewOpen(value => !value)}>{previewOpen ? <ChevronUp size={16}/> : <Play size={16}/>}{previewOpen ? t("收起预览") : data.type === 'audio' || current.audioOnly ? t("试听音频") : t("预览视频")}</button>}
           {!preparedJob && <button className="primary-button" disabled={Boolean(currentJob)} onClick={() => save(current?.url, current?.ext)}><ArrowDown size={18}/>{currentJob ? currentJob.status === 'queued' ? t("已加入下载队列") : currentJob.transfer?.stage==='processing'?t('正在整理文件…'):`${mobileVideo ? t("准备中") : t("下载中")}${currentJob.progress !== null ? ` ${currentJob.progress}%` : ''}` : mobileVideo ? t("准备视频并保存") : outputFormat === 'mp3' ? t("保存 MP3 音频") : isTauri() ? data.type === 'audio' ? t("保存音频") : t("保存视频") : t("保存 {0}", [current?.label || t("文件")])}</button>}
           </div>
           {preparedJob?.output && <MobileVideoSave key={preparedJob.output} url={preparedJob.output}/>}
-          {!isTauri() && current && previewOpen && <div className="result-media" id="download-preview">{current.audioOnly || data.type === 'audio' ? <audio controls src={`/api/proxy?url=${encodeURIComponent(current.url)}`}/> : <video key={current.id} controls playsInline preload="metadata" src={`/api/proxy?url=${encodeURIComponent(current.url)}`}/>}</div>}
+          {!isTauri() && current && <div className="result-media" id="download-preview">{current.audioOnly || data.type === 'audio' ? <audio controls src={`/api/proxy?url=${encodeURIComponent(current.url)}`}/> : <video key={current.id} controls playsInline preload="metadata" src={`/api/proxy?url=${encodeURIComponent(current.url)}`}/>}</div>}
         </>}
       </div>}
       {jobs.length > 0 && <section className="download-jobs" aria-label={t("下载任务")}>
@@ -371,14 +367,17 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
           {job.status === 'error' && <DownloadFailure error={job.error} source={job.input.sourceUrl} onReparse={() => {replaceInput(job.input.sourceUrl);void parse(job.input.sourceUrl);}}/>}
         </li>)}</ol>
       </section>}
-      </div><div className="history-strip"><button className="quiet-button" onClick={() => setShowHistory((v) => !v)} aria-expanded={showHistory}><History size={16}/>{t("最近下载")}<span>{history.length}</span></button>{!isTauri() && <span>{t("仅保存在本机")}</span>}</div>
-      {showHistory && (isTauri() ? <WorkbenchPanel title={t("最近下载")} onClose={() => setShowHistory(false)}>{historyContent}</WorkbenchPanel> : historyContent)}
+      </div><div className="history-strip"><button className="quiet-button" onClick={() => setShowHistory(true)} aria-haspopup="dialog"><History size={16}/>{t("最近下载")}<span>{history.length}</span></button>{!isTauri() && <span>{t("仅保存在本机")}</span>}</div>
+      {showHistory && <WorkbenchPanel title={t("最近下载")} onClose={() => setShowHistory(false)}>{historyContent}</WorkbenchPanel>}
     </div>);
 }
 
 function DownloadFailure({error,source,onReparse}:{error:unknown;source?:string;onReparse?:()=>void}){
  const problem=downloadProblem(error)
- return <div className="download-failure"><p className="tool-error" role="alert">{t(problem.message)}</p>{problem.action==='reparse'&&onReparse&&<button className="secondary-button compact-button" onClick={onReparse}>{t('重新解析此链接')}</button>}{problem.action==='open-source'&&source&&/^https?:\/\//.test(source)&&<a className="secondary-button compact-button" href={source} target="_blank" rel="noopener noreferrer">{t('打开原网页')}</a>}<details><summary>{t('查看错误详情')}</summary><pre>{String(error instanceof Error?error.message:error??'')}</pre></details></div>
+ const [copied,setCopied]=useState(false),[copyFailed,setCopyFailed]=useState(false)
+ const raw=String(error instanceof Error?error.message:error??'')
+ useEffect(()=>{setCopied(false);setCopyFailed(false)},[raw])
+ return <div className="download-failure"><p className="tool-error" role="alert">{t(problem.message)}</p>{problem.action==='reparse'&&onReparse&&<button className="secondary-button compact-button" onClick={onReparse}>{t('重新解析此链接')}</button>}{problem.action==='open-source'&&source&&/^https?:\/\//.test(source)&&<a className="secondary-button compact-button" href={source} target="_blank" rel="noopener noreferrer">{t('打开原网页')}</a>}{isTauri()?<details><summary>{t('查看错误详情')}</summary><pre>{raw}</pre></details>:<button className="secondary-button compact-button" onClick={async()=>{try{await navigator.clipboard.writeText(raw);setCopied(true);setCopyFailed(false)}catch{setCopyFailed(true)}}}>{copied?t("已复制"):copyFailed?t("复制失败，请重试"):t("复制错误详情")}</button>}</div>
 }
 
 function safeShare(value:string){try{return shareUrl(value)}catch{return undefined}}

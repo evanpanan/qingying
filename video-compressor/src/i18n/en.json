@@ -1043,5 +1043,8 @@
   "每次最多 60 秒 · 200 MB": "Up to 60 seconds · 200 MB",
   "画面和声音不变。": "Picture and audio unchanged.",
   "需要支持的 macOS 26 设备。": "Requires supported macOS 26 hardware.",
-  "字幕输出最高 720p · 24 帧": "Subtitle output: up to 720p · 24 fps"
+  "字幕输出最高 720p · 24 帧": "Subtitle output: up to 720p · 24 fps",
+  "安装帮助": "Installation help",
+  "复制错误详情": "Copy error details",
+  "复制失败，请重试": "Copy failed. Try again"
 }

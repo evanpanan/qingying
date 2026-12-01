@@ -9,7 +9,8 @@ export function ToolIntro({ route }: {
 }) { return <section className="seo-intro"><h1>{uiLabel(route.heading)}</h1></section>; }
 export function ToolHelp({ route }: {
     route: SeoRoute;
-}) { return <section className="seo-help" aria-label={t("{0}使用方法", [route.label])}><details><summary>{t("使用指南")}</summary><ol>{route.steps.map(step => <li key={step}>{uiLabel(step)}</li>)}</ol><p>{uiLabel(route.note)}</p></details>{guides.filter(guide => guide.tool === route.path || (route.path === '/video-converter' && guide.tool === '/video-compressor')).map(guide => <a className="tool-guide-link" key={guide.path} href={localizedPath(guide.path)}>{t(guide.heading)} →</a>)}</section>; }
+}) { const related=guides.filter(guide => guide.tool === route.path || (route.path === '/video-converter' && guide.tool === '/video-compressor')); return <nav className="seo-help" aria-label={t("使用指南")}>{related.length ? related.map(guide => <a className="tool-guide-link" key={guide.path} href={localizedPath(guide.path)}>{t(guide.heading)} →</a>) : <a className="tool-guide-link" href={localizedPath('/guides')}>{t("使用指南")} →</a>}</nav>; }
+
 export function SeoLinks({ variant = 'default' }: {
     variant?: 'default' | 'footer';
 }) { return <React.Fragment><nav className={`seo-links${variant === 'footer' ? ' seo-links-footer' : ''}`} aria-label={t("轻影功能")}>{seoRoutes.map(route => <a key={route.path} href={localizedPath(route.path)}>{uiLabel(route.label)}</a>)}<a href={localizedPath("/guides")}>{t("使用指南")}</a><a href={localizedPath("/privacy")}>{t("隐私说明")}</a></nav></React.Fragment>; }
