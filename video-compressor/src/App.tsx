@@ -52,7 +52,7 @@ function WebApp() {
     useEffect(()=>{updateMetadata(path==='/privacy'?{path:'/privacy',title:'隐私说明 - 轻影 LightVid',description:'了解轻影如何处理视频、记录与匿名统计。'}:content??route)},[route,content,path,locale]);
     function navigate(next: Page) { const nextPath = routeForPage(next); history.pushState(null, '', next === 'transcribe' ? localizedPath('/')+'#transcribe' : nextPath); setView({ page: next, path: basePath(nextPath) }); setVisited(old => new Set([...old, next])); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     // Keep task components mounted while switching pages, including the shared link input.
-    return <div className="studio">
+    return <div className="studio web-app">
     <StudioNav page={page} onNavigate={navigate}/>
     <div hidden={path !== '/privacy'}>{path === '/privacy' && <Privacy />}</div>
     {content && <>{guide ? <GuideArticle guide={guide}/> : <GuideIndex />}<SeoLinks /></>}

@@ -11,6 +11,8 @@ Owner decision, 2026-11-30. This is the product baseline, not a new visual theme
 - Direct desktop downloads, native audio/video merging, automatic website fallback, signed cross-version updates and persistent update notices.
 
 ## Refine
+Owner clarification, 2026-12-01: also remove ornamental English micro-slogans, section serial numbers, duplicate tool introductions and repeated input guidance across the website. Keep the main brand headline, working visual demonstrations and primary actions. Audit every tool and secondary surface, not only screenshot callouts.
+
 Let the product demonstrate itself: remove decorative hover instructions, animation captions and repetitive explanatory copy. Keep concise functional labels, accessible names, demo identification, real limits and actionable error feedback.
 
 Use the existing system. Improve hierarchy, concise labels, control contrast, keyboard focus, wrapping and touch targets locally. Avoid cosmetic changes without a concrete usability finding. Do not replace the hero, fonts, navigation or repair flow to satisfy an external template.

@@ -30,15 +30,15 @@ function ConvertScene() {
     <div className="conversion-files">
       <div className="convert-file source-file"><FileVideo size={25}/><span>MOV</span><small>{t("原文件")}</small></div>
       <div className="conversion-bridge"><span className="bridge-dot"/><span className="bridge-arrow"><ArrowRight size={20}/></span><span className="bridge-dot"/></div>
-      <div className="convert-file target-file"><span className="file-fold"/><FileVideo size={25}/><div className="format-reel"><span>MP4</span><span>WebM</span><span>MP3</span><span>MP4</span></div><small>{t("新的可能")}</small><div className="convert-sparkles">{Array.from({ length: 8 }, (_, i) => <i key={i} style={{ '--spark': i } as CSSProperties}/>)}</div></div>
+      <div className="convert-file target-file"><span className="file-fold"/><FileVideo size={25}/><div className="format-reel"><span>MP4</span><span>WebM</span><span>MP3</span><span>MP4</span></div><div className="convert-sparkles">{Array.from({ length: 8 }, (_, i) => <i key={i} style={{ '--spark': i } as CSSProperties}/>)}</div></div>
     </div>
-    <div className="format-caption"><span className="chip-dot"/>{t("同一个视频，不止一种可能")}</div>
+    
   </div>;
 }
 function CompressScene() {
     return <div className="compress-scene">
     <div className="compression-window">
-      <div className="compression-topline"><span><i /><i /><i /></span><small>LESS SIZE. SAME STORY.</small></div>
+      <div className="compression-topline"><span><i /><i /><i /></span></div>
       <div className="spectrum">{Array.from({ length: 25 }, (_, i) => <i key={i} style={{ height: `${20 + ((i * 13) % 7) * 9}px`, animationDelay: `${i * -0.13}s` }}/>)}</div>
       <div className="compression-size"><span>{t("轻一点")}<span className="size-line"/></span><span className="size-reel"><span>100 MB</span><span>42 MB</span><span>100 MB</span></span></div>
       <div className="compression-track"><span /></div>
@@ -84,14 +84,14 @@ function ExperienceGallery({ onNavigate }: {
         return () => clearInterval(timer);
     }, [running, hovered, focused]);
     return <section className="experience-section" ref={root} data-motion={running ? 'running' : 'paused'}>
-    <div className="section-heading"><div><span className="eyebrow">A LIGHTER WAY.</span><h2>{t("不止下载，")}<em>{t("接着创作。")}</em></h2></div></div>
+    <div className="section-heading"><div><h2>{t("不止下载，")}<em>{t("接着创作。")}</em></h2></div></div>
     <div className="experience-cards">
       {scenes.map((scene, index) => {
             const Illustration = illustrations[index];
             return <button key={scene.label} className={`experience-card scene-${index} ${active === index ? 'active' : ''}`} aria-pressed={active === index} aria-label={t("查看{0}互动演示", [scene.label === 'DOWNLOAD' ? t("视频下载") : scene.label === 'CONVERT' ? t("格式转换") : t("视频压缩")])} onPointerEnter={(e) => { if (e.pointerType === 'mouse')
                 setHovered(index); }} onPointerMove={surface.onPointerMove} onPointerLeave={(e) => { surface.onPointerLeave(e); setHovered(null); }} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible'))
                 setFocused(index); }} onBlur={() => setFocused(null)} onClick={() => setSelected(index)}>
-          <div className="card-label"><span>LIGHTVID STUDIO</span><span>0{index + 1} / {scene.label}</span></div>
+          
           <div className="motion-art" aria-hidden="true"><Illustration /></div>
           <div className="card-bottom"><span className="card-icon"><scene.icon size={18}/></span><h3>{t(scene.title)}</h3></div>
         </button>;

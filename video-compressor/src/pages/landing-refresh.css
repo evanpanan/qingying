@@ -10,3 +10,11 @@
 /* Compact secondary demonstrations; the four-card feature deck remains primary. */
 .experience-section{padding-top:24px;padding-bottom:22px}.experience-section .section-heading{margin-bottom:22px}.experience-cards{min-height:300px}.experience-card,.experience-card.active{min-height:300px;padding:20px}.experience-card .motion-art{height:155px;min-height:155px;transform:scale(.77);margin-top:-10px;margin-bottom:-10px}.experience-card .card-bottom p,.experience-card .card-cta{display:none}.experience-card .card-bottom h3{font-size:20px}.experience-controls{margin-top:16px}.platform-section{padding-top:28px;padding-bottom:25px}.platform-section .section-heading{margin-bottom:22px}.carousel-caption{margin-top:12px}.platform-section h2{font-size:28px}.experience-section h2{font-size:30px}
 @media(max-width:680px){.experience-card,.experience-card.active{min-height:230px;padding:18px}.experience-card .motion-art{height:120px;min-height:120px;transform:scale(.62);margin-top:-12px;margin-bottom:-15px}.experience-cards{min-height:0;gap:12px}.experience-card .card-bottom h3{font-size:19px}.experience-section h2,.platform-section h2{font-size:25px}.platform-section{padding-top:18px;padding-bottom:18px}}
+
+/* Web copy stays with the control it explains; no decorative captions or duplicate introductions. */
+.web-app .page-intro>.eyebrow,.web-app .page-intro>p,.web-app .history-explanation,.web-app .download-output>small{display:none}
+.web-app .hero-copy h1{margin-top:0}
+.web-app .feature-deck-detail h3{margin-top:0}
+.web-app .hero-ribbon{margin-top:28px}
+.web-app .experience-card .motion-art{margin-top:0}
+.web-app .empty-jobs>p,.web-app .empty-jobs>span,.web-app .transcript-link-entry>strong,.web-app .transcript-link-entry>p{display:none}

@@ -16,11 +16,11 @@ test('精选轮播只含代表平台，完整解析目录仍保留', () => {
   assert.equal(identifyPlatform('https://unlisted.example/watch')?.engine, 'extract')
 })
 
-test('从链接开始引导到输入框，不是桌面锚点滚动', () => {
+test('平台选择仍引导到输入框，首屏不再重复引导文案', () => {
   const landing = source('src/pages/Landing.tsx')
-  assert.match(landing, /aria-controls="share-link"/)
-  assert.match(landing, /t\("从一个链接开始"\).*?<span><ArrowRight/s)
-  assert.doesNotMatch(landing, /className="text-link" href=/)
+  assert.match(landing, /onChoose=\{guideToLink\}/)
+  assert.doesNotMatch(landing, /A GOOD FIND DESERVES TO STAY|YOUR VIDEOS\. WITH YOU\.|className="tool-caption"/)
+  assert.doesNotMatch(source('src/components/DownloadTool.tsx'), /className="tool-topline"/)
   const tool = source('src/components/DownloadTool.tsx')
   assert.match(tool, /field\.focus\(\{ preventScroll: true \}\)/)
   assert.match(tool, /bounds\.top < 100 \|\| bounds\.bottom > window\.innerHeight/)

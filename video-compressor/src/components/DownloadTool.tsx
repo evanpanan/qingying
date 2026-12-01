@@ -309,7 +309,6 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
     const waiting = jobs.filter(job => job.status === 'queued').length;
     const historyContent = <div className="download-history">{history.length ? history.map((item) => <button key={item.url} disabled={busy} onClick={() => { replaceInput(item.url); setShowHistory(false); fieldRef.current?.focus(); }}><span className="history-item-copy"><strong>{item.title}</strong>{item.timing && <small>{t("解析")}{formatElapsed(item.timing.parseMs ?? 0)}{t("· 下载")}{formatElapsed(item.timing.downloadMs ?? 0)}{t("· 合计")}{formatElapsed(item.timing.totalMs ?? 0)}</small>}</span><small>{item.date}</small><ArrowUpRight size={16}/></button>) : <p>{t("还没有记录，保存第一个视频后会出现在这里。")}</p>}{history.length > 0 && <button className="quiet-button" onClick={() => saveDownloadHistory([])}>{t("清除记录")}</button>}</div>;
     return (<div className="download-tool"><div className="download-compose">
-      <div className="tool-topline"><span><span className={`status-dot ${busy ? 'working' : ''}`}/> {busy ? t("正在寻找你的文件") : guided ? t("就在这里，粘贴你的链接") : t("一个链接，从这里开始")}</span><span>01 / DOWNLOAD</span></div>
       {guided && <span key={guidanceKey} className="sr-only" role="status">{t("请在视频分享链接输入框中粘贴链接。")}</span>}
       <label className="sr-only" htmlFor="share-link">{t("视频分享链接")}</label>
       <div className="link-field" data-guided={guided ? 'true' : 'false'}>
