@@ -13,6 +13,8 @@ Owner decision, 2026-11-30. This is the product baseline, not a new visual theme
 ## Refine
 Owner clarification, 2026-12-01: also remove ornamental English micro-slogans, section serial numbers, duplicate tool introductions and repeated input guidance across the website. Keep the main brand headline, working visual demonstrations and primary actions. Audit every tool and secondary surface, not only screenshot callouts.
 
+When removing copy, rebalance spacing, alignment and panel density in the same change. Secondary actions must look clickable: use a visible surface, border, hover/focus and disabled states; reserve plain text for labels and prose.
+
 Hints should normally be one short sentence, attached to the relevant selected option. Do not show unrelated hardware requirements, repeat file-selection prompts, or collect multiple output caveats in one paragraph. Preserve real limits and show them only when applicable.
 
 Let the product demonstrate itself: remove decorative hover instructions, animation captions and repetitive explanatory copy. Keep concise functional labels, accessible names, demo identification, real limits and actionable error feedback.

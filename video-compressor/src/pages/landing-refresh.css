@@ -24,3 +24,33 @@
 .studio.web-app .link-field:focus-within,.studio.web-app .link-field:has(textarea:focus-visible){border-color:#607b50;outline:none;box-shadow:none!important}
 .web-app .enhancement-options>label:not(:has(input)){display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:12px}
 .web-app .cleanup-simple-heading{display:none}
+
+/* Compact web workspaces and unmistakable secondary actions. */
+.studio.web-app .seo-intro:not(.seo-privacy){max-width:1280px;padding:28px 48px 12px}
+.studio.web-app .seo-intro:not(.seo-privacy) h1{font-size:clamp(26px,2.4vw,34px);line-height:1.35;margin:0}
+.studio.web-app .seo-tool .workspace-page{padding-top:8px;padding-bottom:32px}
+.studio.web-app .seo-tool .cleanup-layout,.studio.web-app .seo-tool .conversion-layout,.studio.web-app .seo-tool .transcript-layout{margin-top:0}
+.studio.web-app .seo-tool .legacy-tool{padding-top:12px}
+.studio.web-app button.quiet-button,.studio.web-app a.quiet-button{min-height:38px;padding:9px 12px;border:1px solid #cbd5c1;border-radius:9px;background:#f3f6ed;color:#4b603d;font-size:12px!important;font-weight:500;line-height:1.4;justify-content:center;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.studio.web-app button.quiet-button:not(:disabled):hover,.studio.web-app a.quiet-button:hover{background:#e8efdf;border-color:#91a57c;color:#354b29}
+.studio.web-app button.quiet-button:disabled{opacity:.45;cursor:not-allowed}
+.studio.web-app .cleanup-layout{grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:24px}
+.studio.web-app .cleanup-source:has(>.cleanup-upload){align-self:stretch;display:flex;flex-direction:column}
+.studio.web-app .cleanup-source>.cleanup-upload{flex:1;min-height:300px;cursor:pointer}
+.studio.web-app .cleanup-source>.section-label{margin-bottom:18px}
+.studio.web-app .cleanup-options{padding:0;overflow:hidden;min-width:0}
+.studio.web-app .cleanup-inspector-body{padding:24px}
+.studio.web-app .cleanup-main-goals{margin-bottom:20px}
+.studio.web-app .cleanup-options .enhancement-options{border-top:0;margin-top:0;padding-top:0;gap:12px}
+.studio.web-app .cleanup-options .enhancement-options>label{font-size:13px;font-weight:500}
+.studio.web-app .cleanup-options .lightvid-select{font-size:13px;font-weight:400;min-height:42px}
+.studio.web-app .cleanup-inspector-body details{margin-top:16px}
+.studio.web-app .cleanup-inspector-body details>summary{padding:10px 12px;margin:0;border:1px solid #dce2d3;border-radius:9px;background:#f8faf3;color:#536747;font-size:12px;line-height:1.5;cursor:pointer}
+.studio.web-app .cleanup-inspector-body details[open]>summary{margin-bottom:12px}
+.studio.web-app .cleanup-options .cleanup-advanced>button{margin-top:0}
+.studio.web-app .cleanup-action-dock{padding:16px 24px;border-top:1px solid #e0e5d7;background:#f7f8f1}
+.studio.web-app .cleanup-buttons{margin:0;gap:10px}
+.studio.web-app .cleanup-buttons>.primary-button{flex:1;justify-content:center;min-height:42px;white-space:normal;line-height:1.5}
+.studio.web-app .cleanup-options p{margin:10px 0;font-size:12px;line-height:1.6}
+@media(max-width:1000px){.studio.web-app .cleanup-layout{grid-template-columns:1fr}}
+@media(max-width:760px){.studio.web-app .seo-intro:not(.seo-privacy){padding:22px 24px 10px}.studio.web-app .seo-tool .workspace-page{padding:6px 24px 28px}.studio.web-app .cleanup-layout{gap:16px}.studio.web-app .cleanup-inspector-body{padding:18px}.studio.web-app .cleanup-action-dock{padding:14px 18px}.studio.web-app .cleanup-source>.cleanup-upload{min-height:220px}.studio.web-app .cleanup-buttons{align-items:stretch}.studio.web-app .cleanup-buttons>.quiet-button{flex:1}.studio.web-app .cleanup-buttons>.primary-button{flex-basis:100%}.studio.web-app .cleanup-main-goals>button{font-size:12px;white-space:normal;line-height:1.4;min-height:42px}}
