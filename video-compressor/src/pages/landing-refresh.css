@@ -54,3 +54,9 @@
 .studio.web-app .cleanup-options p{margin:10px 0;font-size:12px;line-height:1.6}
 @media(max-width:1000px){.studio.web-app .cleanup-layout{grid-template-columns:1fr}}
 @media(max-width:760px){.studio.web-app .seo-intro:not(.seo-privacy){padding:22px 24px 10px}.studio.web-app .seo-tool .workspace-page{padding:6px 24px 28px}.studio.web-app .cleanup-layout{gap:16px}.studio.web-app .cleanup-inspector-body{padding:18px}.studio.web-app .cleanup-action-dock{padding:14px 18px}.studio.web-app .cleanup-source>.cleanup-upload{min-height:220px}.studio.web-app .cleanup-buttons{align-items:stretch}.studio.web-app .cleanup-buttons>.quiet-button{flex:1}.studio.web-app .cleanup-buttons>.primary-button{flex-basis:100%}.studio.web-app .cleanup-main-goals>button{font-size:12px;white-space:normal;line-height:1.4;min-height:42px}}
+
+/* Current-task settings are visible without opening a disclosure. */
+.studio.web-app .enhancement-details{margin:0}
+.studio.web-app .enhancement-details>label,.studio.web-app section.repair-methods>label{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:12px;font-size:13px;font-weight:500}
+.studio.web-app .cleanup-inspector-body>section.repair-methods,.studio.web-app .cleanup-inspector-body>section.processing-range,.studio.web-app .cleanup-inspector-body>section.cleanup-advanced{margin-top:16px;padding-top:16px;border-top:1px solid #e0e5d7}
+.studio.web-app section.cleanup-advanced>p{margin-bottom:0}

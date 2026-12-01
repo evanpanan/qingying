@@ -15,6 +15,8 @@ Owner clarification, 2026-12-01: also remove ornamental English micro-slogans, s
 
 When removing copy, rebalance spacing, alignment and panel density in the same change. Secondary actions must look clickable: use a visible surface, border, hover/focus and disabled states; reserve plain text for labels and prose.
 
+Show current-task controls directly: output size, repair method, processing range and secondary tool actions should not require opening a redundant settings wrapper on the website. Select only controls relevant to the chosen task; reserve disclosure for genuinely detailed coordinate editing or help.
+
 Hints should normally be one short sentence, attached to the relevant selected option. Do not show unrelated hardware requirements, repeat file-selection prompts, or collect multiple output caveats in one paragraph. Preserve real limits and show them only when applicable.
 
 Let the product demonstrate itself: remove decorative hover instructions, animation captions and repetitive explanatory copy. Keep concise functional labels, accessible names, demo identification, real limits and actionable error feedback.
