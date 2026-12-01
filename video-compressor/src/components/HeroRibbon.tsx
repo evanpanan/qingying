@@ -10,7 +10,6 @@ function HeroRibbon() {
       <span className="journey-path"><i /><i /><i /><ArrowRight size={15}/></span>
       <span className="journey-file"><FileVideo size={16}/><span>{t("留在身边")}</span><Check size={12}/></span>
     </div>
-    <div className="hero-ribbon-caption"><span>{t("灵感流动 · 自动演示")}</span></div>
   </div>;
 }
 export default memo(HeroRibbon);

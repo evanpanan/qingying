@@ -29,7 +29,7 @@ export default function NeedsGallery({ onNavigate }: {
         onNavigate(page);
     } }
     return <section className="feature-deck" id="features">
- <div className="feature-deck-heading"><span className="eyebrow">MAKE IT YOUR OWN.</span><h2>{t("按你的需要，")}<em>{t("刚刚好。")}</em></h2><p>{t("四种能力，从保存到整理，再到新的表达。")}</p></div>
+ <div className="feature-deck-heading"><span className="eyebrow">MAKE IT YOUR OWN.</span><h2>{t("按你的需要，")}<em>{t("刚刚好。")}</em></h2></div>
  <div className={`feature-deck-layout ${inspecting ? 'is-expanded' : ''}`}>
  <div className="feature-deck-detail" aria-live="off"><span className="eyebrow">{item.tag}</span><h3>{uiLabel(item.name)}</h3><p>{uiLabel(item.description)}</p><div className="feature-deck-actions"><button className="primary-button" onClick={() => navigate(item.page)}>{t("开始使用")}<ArrowRight size={17}/></button>{selected === 3 && <button className="quiet-button" onClick={() => navigate('compress')}>{t("去压缩")}<ArrowRight size={15}/></button>}</div></div>
  <div className="feature-deck-visual"><div className="feature-deck-stage" aria-label={t("四项功能")}><div ref={stage} className="feature-deck-stack" onPointerEnter={e => { if (e.pointerType === 'mouse')

@@ -19,5 +19,5 @@ export default function DesktopTour() {
  {tab === 2 && <div className="tour-convert"><span>MOV</span><ArrowLeftRight size={25}/><strong>MP4<Check size={15}/></strong></div>}
  {tab === 3 && <div className="tour-compress"><div><span>{t("原视频")}</span><strong>128 MB</strong><i /></div><div><span>{t("轻一点")}</span><strong>38 MB</strong><i /></div></div>}
  {tab === 4 && <div className="tour-transcript"><div className="tour-wave">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ animationDelay: `${i * .09}s` }}/>)}</div><p>{t("把喜欢，留在身边。")}</p><p>{t("把声音，变成文字。")}</p><span>{t("复制文案 ↗ TXT / SRT")}</span></div>}
- <div className="desktop-mini-timeline"><span /></div></div><small>{t(items[tab].caption)}</small></div></div><p>{t("本机处理 · 原文件始终保留")}</p></div>;
+ <div className="desktop-mini-timeline"><span /></div></div></div></div></div>;
 }

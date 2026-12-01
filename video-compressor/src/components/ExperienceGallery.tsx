@@ -84,7 +84,7 @@ function ExperienceGallery({ onNavigate }: {
         return () => clearInterval(timer);
     }, [running, hovered, focused]);
     return <section className="experience-section" ref={root} data-motion={running ? 'running' : 'paused'}>
-    <div className="section-heading"><div><span className="eyebrow">A LIGHTER WAY.</span><h2>{t("不止下载，")}<em>{t("接着创作。")}</em></h2></div><span className="motion-status"><span className="chip-dot"/>{t("自动演示 · 轻触互动")}</span></div>
+    <div className="section-heading"><div><span className="eyebrow">A LIGHTER WAY.</span><h2>{t("不止下载，")}<em>{t("接着创作。")}</em></h2></div></div>
     <div className="experience-cards">
       {scenes.map((scene, index) => {
             const Illustration = illustrations[index];
@@ -93,11 +93,11 @@ function ExperienceGallery({ onNavigate }: {
                 setFocused(index); }} onBlur={() => setFocused(null)} onClick={() => setSelected(index)}>
           <div className="card-label"><span>LIGHTVID STUDIO</span><span>0{index + 1} / {scene.label}</span></div>
           <div className="motion-art" aria-hidden="true"><Illustration /></div>
-          <div className="card-bottom"><span className="card-icon"><scene.icon size={18}/></span><h3>{t(scene.title)}</h3><p>{t(scene.description)}</p><span className="card-cta"><span>{t("轻轻触碰，看看变化")}</span><ArrowUpRight size={14}/></span></div>
+          <div className="card-bottom"><span className="card-icon"><scene.icon size={18}/></span><h3>{t(scene.title)}</h3></div>
         </button>;
         })}
     </div>
-    <div className="experience-controls"><div className="scene-pagination" role="group" aria-label={t("选择互动演示")}>{scenes.map((scene, index) => <button key={scene.label} aria-label={t("选择{0}号演示", [index + 1])} aria-pressed={selected === index} className={selected === index ? 'selected' : ''} onClick={() => setSelected(index)}><span /></button>)}<small>{t("互动演示 · 非真实处理任务")}</small></div><button className="quiet-button" onClick={() => onNavigate(scenes[active].page)}>{t("打开{0}工具", [active === 0 ? t("下载") : active === 1 ? t("转换") : t("压缩")])}<ArrowUpRight size={16}/></button></div>
+    <div className="experience-controls"><div className="scene-pagination" role="group" aria-label={t("选择互动演示")}>{scenes.map((scene, index) => <button key={scene.label} aria-label={t("选择{0}号演示", [index + 1])} aria-pressed={selected === index} className={selected === index ? 'selected' : ''} onClick={() => setSelected(index)}><span /></button>)}<small>{t("功能演示")}</small></div><button className="quiet-button" onClick={() => onNavigate(scenes[active].page)}>{t("打开{0}工具", [active === 0 ? t("下载") : active === 1 ? t("转换") : t("压缩")])}<ArrowUpRight size={16}/></button></div>
   </section>;
 }
 export default memo(ExperienceGallery);
