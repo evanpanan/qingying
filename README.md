@@ -1,76 +1,41 @@
 # 轻影 LightVid
 
-> 喜欢的视频，留在你身边。
+喜欢的视频，留在你身边。
 
-轻影是一款以**视频下载**为核心的媒体工具，提供格式转换与视频压缩。
-在线版无需安装，桌面版内置媒体引擎，适合高清下载与大文件处理。
+轻影提供视频下载、画面修复、格式转换和视频压缩，支持中文与英文。
 
-[在线使用](https://qingying-rosy.vercel.app) ·
-[macOS 1.3.0 安装包](video-compressor/public/downloads/轻影_1.3.0_aarch64.dmg) ·
-[开发指南](video-compressor/README.md) ·
-[详细功能与架构](video-compressor/FEATURES.md) ·
-[作者 Cooper](https://x.com/Yep_Cooper)
+[在线使用](https://www.lightvid.app) · [English](https://www.lightvid.app/en) · [下载桌面版](https://github.com/evanpanan/qingying/releases/latest) · [开发指南](video-compressor/README.md) · [作者 Cooper](https://x.com/Yep_Cooper)
 
-## 主要功能
+## 功能
 
-| 功能 | 说明 |
+| 工具 | 能做什么 |
 | --- | --- |
-| 视频下载 | 轻影自运行全量 yt-dlp 解析器与通用网页探测，不设推荐平台白名单 |
-| 格式转换 | MP4、MOV、MKV、WebM、MP3；支持批量转换、提取音频与失败重试 |
-| 视频压缩 | 4 档画质预设与原始、1080p、720p、480p 分辨率选项，支持批量处理 |
-| 本地记录 | 下载记录仅存于当前设备，切换工具时保留正在处理的任务 |
-| 交互界面 | 自动演示、粒子字标；页脚爱心点击变红、庆祝礼花和感谢气泡，作者绿点缓慢呼吸 |
-| 手机适配 | 完整展示动效卡片，支持触控和减少动态效果偏好 |
-| 网站图标 | 统一朱红播放 Logo，覆盖标签页、Safari 程序坞与手机主屏幕 |
+| 视频下载 | 粘贴视频链接或分享文案，保存视频、音频与图集；支持 MP3、下载队列和失败重试 |
+| 提取文案 | 从视频链接或本地视频识别人声，可编辑、复制和导出 TXT / SRT |
+| 画面修复 | 多区域、分时修补，预览与导出；提供高清增强、字幕及配音处理 |
+| 格式转换 | MP4、MOV、MKV、WebM、MP3，支持批量处理与音频提取 |
+| 视频压缩 | 画质与分辨率预设，显示实际输出大小，保留原文件 |
 
-格式转换与压缩在本机执行，不上传所选源文件。**下载需要联网**：
-在线版由轻影部署的 Python 引擎直接访问作品平台与媒体资源；
-桌面版在本机解析。**不再调用第三方解析网站或中转解析 API**。
-在线媒体下载可能经轻影自己的代理传输。
-转换与压缩会重新编码，不能保证无损或固定的体积缩减比例。
+转换、压缩与本地视频处理在设备上进行。下载需要联网，网页解析与媒体传输可能经过轻影服务；桌面优先本机处理，并在适用时回退到网页服务。
 
-网页支持独立下载队列：第一个视频下载中仍可粘贴下一条链接并解析保存，
-同时下载2个，其余自动排队。每项独立显示进度，支持网页任务取消、失败重试，
-切换工具不中断下载；刷新或关闭页面会中断未完成任务，队列不跨刷新恢复。
-现有桌面安装包未重新打包，不自动获得本次队列界面更新。
+## 网页与桌面
 
-## 下载范围
-
-开放当前 yt-dlp 引擎的全量解析器，并使用 Generic 探测普通网页里的媒体。
-当前测试引擎 `2026.10.26` 包含 **1,753 个非 Generic 解析器**；
-解析器数量不等于独立网站数量，界面通过接口读取运行版本的实际数量。
-它会随引擎升级变化，不以固定“1800”作为成功率承诺。
-
-首页默认展示 YouTube、抖音、Instagram、小红书、快手、X、Bilibili、TikTok
-八个代表平台，两排连续自动流动，上排向左、下排向右，不提供装饰播放/暂停按钮。
-搜索保留完整推荐目录，包括 ARTE、Archive.org、Bluesky、Mixcloud、Niconico 等，
-最多显示前八项。
-**列表外的网站也可直接粘贴链接尝试**，列表不是支持上限。
-
-引擎覆盖不等于每条链接都可下载。仅处理公开、单个作品；登录要求、
-地区限制、平台风控、链接失效或版权保护都可能阻止解析。
-仅下载你拥有或获授权的内容，不提供付费权限或 DRM 绕过。
-
-## 在线版与桌面版
-
-| | 在线版 | 桌面版 |
+| | 网页 | macOS 桌面版 |
 | --- | --- | --- |
-| 使用方式 | 浏览器直接使用 | 安装应用，内置 FFmpeg、独立 yt-dlp 与 Node.js |
-| 下载 | 完整音视频直链或明确标注的独立音频 | 可合并分离音视频，最高 1080p |
-| 转换与压缩 | FFmpeg.wasm，本机处理 | 原生 FFmpeg，本机处理 |
-| 文件大小 | 在线下载与转换限制 500 MB | 更适合大文件，受设备资源与平台条件限制 |
+| 使用 | 浏览器打开即用 | Apple Silicon 安装包，内置媒体引擎 |
+| 转换与压缩 | FFmpeg.wasm | 原生 FFmpeg，更适合大文件 |
+| 画面与语音 | 按当前工具显示浏览器限制 | 原生处理及离线模型；部分增强功能有系统和硬件要求 |
+| 保存 | 浏览器下载、支持设备的系统分享 | 本地保存、打开文件及任务中心 |
 
-macOS 1.3.0 安装包适用于 Apple Silicon。当前使用临时签名，**尚未通过 Apple 公证**。
-安装后如系统提示无法打开，确认来源可信，再按官网安装说明处理。
-Windows 已配置自动构建流程，但尚未确认构建成功和安装包发布；Intel Mac 安装包未发布。
-1.3.0 包含统一 Logo、自有解析引擎、双排流动与页脚彩蛋。
-网页与桌面共用界面，桌面支持原生粘贴、文件拖放和通过系统浏览器打开外链。
-历史 1.0.0/1.1.0 包不随源码更新，仍保留原有能力与限制。
+当前已验证桌面发行版为 **1.28.1**。安装包及更新记录以 [GitHub Releases](https://github.com/evanpanan/qingying/releases) 为准；源码中的候选版本不代表已经发布。
+
+应用内更新校验独立更新签名，安装需用户确认。当前 macOS 应用使用临时签名，尚未通过 Apple 公证；Windows 与 Intel Mac 安装包尚未验证发布。
+
+平台覆盖不代表每条视频都可下载。登录、地区、风控、链接失效及 DRM 等条件仍会限制使用。仅下载自有或获授权内容；压缩和修补不保证无损或固定效果。
 
 ## 本地开发
 
-Web 开发建议使用 Node.js 22.12+ 和 Python 3.10+。
-以下命令在 macOS/Linux 上从仓库根目录执行：
+需要 Node.js 22.12+、npm 和 Python 3.10+。从仓库根目录运行：
 
 ```bash
 cd video-compressor
@@ -81,37 +46,23 @@ python3 -m pip install -r requirements.txt
 npm run dev
 ```
 
-打开 <http://localhost:1420>。Python 用于本地多平台解析，不是终端用户的安装要求。
-桌面开发还需要 Rust stable、系统构建依赖及原生引擎，见[应用开发指南](video-compressor/README.md)。
+访问 <http://localhost:1420>。Python 用于开发环境的解析服务，终端用户无需自行安装。
+桌面构建还需 Rust、Tauri 系统依赖及原生引擎，见[开发指南](video-compressor/README.md)。
 
-## 项目结构
+## 工程
 
-```text
-.
-├── video-compressor/          # 当前官网与桌面应用，共用 React 前端
-│   ├── src/                   # 下载、转换、压缩、导航与动效
-│   ├── api/                   # Vercel 解析与媒体代理函数
-│   ├── src-tauri/             # Rust 原生后端与打包配置
-│   ├── public/downloads/      # 官网分发的安装包
-│   ├── tests/                 # Node 与 Python 回归测试
-│   └── FEATURES.md            # 功能契约、架构与限制
-├── .github/workflows/         # Windows 桌面自动构建
-├── promo-video/               # 宣传视频工程
-└── website/                   # 历史静态官网，不是当前部署入口
-```
+- `video-compressor/`：当前网站与桌面应用，Vercel Root Directory。
+- `video-compressor/api/`：解析、媒体代理与更新接口。
+- `video-compressor/src-tauri/`：桌面后端与打包。
+- `.github/workflows/`：发布、回归检查及维护流程。
+- `website/`：历史静态网站，不是当前部署入口。
 
-当前官网的 Vercel **Root Directory 为 `video-compressor`**。
-必须同时部署 TypeScript/Python Functions；仅托管 `dist/` 无法提供完整下载功能。
-应用无需用户填写 API 密钥。解析逻辑由轻影自己运行，作品平台的访问条件仍不受轻影控制。
+网站需要同时部署前端和服务函数，仅托管 `dist/` 无法提供完整下载能力。
 
-## 技术与第三方
+## 维护与授权
 
-React 19、TypeScript、Vite、Tailwind CSS、Tauri v2、Rust、
-FFmpeg.wasm、FFmpeg 与 yt-dlp。
-粒子页脚改编自 Dissolve 的 MIT 实现，见[第三方声明](video-compressor/THIRD_PARTY_NOTICES.md)。
+每次成功发布后清理旧手动安装包，保留最新已验证版及一版回退；签名更新资源和构建仍需的底包单独保留。README 与存储至少每周检查一次。
 
-LibreGet 仅提供架构参考，没有复制其应用源码。FFmpeg、yt-dlp 及其打包依赖
-分别遵循各自许可证，不能将整个分发包统一描述为 MIT。
-包含 libx264 的 FFmpeg 构建适用 GPL，分发时需履行对应源代码与构建信息义务。
-仓库当前未提供独立 `LICENSE` 文件；本次文档更新不新增或变更项目授权。
-详情见[第三方说明](video-compressor/FEATURES.md#第三方)。
+依赖包含 React、Tauri、FFmpeg、yt-dlp 与本地模型，各自遵循对应许可证。包含 libx264 的 FFmpeg 分发须履行 GPL 义务，不能将整个分发包统一描述为 MIT。详见[第三方声明](video-compressor/THIRD_PARTY_NOTICES.md)。
+
+文档核对：2026-12-02。

@@ -7,3 +7,7 @@ Preserve working handlers, input, active tasks, user content, four primary tools
 Run each required build/check as a separate operation and inspect its final exit code. Partial fixture failures do not verify later assertions. This workspace is a partial mirror: publish curated files onto the current remote tree and verify all Git blob hashes before moving refs; never replace the remote tree with the local checkout.
 
 The owner explicitly wants each completed batch released. Publish a verified desktop release before advancing the website to links for that version. Keep release notes short, numbered and understandable to ordinary users.
+
+## Maintenance
+
+Keep the root and application README accurate when a release changes public capabilities, installation links, build steps or limits. At least weekly, verify both against actual deployed and verified released state; never label queued candidates as released. Audit release installers, Actions artifacts and repository binaries. Retain current verified and rollback installers, updater resources still needed by clients, and build/test dependencies; use the existing scoped cleanup after successful releases. Do not rewrite Git history as routine cleanup. See docs/MAINTENANCE.md for the latest audit.
