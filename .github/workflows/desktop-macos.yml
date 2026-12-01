@@ -135,7 +135,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node scripts/release-notes.mjs > "$RUNNER_TEMP/lightvid-release-notes.md"
-          gh release create v1.28.1 public/downloads/轻影_1.28.1_aarch64.dmg public/downloads/LightVid_1.28.1_aarch64.pkg public/downloads/LightVid_1.28.1_aarch64.app.tar.gz public/downloads/LightVid_1.28.1_aarch64.app.tar.gz.sig public/downloads/latest.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '轻影 1.28.1 · 下载反馈与更新恢复' --notes-file "$RUNNER_TEMP/lightvid-release-notes.md"
+          gh release create v1.28.1 public/downloads/轻影_1.28.1_aarch64.dmg public/downloads/LightVid_1.28.1_aarch64.pkg public/downloads/LightVid_1.28.1_aarch64.app.tar.gz public/downloads/LightVid_1.28.1_aarch64.app.tar.gz.sig public/downloads/latest.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '轻影 1.28.1 · 界面文案精简' --notes-file "$RUNNER_TEMP/lightvid-release-notes.md"
   cleanup:
     concurrency:
       group: lightvid-download-statistics
