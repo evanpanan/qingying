@@ -18,3 +18,7 @@
 .web-app .hero-ribbon{margin-top:28px}
 .web-app .experience-card .motion-art{margin-top:0}
 .web-app .empty-jobs>p,.web-app .empty-jobs>span,.web-app .transcript-link-entry>strong,.web-app .transcript-link-entry>p{display:none}
+
+/* One input boundary in every web focus and guided state. */
+.studio.web-app .link-field{box-shadow:none!important}
+.studio.web-app .link-field:focus-within,.studio.web-app .link-field:has(textarea:focus-visible){border-color:#607b50;outline:none;box-shadow:none!important}
