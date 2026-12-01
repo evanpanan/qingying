@@ -41,6 +41,9 @@ async function prerender(){
    writeFileSync(resolve(directory,'index.html'),error);if(language==='zh')writeFileSync('dist/404.html',error)
   }
   const urls=[...seoRoutes,guideIndex,...guides]
+  // Flat Chinese resources for Baidu/Sogou consoles; no new keyword landing pages.
+  writeFileSync('dist/sitemap-zh.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(route=>`<url><loc>${SITE_URL+route.path}</loc>${'updatedAt' in route?`<lastmod>${route.updatedAt}</lastmod>`:''}</url>`).join('')}</urlset>\n`)
+  writeFileSync('dist/urls-zh.txt',urls.map(route=>SITE_URL+route.path).join('\n')+'\n')
   writeFileSync('dist/robots.txt',`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /downloads/\nSitemap: ${SITE_URL}/sitemap.xml\n`)
   writeFileSync('dist/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${(['zh','en'] as const).flatMap(language=>urls.map(route=>`<url><loc>${SITE_URL+localizedPath(route.path,language)}</loc>${Object.entries(languageAlternates(route.path)).map(([lang,url])=>`<xhtml:link rel="alternate" hreflang="${lang}" href="${url}"/>`).join('')}${'updatedAt' in route?`<lastmod>${route.updatedAt}</lastmod>`:''}</url>`)).join('')}</urlset>\n`)
   setRenderLocale('zh');console.log(`SEO: prerendered ${urls.length*2} real application pages and bilingual privacy pages.`)

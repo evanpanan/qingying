@@ -39,6 +39,8 @@ Cloudflare Web Analytics 的公开站点 token 配置在 `src/seo/analytics.ts`�
 
 ## 自动更新通知（IndexNow）
 
+国内搜索状态（2026-12-01）：站点所有者确认百度、搜狗尚未验证，未完成其平台提交；IndexNow 接收不能算作百度或搜狗接通。中文提交文件为 `/sitemap-zh.xml` 和 `/urls-zh.txt`，均含 13 个中文规范网址。关键词依据、平台边界及未取得的指数数据记录在 `docs/SEARCH-KEYWORDS.md`。未加载国内搜索平台的前端推送脚本。
+
 `scripts/indexnow.mjs` 在正式站点发布成功后，验证线上所有权文件并从正式 sitemap 读取中英文网址，再通知 IndexNow。配置和所有权文件用于证明站点控制权，不是 Bing 账号或统计 API 凭据。无需登录 Bing，也不会上传用户输入或文件。
 
 `.github/workflows/search-notification.yml` 只处理 Vercel 成功状态，核对当前 main 提交并跳过预览、旧部署和无网站变化的提交；也支持手动运行。无安装依赖、无定时轮询。200 表示已收到，202 表示收到但仍需验证所有权，都不代表已收录。失败会明确使工作流失败。Bing Webmaster Tools 的账号导入与搜索数据查看仍需站点所有者登录。
