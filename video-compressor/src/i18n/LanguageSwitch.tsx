@@ -1,3 +1,8 @@
-import {setLocale,t,locales} from './core'
+import Select from '../components/Select'
+import {setLocale,t,locales,type Locale} from './core'
 import {useLocale} from './use-locale'
-export default function LanguageSwitch(){const locale=useLocale();return <div className="language-switch" role="group" aria-label={t('语言')}>{locales.map((language,index)=><span key={language}>{index>0&&<span aria-hidden="true"> / </span>}<button type="button" lang={language} aria-pressed={locale===language} onClick={()=>setLocale(language)}>{{zh:'中文',en:'EN',ja:'日本語'}[language]}</button></span>)}</div>}
+const names={zh:'中文',en:'English',ja:'日本語'}
+export default function LanguageSwitch(){
+ const locale=useLocale()
+ return <div className="language-switch"><Select className="language-select" aria-label={t('语言')} value={locale} onChange={event=>setLocale(event.target.value as Locale)}>{locales.map(language=><option key={language} value={language}><span lang={language}>{names[language]}</span></option>)}</Select></div>
+}

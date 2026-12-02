@@ -18,7 +18,12 @@
 .studio-footer .seo-links-footer a:hover{color:#fffef4;text-decoration:none}
 .studio-footer:has(.seo-links-footer)>div.footer-bottom{margin-top:24px}
 @media(max-width:760px){.studio-footer .seo-links-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;margin-top:28px;padding-top:22px;font-size:12px}.studio-footer:has(.seo-links-footer)>div.footer-bottom{margin-top:24px}}
-.language-switch{display:inline-flex;align-items:center;gap:6px;color:#7a866d;flex-shrink:0;font-size:11px}.language-switch button{background:none;border:0;padding:7px 4px;color:#718065;cursor:pointer;font:inherit;min-height:32px}.language-switch button[aria-pressed=true]{color:#2e3d26;font-weight:600}.language-switch button:hover{text-decoration:underline}.desktop-more-panel .language-switch{display:flex;justify-content:flex-start;gap:8px;padding:8px 0}.desktop-more-panel .language-switch button{width:auto;padding:7px 10px}
+.language-switch{display:inline-flex;flex-shrink:0;font-size:12px}
+.language-switch .language-select{width:auto;min-width:104px;min-height:42px;gap:12px;padding:9px 14px;border:1px solid var(--line,#d8ddcf);border-radius:24px;background:var(--paper,#f7f6f2);color:var(--ink,#30382b);font:inherit;white-space:nowrap}
+.language-switch .language-select:hover{border-color:#879a74;background:#fffef9}
+.desktop-more-panel .language-switch{display:flex;padding:8px 0}
+.desktop-more-panel .language-switch .language-select{width:100%;padding:9px 12px}
+
 html[lang=en] .studio-nav nav a{font-size:12px;padding:10px 12px}html[lang=en] .hero-copy h1{font-size:clamp(42px,5.7vw,78px)}html[lang=en] .tool-actions{gap:12px}html[lang=en] .desktop-app .desktop-nav button{white-space:normal}html[lang=en] .desktop-app .tool-actions{gap:8px}html[lang=en] .desktop-app .extract-link-button{padding:8px}html[lang=en] .desktop-app .cleanup-options{font-size:11px}html[lang=en] .desktop-app .processing-stages{gap:8px}
 @media(max-width:760px){html[lang=en] .studio-nav nav a{font-size:10px;padding:10px 7px}html[lang=en] .hero-copy h1{font-size:48px}html[lang=en] .guide-card-grid h3{font-size:17px}html[lang=en] .tool-actions{gap:9px}html[lang=en] .tool-actions .primary-button{padding:11px 13px}}
 html[lang=en] .link-text-language{width:180px;min-width:180px}html[lang=en] .desktop-app .link-text-language{width:174px;min-width:174px}html[lang=en] .download-secondary-actions .quiet-button{white-space:normal;text-align:right}
@@ -36,4 +41,13 @@ html[lang=en] .link-text-language{width:180px;min-width:180px}html[lang=en] .des
 
 html[lang=ja] .studio{font-family:'Avenir Next','Helvetica Neue','Hiragino Kaku Gothic ProN','Yu Gothic',Meiryo,sans-serif}
 html[lang=ja] .studio em{font-family:'Hiragino Mincho ProN','Yu Mincho',Georgia,serif}
-.language-switch>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+
+
+@media(max-width:760px){.language-switch .language-select{min-width:92px;min-height:40px;padding:8px 11px;gap:8px}}
+
+/* Equal-width tool tabs fit their labels; icons never shrink into dots. */
+.studio.web-app .studio-nav nav{grid-template-columns:repeat(4,minmax(0,1fr));width:520px;flex-shrink:0}
+.studio.web-app .studio-nav nav a{min-width:0;padding:11px 12px;gap:8px;line-height:1.4}
+.studio.web-app .studio-nav nav a>svg{flex-shrink:0;width:15px;height:15px}
+@media(max-width:1200px){.studio.web-app .studio-nav .nav-inner{height:auto;min-height:84px;flex-wrap:wrap;padding:14px 24px;gap:14px}.studio.web-app .studio-nav nav{order:3;width:100%;max-width:520px;margin-inline:auto;flex:0 0 100%}.studio.web-app .studio-nav .nav-utilities{margin-left:auto}}
+@media(max-width:760px){.studio.web-app .studio-nav .nav-inner{padding:12px 20px;gap:12px}.studio.web-app .studio-nav nav{max-width:none}.studio.web-app .studio-nav nav a{padding:10px 6px;gap:5px;font-size:11px}.studio.web-app .studio-nav nav a>svg{display:none}}

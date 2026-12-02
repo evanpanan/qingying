@@ -5,7 +5,7 @@ import release from '../../release-notes.json';
 import { useEffect, useRef, useState } from 'react';
 import { Settings2, ChevronUp, HardDrive, Trash2, ArrowUpRight } from 'lucide-react';
 export default function DesktopMoreMenu() { const [open, setOpen] = useState(false), root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null); useEffect(() => { if (!open)
-    return; const outside = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node))
+    return; const outside = (e: PointerEvent) => { const popup=root.current?.querySelector('[role=combobox][aria-expanded=true]')?.getAttribute('aria-controls'); if(popup&&document.getElementById(popup)?.contains(e.target as Node))return; if (!root.current?.contains(e.target as Node))
     setOpen(false); }; document.addEventListener('pointerdown', outside); return () => document.removeEventListener('pointerdown', outside); }, [open]); function action(event: string) { setOpen(false); window.dispatchEvent(new Event(event)); trigger.current?.focus(); } return <div ref={root} className="desktop-more" onKeyDown={e => { if (e.key === 'Escape') {
     setOpen(false);
     trigger.current?.focus();
