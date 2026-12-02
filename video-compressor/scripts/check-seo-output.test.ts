@@ -3,15 +3,15 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {seoRoutes,SITE_URL,languageAlternates,localizedSearchPage,pageSchema} from '../src/seo/routes'
 import {guides,guideIndex} from '../src/seo/guides'
-import {setRenderLocale,localizedPath,t} from '../src/i18n/core'
+import {setRenderLocale,localizedPath,t,locales,languageTag,localeFromPath} from '../src/i18n/core'
 const read=(file:string)=>readFileSync('dist/'+file,'utf8')
 const escape=(text:string)=>text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-test('实际构建的26页：中英正文、唯一元数据、双向语言地址与站点地图一致',()=>{
- const routes=[...seoRoutes,guideIndex,...guides],sitemap=read('sitemap.xml'),known=new Set(routes.flatMap(r=>[r.path,localizedPath(r.path,'en')]))
- assert.equal((sitemap.match(/<loc>/g)||[]).length,26)
- try{for(const locale of ['zh','en'] as const){setRenderLocale(locale);for(const route of routes){
+test('实际构建的39页：中英日正文、唯一元数据、双向语言地址与站点地图一致',()=>{
+ const routes=[...seoRoutes,guideIndex,...guides],sitemap=read('sitemap.xml'),known=new Set(routes.flatMap(r=>locales.map(locale=>localizedPath(r.path,locale))))
+ assert.equal((sitemap.match(/<loc>/g)||[]).length,39)
+ try{for(const locale of locales){setRenderLocale(locale);for(const route of routes){
   const page=localizedSearchPage(route),html=read((page.path==='/'?'':page.path.slice(1)+'/')+'index.html')
-  assert(html.includes(`lang="${locale==='en'?'en':'zh-CN'}"`))
+  assert(html.includes(`lang="${languageTag(locale)}"`))
   assert.equal((html.match(/rel="canonical"/g)||[]).length,1)
   assert(html.includes(`rel="canonical" href="${SITE_URL+page.path}"`))
   assert(html.includes(`<title>${escape(page.title)}</title>`))
@@ -26,8 +26,8 @@ test('实际构建的26页：中英正文、唯一元数据、双向语言地址
   assert(sitemap.includes(`<loc>${SITE_URL+page.path}</loc>`))
   if('steps' in route&&route.path!=='/'&&'summary' in route){assert(html.includes(escape(t(route.summary))));for(const step of route.steps)assert(html.includes(escape(t(step))))}
   for(const [,href] of html.matchAll(/href="(\/[^"?#]*)(?:[?#][^"]*)?"/g)){
-   if(href.includes('.')||href.startsWith('/assets/')||href==='/privacy'||href==='/en/privacy')continue
-   assert.equal(href.startsWith('/en'),locale==='en',`wrong-language link ${href} on ${page.path}`)
+   if(href.includes('.')||href.startsWith('/assets/')||href==='/privacy'||href==='/en/privacy'||href==='/ja/privacy')continue
+   assert.equal(localeFromPath(href),locale,`wrong-language link ${href} on ${page.path}`)
    assert(known.has(href),`unrecognized internal link ${href} on ${page.path}`)
   }
  }}}finally{setRenderLocale('zh')}

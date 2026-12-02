@@ -40,7 +40,7 @@ test('查询参数与片段不进入 canonical 和语言替代地址',async()=>{
  try{for(const locale of ['zh','en'] as const){setRenderLocale(locale)
   const route={...seoRoutes[4],path:'/en/video-converter/?format=mp3#result'}
   assert.equal(localizedSearchPage(route).path,locale==='en'?'/en/video-converter':'/video-converter')
-  assert.deepEqual(languageAlternates(route.path),{'zh-CN':SITE_URL+'/video-converter',en:SITE_URL+'/en/video-converter','x-default':SITE_URL+'/video-converter'})
+  assert.deepEqual(languageAlternates(route.path),{'zh-CN':SITE_URL+'/video-converter',en:SITE_URL+'/en/video-converter',ja:SITE_URL+'/ja/video-converter','x-default':SITE_URL+'/video-converter'})
  }}finally{setRenderLocale('zh')}
 })
 

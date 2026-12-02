@@ -1,4 +1,4 @@
-import {t,localizedPath,basePath,getLocale} from '../i18n/core'
+import {t,localizedPath,basePath,getLocale,languageTag,ogLocale} from '../i18n/core'
 import type { Page } from '../types'
 export const SITE_URL = 'https://www.lightvid.app'
 export const seoRoutes = [
@@ -21,16 +21,16 @@ export function updateMetadata(route: SearchPage) {
   meta('description',route.description)
   for(const [language,url] of Object.entries(languageAlternates(route.path))){let link=document.querySelector<HTMLLinkElement>(`link[rel=alternate][hreflang="${language}"]`);if(!link){link=document.createElement('link');link.rel='alternate';link.hreflang=language;document.head.appendChild(link)}link.href=url}
   let canonical=document.querySelector<HTMLLinkElement>('link[rel="canonical"]');if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.appendChild(canonical)}canonical.href=SITE_URL+route.path
-  for(const [key,value] of Object.entries({'og:title':route.title,'og:description':route.description,'og:url':SITE_URL+route.path,'og:image':SITE_URL+(getLocale()==='en'?'/social-card-en.png':'/social-card.png')}))meta(key,value,true)
-  meta('og:locale',getLocale()==='en'?'en_US':'zh_CN',true);meta('og:type',basePath(route.path).startsWith('/guides/')?'article':'website',true);meta('twitter:image',SITE_URL+(getLocale()==='en'?'/social-card-en.png':'/social-card.png'))
+  for(const [key,value] of Object.entries({'og:title':route.title,'og:description':route.description,'og:url':SITE_URL+route.path,'og:image':SITE_URL+(getLocale()!=='zh'?'/social-card-en.png':'/social-card.png')}))meta(key,value,true)
+  meta('og:locale',ogLocale(getLocale()),true);meta('og:type',basePath(route.path).startsWith('/guides/')?'article':'website',true);meta('twitter:image',SITE_URL+(getLocale()!=='zh'?'/social-card-en.png':'/social-card.png'))
   meta('twitter:title',route.title);meta('twitter:description',route.description)
   let schema=document.getElementById('page-schema');if(!schema){schema=document.createElement('script');schema.id='page-schema';schema.setAttribute('type','application/ld+json');document.head.appendChild(schema)}schema.textContent=JSON.stringify(pageSchema(route))
 }
 export function localizedSearchPage(route:SearchPage):SearchPage{return {...route,path:localizedPath(route.path.split(/[?#]/)[0]),title:t(route.title),description:t(route.description)}}
-export function languageAlternates(path:string){path=path.split(/[?#]/)[0];return {'zh-CN':SITE_URL+localizedPath(path,'zh'),en:SITE_URL+localizedPath(path,'en'),'x-default':SITE_URL+localizedPath(path,'zh')}}
+export function languageAlternates(path:string){path=path.split(/[?#]/)[0];return {'zh-CN':SITE_URL+localizedPath(path,'zh'),en:SITE_URL+localizedPath(path,'en'),ja:SITE_URL+localizedPath(path,'ja'),'x-default':SITE_URL+localizedPath(path,'zh')}}
 export function pageSchema(input:SearchPage){
  const route=localizedSearchPage(input),path=basePath(route.path),home=path==='/',article=path.startsWith('/guides/')
- const schema={ '@context':'https://schema.org','@type':home?'WebSite':article?'Article':'WebPage',name:route.title,url:SITE_URL+route.path,inLanguage:getLocale()==='en'?'en':'zh-CN',description:route.description,...(home?{}:{isPartOf:{'@type':'WebSite',name:'LightVid',url:SITE_URL+localizedPath('/')}}) }
+ const schema={ '@context':'https://schema.org','@type':home?'WebSite':article?'Article':'WebPage',name:route.title,url:SITE_URL+route.path,inLanguage:languageTag(getLocale()),description:route.description,...(home?{}:{isPartOf:{'@type':'WebSite',name:'LightVid',url:SITE_URL+localizedPath('/')}}) }
  if(!article)return schema
  const heading=(input as SearchPage&{heading?:string}).heading??input.title
  const articleNode={...schema,'@id':SITE_URL+route.path+'#article',headline:t(heading),mainEntityOfPage:SITE_URL+route.path,publisher:{'@type':'Organization',name:'LightVid',url:SITE_URL},...(input.updatedAt?{dateModified:input.updatedAt}:{})}

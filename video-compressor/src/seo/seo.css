@@ -33,3 +33,7 @@ html[lang=en] .link-text-language{width:180px;min-width:180px}html[lang=en] .des
 .studio.web-app .seo-tool-help{display:block;font-size:13px;line-height:1.7}
 .seo-tool-help>p{margin:0 0 8px}.seo-tool-help>ol{display:flex;flex-wrap:wrap;gap:4px 32px;margin:0 0 12px;padding-left:20px}.seo-tool-help li{max-width:100%}.seo-tool-help>nav{display:flex;flex-wrap:wrap;gap:8px 24px}
 @media(max-width:760px){.seo-tool-help>ol{display:block}.seo-tool-help li+li{margin-top:4px}}
+
+html[lang=ja] .studio{font-family:'Avenir Next','Helvetica Neue','Hiragino Kaku Gothic ProN','Yu Gothic',Meiryo,sans-serif}
+html[lang=ja] .studio em{font-family:'Hiragino Mincho ProN','Yu Mincho',Georgia,serif}
+.language-switch>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}

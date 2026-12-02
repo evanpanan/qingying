@@ -2,9 +2,9 @@
 
 喜欢的视频，留在你身边。
 
-轻影提供视频下载、画面修复、格式转换和视频压缩，支持中文与英文。
+轻影提供视频下载、画面修复、格式转换和视频压缩，网页支持中文、英文与日文；桌面日语随新版安装包提供。
 
-[在线使用](https://www.lightvid.app) · [English](https://www.lightvid.app/en) · [下载桌面版](https://github.com/evanpanan/qingying/releases/latest) · [开发指南](video-compressor/README.md) · [作者 Cooper](https://x.com/Yep_Cooper)
+[在线使用](https://www.lightvid.app) · [English](https://www.lightvid.app/en) · [日本語](https://www.lightvid.app/ja) · [下载桌面版](https://github.com/evanpanan/qingying/releases/latest) · [开发指南](video-compressor/README.md) · [作者 Cooper](https://x.com/Yep_Cooper)
 
 ## 功能
 

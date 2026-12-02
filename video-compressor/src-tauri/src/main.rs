@@ -723,24 +723,24 @@ fn reveal_in_finder(path: String) -> Result<(), String> {
 
 #[tauri::command]
 fn set_ui_language(app: tauri::AppHandle, language: String) -> Result<(), String> {
-    if language != "en" && language != "zh" { return Err("Unsupported interface language".into()); }
-    let english = language == "en";
-    fn update(items: Vec<tauri::menu::MenuItemKind<tauri::Wry>>, en: bool) -> tauri::Result<()> {
+    if language != "en" && language != "zh" && language != "ja" { return Err("Unsupported interface language".into()); }
+    let non_chinese = language != "zh";
+    fn update(items: Vec<tauri::menu::MenuItemKind<tauri::Wry>>, language: &str) -> tauri::Result<()> {
         use tauri::menu::MenuItemKind;
         for item in items {
             match item {
                 MenuItemKind::Submenu(menu) => {
-                    if menu.id().as_ref() == "tools-menu" { menu.set_text(if en { "Tools" } else { "工具" })?; }
-                    update(menu.items()?, en)?;
+                    if menu.id().as_ref() == "tools-menu" { menu.set_text(if language == "ja" { "ツール" } else if language == "en" { "Tools" } else { "工具" })?; }
+                    update(menu.items()?, language)?;
                 }
                 MenuItemKind::MenuItem(item) => {
                     let text = match item.id().as_ref() {
-                        "download" => Some(if en { "Download video" } else { "视频下载" }),
-                        "cleanup" => Some(if en { "Repair video" } else { "画面修复" }),
-                        "convert" => Some(if en { "Convert format" } else { "格式转换" }),
-                        "compress" => Some(if en { "Compress video" } else { "视频压缩" }),
-                        "transcribe" => Some(if en { "Transcribe" } else { "文案提取" }),
-                        "check-update" => Some(if en { "Check for Updates…" } else { "检查更新…" }),
+                        "download" => Some(if language == "ja" { "動画をダウンロード" } else if language == "en" { "Download video" } else { "视频下载" }),
+                        "cleanup" => Some(if language == "ja" { "動画を修復" } else if language == "en" { "Repair video" } else { "画面修复" }),
+                        "convert" => Some(if language == "ja" { "形式を変換" } else if language == "en" { "Convert format" } else { "格式转换" }),
+                        "compress" => Some(if language == "ja" { "動画を圧縮" } else if language == "en" { "Compress video" } else { "视频压缩" }),
+                        "transcribe" => Some(if language == "ja" { "文字起こし" } else if language == "en" { "Transcribe" } else { "文案提取" }),
+                        "check-update" => Some(if language == "ja" { "アップデートを確認…" } else if language == "en" { "Check for Updates…" } else { "检查更新…" }),
                         _ => None,
                     };
                     if let Some(text) = text { item.set_text(text)?; }
@@ -750,8 +750,8 @@ fn set_ui_language(app: tauri::AppHandle, language: String) -> Result<(), String
         }
         Ok(())
     }
-    if let Some(menu) = app.menu() { update(menu.items().map_err(|e|e.to_string())?, english).map_err(|e|e.to_string())?; }
-    if let Some(window) = app.get_webview_window("main") { let _ = window.set_title(if english { "LightVid" } else { "轻影" }); }
+    if let Some(menu) = app.menu() { update(menu.items().map_err(|e|e.to_string())?, &language).map_err(|e|e.to_string())?; }
+    if let Some(window) = app.get_webview_window("main") { let _ = window.set_title(if non_chinese { "LightVid" } else { "轻影" }); }
     Ok(())
 }
 

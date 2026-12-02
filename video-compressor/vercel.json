@@ -635,6 +635,344 @@
       "permanent": true
     },
     {
+      "source": "/ja",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja",
+      "permanent": true
+    },
+    {
+      "source": "/ja",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja",
+      "permanent": true
+    },
+    {
+      "source": "/ja/video-downloader",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/video-downloader",
+      "permanent": true
+    },
+    {
+      "source": "/ja/video-downloader",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/video-downloader",
+      "permanent": true
+    },
+    {
+      "source": "/ja/video-to-text",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/video-to-text",
+      "permanent": true
+    },
+    {
+      "source": "/ja/video-to-text",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/video-to-text",
+      "permanent": true
+    },
+    {
+      "source": "/ja/video-repair",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/video-repair",
+      "permanent": true
+    },
+    {
+      "source": "/ja/video-repair",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/video-repair",
+      "permanent": true
+    },
+    {
+      "source": "/ja/video-converter",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/video-converter",
+      "permanent": true
+    },
+    {
+      "source": "/ja/video-converter",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/video-converter",
+      "permanent": true
+    },
+    {
+      "source": "/ja/video-compressor",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/video-compressor",
+      "permanent": true
+    },
+    {
+      "source": "/ja/video-compressor",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/video-compressor",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/save-video-on-phone",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/save-video-on-phone",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/save-video-on-phone",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/save-video-on-phone",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/video-to-text",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/video-to-text",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/video-to-text",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/video-to-text",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/compress-video",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/compress-video",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/compress-video",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/compress-video",
+      "permanent": true
+    },
+    {
+      "source": "/ja/privacy",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/ja/privacy",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/mov-to-mp4",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/mov-to-mp4",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/mov-to-mp4",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/mov-to-mp4",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/video-to-mp3",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/video-to-mp3",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/video-to-mp3",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/video-to-mp3",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/remove-video-subtitles",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/remove-video-subtitles",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/remove-video-subtitles",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/remove-video-subtitles",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "lightvid-language",
+          "value": "ja"
+        }
+      ],
+      "destination": "/ja",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^[jJ][aA](?:[-,;].*)?$"
+        }
+      ],
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "lightvid-language"
+        }
+      ],
+      "destination": "/ja",
+      "permanent": false
+    },
+    {
       "source": "/",
       "has": [
         {
@@ -652,7 +990,7 @@
         {
           "type": "header",
           "key": "accept-language",
-          "value": "^((?![zZ][hH](?:-|,|;|$))[A-Za-z]{2,3})(?:[-,;].*)?$"
+          "value": "^((?!(?:[zZ][hH]|[jJ][aA])(?:-|,|;|$))[A-Za-z]{2,3})(?:[-,;].*)?$"
         }
       ],
       "missing": [

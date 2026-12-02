@@ -66,7 +66,7 @@ export default function DesktopUpdater({ hideControls = false }: {
                     await update.current?.close().catch(() => { });
                     update.current = await wrapUpdate(found);
                     downloadedReady.current = false;
-                    const notice = { version: found.version, notes: found.body || '功能改进与问题修复', date: found.date ? new Date(found.date).toLocaleDateString(getLocale()==='en'?'en-US':'zh-CN') : '' };
+                    const notice = { version: found.version, notes: found.body || '功能改进与问题修复', date: found.date ? new Date(found.date).toLocaleDateString(getLocale()==='ja'?'ja-JP':getLocale()==='en'?'en-US':'zh-CN') : '' };
                     setTarget(notice.version);
                     setNotes(notice.notes);
                     setDate(notice.date);
@@ -119,7 +119,7 @@ export default function DesktopUpdater({ hideControls = false }: {
         }
         const cached=await cachedUpdate().catch(()=>null);
         if(disposed){await cached?.close();return}
-        if(cached&&!lock.current&&!checking.current){update.current=cached;downloadedReady.current=true;setTarget(cached.version);setNotes(cached.body||'功能改进与问题修复');setDate(cached.date?new Date(cached.date).toLocaleDateString(getLocale()==='en'?'en-US':'zh-CN'):'');setPhase('ready');saveUpdateNotice({version:cached.version,notes:cached.body||'功能改进与问题修复',date:''})}
+        if(cached&&!lock.current&&!checking.current){update.current=cached;downloadedReady.current=true;setTarget(cached.version);setNotes(cached.body||'功能改进与问题修复');setDate(cached.date?new Date(cached.date).toLocaleDateString(getLocale()==='ja'?'ja-JP':getLocale()==='en'?'en-US':'zh-CN'):'');setPhase('ready');saveUpdateNotice({version:cached.version,notes:cached.body||'功能改进与问题修复',date:''})}
         try {
             localStorage.setItem('lightvid-seen-version', value);
             localStorage.removeItem('lightvid-update-target');

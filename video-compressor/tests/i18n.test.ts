@@ -35,3 +35,19 @@ test('修复的空状态、选区与演示文案均有英文翻译',()=>{
  const messages=[...code.matchAll(/return '([^']*[\u3400-\u9fff][^']*)'/g)].map(match=>match[1])
  try{setRenderLocale('en');for(const message of [...messages,'去字幕／水印','试修用时 1.2 秒','浏览器处理范围已调整为 0.0–60.0 秒，较长视频可使用桌面版。','一个好链接','留在身边','灵感流动 · 自动演示','你好'])assert(!/[\u3400-\u9fff]/.test(t(message)),message)}finally{setRenderLocale('zh')}
 })
+
+test('日语字典完整且保留插值、用户内容及跨语言地址',async()=>{
+ const {default:ja}=await import('../src/i18n/ja.json')
+ const {preferredEntryLocale,uiError}=await import('../src/i18n/core')
+ assert.deepEqual(Object.keys(ja),Object.keys(english))
+ for(const [key,value] of Object.entries(ja)){
+  assert(value.trim(),key)
+  assert.deepEqual([...value.matchAll(/\{\d+\}/g)].map(x=>x[0]).sort(),[...key.matchAll(/\{\d+\}/g)].map(x=>x[0]).sort(),key)
+ }
+ assert.equal(preferredEntryLocale('/',null,['ja-JP']),'ja')
+ assert.equal(preferredEntryLocale('/','en',['ja']),'en')
+ assert.equal(preferredEntryLocale('/ja/video-repair','zh',['en']),'ja')
+ assert.equal(preferredEntryLocale('/video-repair','ja',['ja']),'zh')
+ assert.equal(preferredEntryLocale('/',null,['ja'],true),'ja')
+ try{setRenderLocale('ja');assert.equal(t('视频下载'),'動画をダウンロード');assert.equal(t('{0} 秒',[12]),'12秒');assert.equal(t('私の動画【测试】.mp4'),'私の動画【测试】.mp4');assert.equal(localizedPath('/en/video-converter?format=mp3#result'),'/ja/video-converter?format=mp3#result');assert.equal(basePath('/ja/video-repair/'),'/video-repair');assert.equal(uiMessage('正在下载并校验本机语音模型 · 88 MiB'),'モデルをダウンロード中…');assert.match(uiError('无法读取未知测试内容'),/再試行/);for(const route of seoRoutes){assert.equal(pageSchema(route).inLanguage,'ja');assert.equal(localizedSearchPage(route).path,localizedPath(route.path));assert.notEqual(t(route.title),route.title)}}finally{setRenderLocale('zh')}
+})
