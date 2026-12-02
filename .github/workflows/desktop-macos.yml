@@ -1,4 +1,4 @@
-# Release verified update recovery and compact measured transfer feedback.
+# Release verified download recovery, cancellation and honest compression results.
 name: Release macOS Desktop
 on:
   workflow_dispatch:
@@ -97,7 +97,7 @@ jobs:
           app="$PWD/src-tauri/target/release/bundle/macos/轻影.app"
           codesign --verify --deep --strict --verbose=2 "$app"
           node scripts/test-installer.mjs
-          LIGHTVID_UPDATE_ARCHIVE="$PWD/public/downloads/LightVid_1.28.1_aarch64.app.tar.gz" LIGHTVID_UPDATE_MANIFEST="$PWD/public/downloads/latest.json" cargo test --manifest-path src-tauri/Cargo.toml updater_tests::signed_update_rejects_tampering_and_replaces_only_app_bundle -- --exact
+          LIGHTVID_UPDATE_ARCHIVE="$PWD/public/downloads/LightVid_1.28.2_aarch64.app.tar.gz" LIGHTVID_UPDATE_MANIFEST="$PWD/public/downloads/latest.json" cargo test --manifest-path src-tauri/Cargo.toml updater_tests::signed_update_rejects_tampering_and_replaces_only_app_bundle -- --exact
           for engine in ffmpeg yt-dlp node; do
             test -x "$app/Contents/MacOS/$engine"
             if otool -L "$app/Contents/MacOS/$engine" | grep -E '/opt/homebrew|/usr/local/'; then
@@ -115,6 +115,7 @@ jobs:
           LIGHTVID_APP="$app" node scripts/test-desktop-brand.mjs
           LIGHTVID_APP="$app" node scripts/test-desktop-ai.mjs
           LIGHTVID_APP="$app" node scripts/test-desktop-mp3.mjs
+          LIGHTVID_APP="$app" node --import tsx scripts/test-media-results.ts
           LIGHTVID_APP="$app" node scripts/test-desktop-live.mjs
           LIGHTVID_APP="$app" node scripts/test-desktop-native-inpaint.mjs
           LIGHTVID_APP="$app" node scripts/test-desktop-enhancement.mjs
@@ -127,7 +128,7 @@ jobs:
           pkill -x lightvid
       - uses: actions/upload-artifact@v4
         with:
-          name: LightVid-macOS-1.28.1-diagnostics
+          name: LightVid-macOS-1.28.2-diagnostics
           retention-days: 3
           path: ${{ runner.temp }}/desktop-launch.png
       - name: Publish verified installer
@@ -135,7 +136,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node scripts/release-notes.mjs > "$RUNNER_TEMP/lightvid-release-notes.md"
-          gh release create v1.28.1 public/downloads/轻影_1.28.1_aarch64.dmg public/downloads/LightVid_1.28.1_aarch64.pkg public/downloads/LightVid_1.28.1_aarch64.app.tar.gz public/downloads/LightVid_1.28.1_aarch64.app.tar.gz.sig public/downloads/latest.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '轻影 1.28.1 · 界面文案精简' --notes-file "$RUNNER_TEMP/lightvid-release-notes.md"
+          gh release create v1.28.2 public/downloads/轻影_1.28.2_aarch64.dmg public/downloads/LightVid_1.28.2_aarch64.pkg public/downloads/LightVid_1.28.2_aarch64.app.tar.gz public/downloads/LightVid_1.28.2_aarch64.app.tar.gz.sig public/downloads/latest.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '轻影 1.28.2 · 日语与处理流程优化' --notes-file "$RUNNER_TEMP/lightvid-release-notes.md"
   cleanup:
     concurrency:
       group: lightvid-download-statistics
@@ -161,5 +162,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node video-compressor/scripts/download-statistics.mjs --publish
-          node video-compressor/scripts/prune-release-storage.mjs --current=v1.28.1
-          node video-compressor/scripts/prune-release-storage.mjs --current=v1.28.1 --apply
+          node video-compressor/scripts/prune-release-storage.mjs --current=v1.28.2
+          node video-compressor/scripts/prune-release-storage.mjs --current=v1.28.2 --apply
