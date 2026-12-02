@@ -29,3 +29,7 @@ html[lang=en] .link-text-language{width:180px;min-width:180px}html[lang=en] .des
 .nav-utilities{display:flex;align-items:center;gap:18px;flex-shrink:0}.nav-utilities .language-switch{position:static}
 @media(max-width:760px){.nav-utilities{margin-left:auto;gap:10px}.nav-utilities .nav-desktop{display:flex;padding:8px;border:1px solid var(--line);border-radius:24px}.nav-utilities .nav-desktop>span{display:none}.nav-utilities .language-switch{font-size:11px;gap:3px}}
 @media(min-width:761px) and (max-width:1100px){.nav-inner{padding-left:24px;padding-right:24px;gap:14px}.nav-utilities{gap:12px}}
+
+.studio.web-app .seo-tool-help{display:block;font-size:13px;line-height:1.7}
+.seo-tool-help>p{margin:0 0 8px}.seo-tool-help>ol{display:flex;flex-wrap:wrap;gap:4px 32px;margin:0 0 12px;padding-left:20px}.seo-tool-help li{max-width:100%}.seo-tool-help>nav{display:flex;flex-wrap:wrap;gap:8px 24px}
+@media(max-width:760px){.seo-tool-help>ol{display:block}.seo-tool-help li+li{margin-top:4px}}

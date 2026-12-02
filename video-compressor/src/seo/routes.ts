@@ -26,8 +26,8 @@ export function updateMetadata(route: SearchPage) {
   meta('twitter:title',route.title);meta('twitter:description',route.description)
   let schema=document.getElementById('page-schema');if(!schema){schema=document.createElement('script');schema.id='page-schema';schema.setAttribute('type','application/ld+json');document.head.appendChild(schema)}schema.textContent=JSON.stringify(pageSchema(route))
 }
-export function localizedSearchPage(route:SearchPage):SearchPage{return {...route,path:localizedPath(route.path),title:t(route.title),description:t(route.description)}}
-export function languageAlternates(path:string){return {'zh-CN':SITE_URL+localizedPath(path,'zh'),en:SITE_URL+localizedPath(path,'en'),'x-default':SITE_URL+localizedPath(path,'zh')}}
+export function localizedSearchPage(route:SearchPage):SearchPage{return {...route,path:localizedPath(route.path.split(/[?#]/)[0]),title:t(route.title),description:t(route.description)}}
+export function languageAlternates(path:string){path=path.split(/[?#]/)[0];return {'zh-CN':SITE_URL+localizedPath(path,'zh'),en:SITE_URL+localizedPath(path,'en'),'x-default':SITE_URL+localizedPath(path,'zh')}}
 export function pageSchema(input:SearchPage){
  const route=localizedSearchPage(input),path=basePath(route.path),home=path==='/',article=path.startsWith('/guides/')
  const schema={ '@context':'https://schema.org','@type':home?'WebSite':article?'Article':'WebPage',name:route.title,url:SITE_URL+route.path,inLanguage:getLocale()==='en'?'en':'zh-CN',description:route.description,...(home?{}:{isPartOf:{'@type':'WebSite',name:'LightVid',url:SITE_URL+localizedPath('/')}}) }

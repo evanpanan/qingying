@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react'
 import {assertPrerenderedPage} from './prerender-check'
 import {seoRoutes,SITE_URL,pageSchema,localizedSearchPage,languageAlternates,type SearchPage} from '../src/seo/routes'
 import {guides,guideIndex} from '../src/seo/guides'
-import {setRenderLocale,localizedPath,type Locale} from '../src/i18n/core'
+import {setRenderLocale,localizedPath,t,type Locale} from '../src/i18n/core'
 
 type RenderPage=(path:string,locale:Locale)=>Promise<string>
 const escape=(text:string)=>text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -26,6 +26,10 @@ async function prerender(){
    setRenderLocale(language)
    const page=localizedSearchPage(route),body=await renderPage(route.path,language)
    assertPrerenderedPage(route.path,body)
+   const tool=seoRoutes.find(item=>item.path===route.path&&item.path!=='/')
+   if(tool)for(const copy of [tool.summary,...tool.steps]){
+    if(!body.includes(escape(t(copy))))throw new Error(`Prerender ${language} ${route.path}: visible tool content missing`)
+   }
    const image=language==='en'?'social-card-en.png':'social-card.png'
    const head=`<link rel="canonical" href="${SITE_URL+page.path}"/>${Object.entries(languageAlternates(route.path)).map(([lang,url])=>`<link rel="alternate" hreflang="${lang}" href="${url}"/>`).join('')}<meta name="robots" content="index,follow,max-image-preview:large"/><meta property="og:type" content="${route.path.startsWith('/guides/')?'article':'website'}"/><meta property="og:site_name" content="LightVid"/><meta property="og:locale" content="${language==='en'?'en_US':'zh_CN'}"/><meta property="og:title" content="${escape(page.title)}"/><meta property="og:description" content="${escape(page.description)}"/><meta property="og:url" content="${SITE_URL+page.path}"/><meta property="og:image" content="${SITE_URL}/${image}"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${escape(page.title)}"/><meta name="twitter:description" content="${escape(page.description)}"/><meta name="twitter:image" content="${SITE_URL}/${image}"/><script type="application/ld+json" id="page-schema">${JSON.stringify(pageSchema(route)).replaceAll('<','\\u003c')}</script>`
    const css=routeStyles(route.path,manifest,template)
