@@ -48,7 +48,26 @@ export async function transcribeSpeech(samples,duration,{node=false,cacheDir,pro
  const {asr}=await translationEngine({node,cacheDir,progress,dub:false})
  progress('正在识别人声，保留原语言…')
  if(!['auto','chinese','english'].includes(language))throw Error('请选择视频语言')
- const output=await asr(samples,{language:language==='auto'?undefined:language,task:'transcribe',return_timestamps:true,chunk_length_s:25,stride_length_s:4,max_new_tokens:384})
+ const sourceLanguage=language==='auto'?await detectSpeechLanguage(asr,samples):language
+ const output=await asr(samples,{language:sourceLanguage,task:'transcribe',return_timestamps:true,chunk_length_s:25,stride_length_s:4,max_new_tokens:384})
  if(!String(output.text||'').trim())return []
- return timedText(output,duration,false)
+ const rows=timedText(output,duration,false)
+ validateTranscriptLanguage(rows,sourceLanguage)
+ return rows
+}
+
+export function validateTranscriptLanguage(rows,language){
+ const text=rows.map(row=>row.text).join(' ')
+ if(['chinese','zh'].includes(language)&&/[A-Za-z]/.test(text)&&!/[\u3400-\u9fff]/.test(text))throw Error('识别结果与所选中文不符，请重试或改用桌面版。')
+}
+
+/** Transformers.js currently defaults an omitted language to English; explicitly decode the language token. */
+export async function detectSpeechLanguage(asr,samples){
+ const config=asr.model.generation_config
+ const input=await asr.processor(samples.slice(0,30*16000))
+ const output=await asr.model.generate({...input,decoder_input_ids:[[config.decoder_start_token_id]],max_new_tokens:1,return_timestamps:false,return_dict_in_generate:false})
+ const token=Number(output.tolist()[0].at(-1))
+ const entry=Object.entries(config.lang_to_id||{}).find(([,id])=>Number(id)===token)
+ if(!entry)throw Error('请选择视频语言')
+ return entry[0].replace(/^<\||\|>$/g,'')
 }

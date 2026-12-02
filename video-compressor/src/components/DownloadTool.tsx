@@ -277,7 +277,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
         setResultView('transcript');
         setError('');
         try {
-            const value = await transcribeLink(source, textLanguage, c.signal, (n, text, rows) => { setTranscriptProgress(n); setTranscriptStatus(text); if (rows)
+            const value = await transcribeLink(source, textLanguage, c.signal, (n, text, rows) => { setTranscriptProgress(previous=>Math.max(previous,n)); setTranscriptStatus(text); if (rows)
                 setDraftRows(rows); });
             c.signal.throwIfAborted();
             setTranscript(value.result);

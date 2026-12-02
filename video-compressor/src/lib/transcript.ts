@@ -1,3 +1,4 @@
+import {transcriptReporter} from './transcript-policy'
 import {measureFeature} from './product-analytics'
 import {invoke} from '@tauri-apps/api/core'
 import {listen} from '@tauri-apps/api/event'
@@ -11,6 +12,7 @@ let source:TranscriptSource|null=null
 export function offerTranscript(value:TranscriptSource){source=value;window.dispatchEvent(new Event('lightvid:transcribe'));if(!isTauri())window.location.hash='transcribe'}
 export function takeTranscript(){const value=source;source=null;return value}
 export async function transcribeVideo(file:File,duration:number|undefined,signal:AbortSignal,progress:(n:number,text:string,rows?:SpeechRow[])=>void,language='chinese'):Promise<TranscriptResult>{
+ progress=transcriptReporter(progress)
  if(file.size>200*1024*1024)throw Error('网页版支持 200 MB 以内视频，大文件请用桌面版')
  if(duration!==undefined&&(!Number.isFinite(duration)||duration<=0))throw Error('视频时长无效，请换一个视频')
  const {withWasmEngine}=await import('./ffmpeg.wasm').catch(()=>{throw Error('语音处理引擎加载失败，请刷新网页后重试。')})
@@ -20,7 +22,7 @@ export async function transcribeVideo(file:File,duration:number|undefined,signal
 }
 
 async function transcribeLinkWork(input:string,language:string,signal:AbortSignal,progress:(n:number,text:string,rows?:TranscriptResult['rows'])=>void):Promise<{title:string;result:TranscriptResult}>{
- const url=shareUrl(input);signal.throwIfAborted();progress(1,'正在解析视频链接…')
+ const url=shareUrl(input);progress=transcriptReporter(progress);signal.throwIfAborted();progress(1,'正在解析视频链接…')
  if(isTauri()){
   const job=await invoke<string>('repair_begin');let off:(()=>void)|undefined
   const stop=()=>{void invoke('repair_cancel',{job}).catch(()=>{})};signal.addEventListener('abort',stop,{once:true})

@@ -70,7 +70,7 @@ export default function Transcript({ active = true, hideIntro = false }: {
     useEffect(() => { const changed = () => setRecords(transcriptHistory()); window.addEventListener('lightvid:transcripts-change', changed); return () => window.removeEventListener('lightvid:transcripts-change', changed); }, []);
     async function run() { if (busy || !file || !duration)
         return; const finish = beginFeature('transcribe_local'); const c = new AbortController(); controller.current = c; setBusy(true); setAnimateResult(true); setDraftRows([]); setRecordId(false); setError(''); setResult(null); setProgress(1); setStatus('正在准备语音…'); try {
-        const report = (n: number, text: string, rows?: TranscriptResult['rows']) => { setProgress(n); setStatus(text); if (rows)
+        const report = (n: number, text: string, rows?: TranscriptResult['rows']) => { setProgress(previous=>Math.max(previous,n)); setStatus(text); if (rows)
             setDraftRows(rows); };
         const value = { title: file.name, result: native ? JSON.parse(await desktop.run(file, 'transcribe', [], 16, 16, 0, duration, 0, false, (n, text, meta) => report(n, text, meta?.rows), c.signal, { speechLanguage: language }) as string) : await transcribeVideo(file as File, duration, c.signal, report, language) };
         c.signal.throwIfAborted();
