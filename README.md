@@ -2,7 +2,7 @@
 
 喜欢的视频，留在你身边。
 
-轻影提供视频下载、画面修复、格式转换和视频压缩，网页支持中文、英文与日文；桌面日语随新版安装包提供。
+轻影提供视频下载、画面修复、格式转换和视频压缩，网页与桌面支持中文、英文与日文。
 
 [在线使用](https://www.lightvid.app) · [English](https://www.lightvid.app/en) · [日本語](https://www.lightvid.app/ja) · [下载桌面版](https://github.com/evanpanan/qingying/releases/latest) · [开发指南](video-compressor/README.md) · [作者 Cooper](https://x.com/Yep_Cooper)
 
@@ -27,7 +27,7 @@
 | 画面与语音 | 按当前工具显示浏览器限制 | 原生处理及离线模型；部分增强功能有系统和硬件要求 |
 | 保存 | 浏览器下载、支持设备的系统分享 | 本地保存、打开文件及任务中心 |
 
-当前已验证桌面发行版为 **1.28.1**。安装包及更新记录以 [GitHub Releases](https://github.com/evanpanan/qingying/releases) 为准；源码中的候选版本不代表已经发布。
+当前已验证桌面发行版为 **1.28.2**。安装包及更新记录以 [GitHub Releases](https://github.com/evanpanan/qingying/releases) 为准；源码中的候选版本不代表已经发布。
 
 应用内更新校验独立更新签名，安装需用户确认。当前 macOS 应用使用临时签名，尚未通过 Apple 公证；Windows 与 Intel Mac 安装包尚未验证发布。
 
