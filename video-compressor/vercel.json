@@ -12,27 +12,6 @@
     },
     "api/update.ts": {
       "maxDuration": 30
-    },
-    "api/youtube-check-west.py": {
-      "maxDuration": 60,
-      "excludeFiles": "{public/**,dist/**,src/**,src-tauri/**,node_modules/**,.venv/**,tests/**,scripts/**,**/__pycache__/**}",
-      "regions": [
-        "sfo1"
-      ]
-    },
-    "api/youtube-check-eu.py": {
-      "maxDuration": 60,
-      "excludeFiles": "{public/**,dist/**,src/**,src-tauri/**,node_modules/**,.venv/**,tests/**,scripts/**,**/__pycache__/**}",
-      "regions": [
-        "fra1"
-      ]
-    },
-    "api/youtube-check-asia.py": {
-      "maxDuration": 60,
-      "excludeFiles": "{public/**,dist/**,src/**,src-tauri/**,node_modules/**,.venv/**,tests/**,scripts/**,**/__pycache__/**}",
-      "regions": [
-        "hnd1"
-      ]
     }
   },
   "installCommand": "ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm ci",
