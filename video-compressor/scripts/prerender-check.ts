@@ -16,5 +16,8 @@ export function assertPrerenderedPage(path:string,html:string){
  }
  if(required[path]&&!required[path].test(html))fail('real tool or guide controls missing')
  if(path.startsWith('/guides/')&&!html.includes('class="guide-body"'))fail('guide body missing')
- if(path==='/privacy'&&!html.includes('class="usage-preference"'))fail('privacy controls missing')
+ if(path==='/privacy'){
+  if(!html.includes('PostHog'))fail('analytics disclosure missing')
+  if(html.includes('usage-preference')||/role="switch"/.test(html))fail('analytics preference returned')
+ }
 }
