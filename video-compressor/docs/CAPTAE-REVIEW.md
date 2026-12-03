@@ -18,3 +18,11 @@ Important separation: aria2.rs uses clamped parallel connections (1–16), conti
 Later only: browser extension (potentially useful to reduce copy/paste and access user-authorized media), reusable processing presets. Defer MCP and full library/AI classification/site capture/whole-site replication to preserve product focus.
 
 Licence metadata currently AGPL-3.0 (README says AGPL-3.0-or-later); reference ideas are distinct from copying source. Review actual terms and selected code at integration time, do not treat proposed future licence changes as current permission. No Captae code or third-party skill installed. Refresh only for an explicit follow-up integration/version question; do not re-read the entire repo each chat.
+
+## YouTube website verification — 2026-12-04
+
+Owner explicitly asked to recheck current Captae for the independent website. Current `crates/captae-core/src/engine/ytdlp.rs` uses yt-dlp and `YT_ALT_CLIENTS = "tv_simply,web_embedded"`; it checks public availability via oEmbed before a single alternative-client retry and still returns a failure if refused. `extension/background.js` transfers browser cookies/user agent to the local Captae process, not a hosted web downloader. The Rust remote server still runs on a host owned by the user.
+
+Real Vercel test against public bA5EKWpYJpM: the original Python function lacked a JS runtime. A temporary diagnostic bundled the build Node executable, verified it actually ran (`v24.22.3`), and retried both default and Captae clients; both returned bot verification. This combination is not a verified fix for LightVid web. Do not infer hosted success from desktop results, and do not silently forward browser login cookies to a cloud service. Owner requires existing free resources; no paid service was purchased. Temporary diagnostics and build-only runtime copying were removed afterward, preserving the normal website deployment.
+
+Current sources: https://github.com/sol1560/Captae/blob/main/crates/captae-core/src/engine/ytdlp.rs , https://github.com/sol1560/Captae/blob/main/extension/background.js , https://github.com/sol1560/Captae/blob/main/crates/captae-remote/src/server/mod.rs . Use this cached outcome for routine follow-ups; refresh upstream only for a new issue or explicit request.
