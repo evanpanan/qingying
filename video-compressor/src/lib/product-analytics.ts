@@ -1,18 +1,24 @@
-import config from '../config/product-analytics.json'
 import release from '../../release-notes.json'
 import {isTauri} from './env'
 import {createUsageRecorder,featureNames,type Feature,type UsageEvent} from './usage-events'
+import {createAnalyticsGate, USAGE_PREFERENCE_KEY} from './analytics-policy'
 let session=''
-let activeConfig={...config},configuration:Promise<void>|undefined
-export function initProductAnalytics(){
- if(typeof window==='undefined'||!import.meta.env?.PROD||(!isTauri()&&!['www.lightvid.app','lightvid.app'].includes(location.hostname)))return Promise.resolve()
- configuration??=fetch('https://www.lightvid.app/api/analytics-config',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(4000)}).then(async response=>{if(!response.ok)return;const value=await response.json();if(value.enabled&&/^phc_[A-Za-z0-9_-]+$/.test(value.token)&&['https://us.i.posthog.com','https://eu.i.posthog.com'].includes(value.host))activeConfig={token:value.token,host:value.host};else activeConfig={token:'',host:config.host}}).catch(()=>{})
- return configuration
+let sessionPreference: boolean|undefined
+export function usageEnabled(){
+ if(sessionPreference!==undefined)return sessionPreference
+ try{return localStorage.getItem(USAGE_PREFERENCE_KEY)!=='off'}catch{return false}
 }
+export function setUsageEnabled(enabled:boolean){
+ try{localStorage.setItem(USAGE_PREFERENCE_KEY,enabled?'on':'off');sessionPreference=undefined}catch{sessionPreference=enabled}
+ window.dispatchEvent(new Event('lightvid:usage-preference'))
+}
+const allowed=()=>typeof window!=='undefined'&&import.meta.env?.PROD&&(isTauri()||['www.lightvid.app','lightvid.app'].includes(location.hostname))&&usageEnabled()
+const analytics=createAnalyticsGate(allowed,()=>fetch('https://www.lightvid.app/api/analytics-config',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(4000)}))
+export async function initProductAnalytics(){await analytics.ready()}
 async function send(event:string,details:{feature?:Feature;outcome?:string;duration_ms?:number;format?:'pkg'|'dmg'}={}){
- if(typeof window==='undefined'||!import.meta.env?.PROD)return
- const timestamp=new Date().toISOString();await initProductAnalytics()
- if(!/^phc_[A-Za-z0-9_-]+$/.test(activeConfig.token))return
+ const timestamp=new Date().toISOString()
+ const activeConfig=await analytics.ready()
+ if(!activeConfig||!allowed())return
  const native=isTauri();if(!native&&!['www.lightvid.app','lightvid.app'].includes(location.hostname))return
  session||=crypto.randomUUID()
  const properties:Record<string,string|number|boolean|null>={$process_person_profile:false,$geoip_disable:true,$ip:null,source:native?'桌面版':'网页版',app_version:release.version}
