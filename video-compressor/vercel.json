@@ -15,7 +15,8 @@
     },
     "api/youtube-captae-check.py": {
       "maxDuration": 60,
-      "excludeFiles": "{public/**,dist/**,src/**,src-tauri/**,node_modules/**,.venv/**,tests/**,scripts/**,**/__pycache__/**}"
+      "excludeFiles": "{public/**,dist/**,src/**,src-tauri/**,node_modules/**,.venv/**,tests/**,scripts/**,**/__pycache__/**}",
+      "includeFiles": "server/bin/node"
     }
   },
   "installCommand": "ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm ci",
@@ -1021,5 +1022,6 @@
         }
       ]
     }
-  ]
+  ],
+  "buildCommand": "npm run build && node scripts/prepare-web-youtube.mjs"
 }
