@@ -1,4 +1,4 @@
-# Release verified download recovery, cancellation and honest compression results.
+# Release verified system proxy downloads and transcript language recovery.
 name: Release macOS Desktop
 on:
   workflow_dispatch:
