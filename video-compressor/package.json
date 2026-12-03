@@ -14,7 +14,10 @@
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
-    "release:macos": "bash scripts/package-macos.sh"
+    "release:macos": "bash scripts/package-macos.sh",
+    "prebuild": "npm run check:deployment",
+    "check:deployment": "node scripts/check-deployment.mjs",
+    "check:deployment:build": "node scripts/check-deployment-build.mjs"
   },
   "dependencies": {
     "@ffmpeg/core": "^0.12.6",
