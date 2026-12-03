@@ -53,7 +53,7 @@ class XhsTests(unittest.TestCase):
         url=f'https://www.xiaohongshu.com/explore/{ID}?xsec_token={TOKEN}'
         page='window.__INITIAL_STATE__='+json.dumps(state(),ensure_ascii=False)[:-1]+',"optional":undefined};'
         with LightVidDL({'quiet':True,'skip_download':True}) as dl:
-            first=next(iter(dl._ies.values()))
+            first=next(ie for ie in dl._ies.values() if ie.suitable(url))
             self.assertIsInstance(first,LightVidXiaoHongShuIE)
             with patch.object(first,'_download_webpage_handle',return_value=(page,SimpleNamespace(url=url))) as fetch:
                 info=first.extract(url)

@@ -27,12 +27,70 @@ def error_message(error):
     return "自有引擎解析失败，可能受到平台限制；请换一条公开作品或使用桌面版"
 
 
+def error_response(error):
+    """Additive machine-readable errors; preserve the legacy error string."""
+    message = str(error).lower()
+    code, retryable, recovery = "EXTRACTION_FAILED", False, "try_desktop"
+    rules = [
+        (("429", "too many requests", "rate limit", "超限"), "RATE_LIMITED", True, "retry_later"),
+        (("timed out", "timeout"), "TIMEOUT", True, "retry"),
+        (("not a bot", "captcha", "机器人", "verify", "403", "access denied"), "ACCESS_RESTRICTED", False, "open_source"),
+        (("login", "sign in", "cookies", "private", "401", "登录"), "LOGIN_REQUIRED", False, "open_source"),
+        (("deleted", "removed", "not found", "404", "删除"), "UNAVAILABLE", False, "check_source"),
+        (("没有可直接下载", "no video formats", "requested format"), "NO_USABLE_FORMAT", False, "try_desktop"),
+        (("图集", "image post"), "IMAGE_POST", False, "download_images"),
+        (("unsupported url", "播放列表", "直播"), "UNSUPPORTED_CONTENT", False, "use_single_video"),
+    ]
+    for words, code_value, can_retry, action in rules:
+        if any(word in message for word in words):
+            code, retryable, recovery = code_value, can_retry, action
+            break
+    else:
+        if isinstance(error, (ValueError, json.JSONDecodeError)):
+            code, recovery = "INVALID_REQUEST", "check_url"
+    return {"ok": False, "error": error_message(error), "code": code,
+            "retryable": retryable, "recovery": recovery}
+
+
+def with_capabilities(data, info=None):
+    """Describe only returned resources, never promise audio extracted from video."""
+    info = info or {}
+    formats = data.get("formats") or []
+    for item in formats:
+        audio_only = item.get("audioOnly") is True
+        item.setdefault("mediaKind", "audio" if audio_only else "video")
+        item.setdefault("requiresMerge", False)
+        item.setdefault("requiresConversion", False)
+    subtitles = []
+    for source, tracks in (("manual", info.get("subtitles")), ("automatic", info.get("automatic_captions"))):
+        for language, entries in (tracks or {}).items():
+            for track in entries:
+                try:
+                    validate_url(track.get("url", ""), entry=True)
+                except ValueError:
+                    continue
+                subtitles.append({"language": language, "url": track["url"],
+                                  "ext": track.get("ext"), "source": source})
+    data["subtitles"] = subtitles
+    data["capabilities"] = {
+        "completeVideo": (True if any(not f.get("audioOnly") and f.get("hasAudio") is True for f in formats)
+                          else None if any(not f.get("audioOnly") and f.get("hasAudio") is None for f in formats) else False),
+        "independentAudio": any(f.get("audioOnly") is True for f in formats),
+        "subtitles": bool(subtitles), "images": bool(data.get("images")),
+        "requiresMerge": False, "requiresConversion": False,
+    }
+    data["metadata"] = {"duration": info.get("duration"), "language": info.get("language"),
+                        "thumbnail": info.get("thumbnail"), "description": info.get("description"),
+                        "descriptionIsTranscript": False, "transcriptCoverage": "none"}
+    return data
+
+
 def extract(url):
     url = normalize_share_url(url)
     host = validate_url(url, entry=True)
     if is_douyin(host):
         # 抖音网页接口需要签名风控，这里走轻影自己的抖音解析。
-        return douyin_extract(url)
+        return with_capabilities(douyin_extract(url))
     options = {
         "quiet": True, "no_warnings": True, "noplaylist": True,
         "socket_timeout": 12, "retries": 1, "extractor_retries": 1,
@@ -73,6 +131,7 @@ def extract(url):
             "label": f"原文件 · {ext.upper()}" if direct else
                      f"{height}p · {ext.upper()}" if video else f"音频 · {ext.upper()}",
             "url": media_url, "ext": ext, "audioOnly": not video,
+            "hasAudio": True if not direct else None,
             "_score": (int(video), height, item.get("abr") or 0),
         })
     candidates.sort(key=lambda item: item["_score"], reverse=True)
@@ -86,13 +145,13 @@ def extract(url):
             labels.add(candidate["label"])
     if not formats:
         raise ValueError("此作品没有可直接下载的完整文件，请使用桌面版合并视频与音频")
-    return {
+    return with_capabilities({
         "platformName": "小红书" if info.get("extractor_key") == "LightVidXiaoHongShu" else info.get("extractor_key") or host, "title": info.get("title"),
         "author": info.get("uploader"), "url": formats[0]["url"],
         "type": "audio" if formats[0]["audioOnly"] else "video",
         "formats": formats[:16],
         "engine": engine_info(),
-    }
+    }, info)
 
 
 class handler(BaseHTTPRequestHandler):
@@ -117,7 +176,7 @@ class handler(BaseHTTPRequestHandler):
             result = {"ok": True, "data": extract(str(body.get("url", "")))}
             status = 200
         except Exception as error:
-            result = {"ok": False, "error": error_message(error)}
+            result = error_response(error)
             status = 400
         self.respond(status, result)
 
@@ -129,5 +188,5 @@ if __name__ == "__main__":
         else:
             print(json.dumps({"ok": True, "data": extract(json.loads(sys.stdin.read())["url"])}))
     except Exception as error:
-        print(json.dumps({"ok": False, "error": error_message(error)}))
+        print(json.dumps(error_response(error)))
 

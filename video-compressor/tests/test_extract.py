@@ -84,3 +84,38 @@ class XhsExtractTests(unittest.TestCase):
         message=module.error_message(Exception('ERROR: [LightVidXiaoHongShu] 小红书未返回作品'))
         self.assertIn('xsec_token',message)
         self.assertIn('登录',message)
+
+
+class IntegrationContractTests(unittest.TestCase):
+    def test_structured_errors_preserve_string_and_do_not_echo_raw_errors(self):
+        for raw, code, retryable in [
+            ("Sign in to confirm you are not a bot", "ACCESS_RESTRICTED", False),
+            ("HTTP Error 429", "RATE_LIMITED", True),
+            ("socket timed out", "TIMEOUT", True),
+            ("Video has been removed", "UNAVAILABLE", False),
+            ("Please login", "LOGIN_REQUIRED", False),
+            ("此作品没有可直接下载的完整文件", "NO_USABLE_FORMAT", False),
+        ]:
+            result = module.error_response(Exception(raw + " https://secret.example/token"))
+            self.assertEqual(result['code'], code)
+            self.assertEqual(result['retryable'], retryable)
+            self.assertIsInstance(result['error'], str)
+            self.assertNotIn('secret.example', result['error'])
+            self.assertTrue(result['recovery'])
+
+    def test_video_is_never_independent_audio_and_unknown_audio_is_not_promised(self):
+        result = module.with_capabilities({'formats': [{'audioOnly': False}]})
+        self.assertIsNone(result['capabilities']['completeVideo'])
+        self.assertFalse(result['capabilities']['independentAudio'])
+        self.assertFalse(result['metadata']['descriptionIsTranscript'])
+        result = module.with_capabilities({'formats': [{'audioOnly': False, 'hasAudio': True}]})
+        self.assertTrue(result['capabilities']['completeVideo'])
+        self.assertFalse(result['capabilities']['independentAudio'])
+
+    def test_only_valid_subtitle_urls_are_returned(self):
+        result = module.with_capabilities({'formats': []}, {'subtitles': {'en': [
+            {'url': 'https://localhost/secret', 'ext': 'vtt'},
+            {'url': 'https://cdn.example/sub.vtt', 'ext': 'vtt'}]}})
+        self.assertEqual(len(result['subtitles']), 1)
+        self.assertTrue(result['capabilities']['subtitles'])
+        self.assertEqual(result['subtitles'][0]['source'], 'manual')
