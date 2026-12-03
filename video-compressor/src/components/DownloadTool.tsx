@@ -1,3 +1,4 @@
+import {downloadEntry} from '../lib/download-entry'
 import TransferStatus from './TransferStatus'
 import {downloadProblem} from '../lib/download-problem'
 import type {TransferSample} from '../lib/transfer-status'
@@ -132,6 +133,15 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
     const [transcriptRecord, setTranscriptRecord] = useState<number | false>(false);
     const transcriptAbort = useRef<AbortController | null>(null);
     const [input, setInput] = useState('');
+    useEffect(() => {
+        if (isTauri()) return;
+        const source = downloadEntry(window.location.search);
+        if (!source) return;
+        setInput(source);
+        const entry = new URL(window.location.href);
+        entry.searchParams.delete('url');
+        window.history.replaceState(window.history.state, '', entry.pathname + entry.search + entry.hash);
+    }, []);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [data, setData] = useState<DownloadData | null>(null);

@@ -29,6 +29,8 @@ Windows PowerShell 激活环境可用 `.\.venv\Scripts\Activate.ps1`，并将 `L
 开发地址为 <http://localhost:1420>。Vite 中间件提供 `/api/extract` 与 `/api/proxy`；需要指定解释器时设置 `LIGHTVID_PYTHON`。
 `npm run preview` 只预览静态构建，不提供完整解析后端。
 
+CheeseCool 可通过 `/video-downloader?from=cheesecool&url=…` 带入公开作品链接。仅预填输入，不自动解析或下载；页面接收后清除地址中的原链接。
+
 ## 处理约束
 
 - 下载解析使用自运行引擎；抖音、小红书等有专用处理路径。推荐目录不是白名单，不保证每条链接可用。
