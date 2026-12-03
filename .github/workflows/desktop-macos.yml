@@ -10,6 +10,8 @@ on:
       - video-compressor/src-tauri/Cargo.lock
       - video-compressor/lightvid_desktop_network.py
       - video-compressor/scripts/ytdlp_entry.py
+      - video-compressor/release-notes.json
+      - video-compressor/src/i18n/*.json
 permissions:
   contents: write
 concurrency:

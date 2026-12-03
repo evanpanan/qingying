@@ -1105,7 +1105,7 @@
   "调整设置后重新压缩": "Adjust settings and compress again",
   "修复不同清晰度下载任务被误判为重复的问题。": "Fixed downloads at different quality levels being treated as duplicates.",
   "压缩统计只计算已完成任务，结果未变小时可调整后重试。": "Compression totals now count completed files only, with a retry when the output is not smaller.",
-  "Apple Silicon · 安装包约 380 MB · v1.28.2 · 更新：": "Apple Silicon · About 380 MB · v1.28.2 · Updated:",
+  "Apple Silicon · 安装包约 380 MB · v1.28.3 · 更新：": "Apple Silicon · About 380 MB · v1.28.3 · Updated:",
   "优先画质": "Prioritize quality",
   "保留更多细节，体积可能增加": "Keep more detail; file size may increase",
   "更小体积，画质有所下降": "Smaller files with some quality loss",
