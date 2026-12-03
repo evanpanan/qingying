@@ -1112,5 +1112,8 @@
   "新增日语界面，网页和桌面可切换中英日三语。": "New Japanese interface with Chinese, English and Japanese switching on web and desktop.",
   "补齐日语工具页与使用指南，首次访问自动匹配语言。": "Japanese tool pages and guides, with automatic language selection on first visit.",
   "修复下载清晰度去重和压缩统计，支持停止与单项重试。": "Fixed download quality deduplication and compression totals, with stop and per-item retry.",
-  "识别结果与所选中文不符，请重试或改用桌面版。": "The result does not match Chinese speech. Retry or use the desktop app."
+  "识别结果与所选中文不符，请重试或改用桌面版。": "The result does not match Chinese speech. Retry or use the desktop app.",
+  "修复桌面版忽略系统代理导致 YouTube 等平台下载超时。": "Fix desktop download timeouts on YouTube and other platforms when using a system proxy.",
+  "修复提取文案的语言识别与进度回退。": "Fix transcript language detection and progress moving backwards.",
+  "简化匿名统计设置，补充跨产品接口能力标识。": "Simplify analytics settings and add media capability information to integration APIs."
 }

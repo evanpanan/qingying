@@ -5,9 +5,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import yt_dlp
-from lightvid_engine import LightVidDL, engine_info
+from lightvid_engine import engine_info
+from lightvid_desktop_network import DesktopLightVidDL as LightVidDL
 
-# yt-dlp's CLI now uses the same embedded public-network transport as the website.
+# Desktop honors the user's system proxy; website traffic stays pinned and proxy-free.
 yt_dlp.YoutubeDL = LightVidDL
 
 if __name__ == "__main__":
