@@ -1,4 +1,4 @@
-# Release verified download recovery, cancellation and honest compression results.
+# Release verified system proxy downloads and transcript language recovery.
 name: Release macOS Desktop
 on:
   workflow_dispatch:
@@ -8,6 +8,10 @@ on:
       - .github/workflows/desktop-macos.yml
       - video-compressor/src-tauri/Cargo.toml
       - video-compressor/src-tauri/Cargo.lock
+      - video-compressor/lightvid_desktop_network.py
+      - video-compressor/scripts/ytdlp_entry.py
+      - video-compressor/release-notes.json
+      - video-compressor/src/i18n/*.json
 permissions:
   contents: write
 concurrency:
@@ -76,7 +80,7 @@ jobs:
           "$RUNNER_TEMP/lightvid-extractor/bin/pip" install -r requirements.txt pyinstaller
           "$RUNNER_TEMP/lightvid-extractor/bin/python" -m PyInstaller --noconfirm --onefile --paths . --collect-all yt_dlp --collect-all yt_dlp_ejs --hidden-import lightvid_douyin --hidden-import lightvid_xiaohongshu --name yt-dlp-aarch64-apple-darwin --distpath src-tauri/binaries --workpath "$RUNNER_TEMP/lightvid-engine-build" --specpath "$RUNNER_TEMP" scripts/ytdlp_entry.py
           src-tauri/binaries/yt-dlp-aarch64-apple-darwin --lightvid-info
-          "$RUNNER_TEMP/lightvid-extractor/bin/python" -m unittest tests/test_desktop_douyin.py
+          "$RUNNER_TEMP/lightvid-extractor/bin/python" -m unittest discover -s tests -p 'test_*.py'
       - name: Prepare native model conversion tools
         run: |
           python -m venv "$RUNNER_TEMP/lightvid-model-build"
@@ -97,7 +101,7 @@ jobs:
           app="$PWD/src-tauri/target/release/bundle/macos/轻影.app"
           codesign --verify --deep --strict --verbose=2 "$app"
           node scripts/test-installer.mjs
-          LIGHTVID_UPDATE_ARCHIVE="$PWD/public/downloads/LightVid_1.28.2_aarch64.app.tar.gz" LIGHTVID_UPDATE_MANIFEST="$PWD/public/downloads/latest.json" cargo test --manifest-path src-tauri/Cargo.toml updater_tests::signed_update_rejects_tampering_and_replaces_only_app_bundle -- --exact
+          LIGHTVID_UPDATE_ARCHIVE="$PWD/public/downloads/LightVid_1.28.3_aarch64.app.tar.gz" LIGHTVID_UPDATE_MANIFEST="$PWD/public/downloads/latest.json" cargo test --manifest-path src-tauri/Cargo.toml updater_tests::signed_update_rejects_tampering_and_replaces_only_app_bundle -- --exact
           for engine in ffmpeg yt-dlp node; do
             test -x "$app/Contents/MacOS/$engine"
             if otool -L "$app/Contents/MacOS/$engine" | grep -E '/opt/homebrew|/usr/local/'; then
@@ -128,7 +132,7 @@ jobs:
           pkill -x lightvid
       - uses: actions/upload-artifact@v4
         with:
-          name: LightVid-macOS-1.28.2-diagnostics
+          name: LightVid-macOS-1.28.3-diagnostics
           retention-days: 3
           path: ${{ runner.temp }}/desktop-launch.png
       - name: Publish verified installer
@@ -136,7 +140,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node scripts/release-notes.mjs > "$RUNNER_TEMP/lightvid-release-notes.md"
-          gh release create v1.28.2 public/downloads/轻影_1.28.2_aarch64.dmg public/downloads/LightVid_1.28.2_aarch64.pkg public/downloads/LightVid_1.28.2_aarch64.app.tar.gz public/downloads/LightVid_1.28.2_aarch64.app.tar.gz.sig public/downloads/latest.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '轻影 1.28.2 · 日语与处理流程优化' --notes-file "$RUNNER_TEMP/lightvid-release-notes.md"
+          gh release create v1.28.3 public/downloads/轻影_1.28.3_aarch64.dmg public/downloads/LightVid_1.28.3_aarch64.pkg public/downloads/LightVid_1.28.3_aarch64.app.tar.gz public/downloads/LightVid_1.28.3_aarch64.app.tar.gz.sig public/downloads/latest.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '轻影 1.28.3 · YouTube 下载与转写修复' --notes-file "$RUNNER_TEMP/lightvid-release-notes.md"
   cleanup:
     concurrency:
       group: lightvid-download-statistics
@@ -162,5 +166,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node video-compressor/scripts/download-statistics.mjs --publish
-          node video-compressor/scripts/prune-release-storage.mjs --current=v1.28.2
-          node video-compressor/scripts/prune-release-storage.mjs --current=v1.28.2 --apply
+          node video-compressor/scripts/prune-release-storage.mjs --current=v1.28.3
+          node video-compressor/scripts/prune-release-storage.mjs --current=v1.28.3 --apply

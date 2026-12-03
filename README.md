@@ -29,7 +29,7 @@
 | 画面与语音 | 按当前工具显示浏览器限制 | 原生处理及离线模型；部分增强功能有系统和硬件要求 |
 | 保存 | 浏览器下载、支持设备的系统分享 | 本地保存、打开文件及任务中心 |
 
-当前已验证桌面发行版为 **1.28.2**。安装包及更新记录以 [GitHub Releases](https://github.com/evanpanan/qingying/releases) 为准；源码中的候选版本不代表已经发布。
+当前已验证桌面发行版为 **1.28.3**。安装包及更新记录以 [GitHub Releases](https://github.com/evanpanan/qingying/releases) 为准；源码中的候选版本不代表已经发布。
 
 应用内更新校验独立更新签名，安装需用户确认。当前 macOS 应用使用临时签名，尚未通过 Apple 公证；Windows 与 Intel Mac 安装包尚未验证发布。
 
@@ -68,3 +68,5 @@ npm run dev
 依赖包含 React、Tauri、FFmpeg、yt-dlp 与本地模型，各自遵循对应许可证。包含 libx264 的 FFmpeg 分发须履行 GPL 义务，不能将整个分发包统一描述为 MIT。详见[第三方声明](video-compressor/THIRD_PARTY_NOTICES.md)。
 
 文档核对：2026-12-02。
+
+桌面版自动沿用 macOS 已配置的 HTTP/HTTPS 系统代理；YouTube 等平台需要电脑网络能够访问对应网站。
