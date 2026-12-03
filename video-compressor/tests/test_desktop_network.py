@@ -34,3 +34,15 @@ class DesktopNetworkTests(unittest.TestCase):
         with patch.object(PublicHTTPHandler, 'https_open', return_value='pinned') as opened:
             self.assertEqual(handler.https_open(req), 'pinned')
             opened.assert_called_once_with(handler, req)
+
+    def test_proxy_extraction_has_bounded_request_budget(self):
+        with DesktopLightVidDL({'quiet': True, 'skip_download': True, 'proxy': 'http://127.0.0.1:7892'}) as dl:
+            handler = next(iter(dl._request_director.handlers.values()))
+            handler._requests_left = 0
+            with self.assertRaises(ValueError):
+                handler._send(Request('https://www.youtube.com/'))
+
+    def test_download_does_not_inherit_extraction_time_limit(self):
+        with DesktopLightVidDL({'quiet': True, 'proxy': 'http://127.0.0.1:7892'}) as dl:
+            handler = next(iter(dl._request_director.handlers.values()))
+            self.assertEqual(handler._deadline, float('inf'))

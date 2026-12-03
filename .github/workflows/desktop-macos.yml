@@ -8,6 +8,8 @@ on:
       - .github/workflows/desktop-macos.yml
       - video-compressor/src-tauri/Cargo.toml
       - video-compressor/src-tauri/Cargo.lock
+      - video-compressor/lightvid_desktop_network.py
+      - video-compressor/scripts/ytdlp_entry.py
 permissions:
   contents: write
 concurrency:
@@ -76,7 +78,7 @@ jobs:
           "$RUNNER_TEMP/lightvid-extractor/bin/pip" install -r requirements.txt pyinstaller
           "$RUNNER_TEMP/lightvid-extractor/bin/python" -m PyInstaller --noconfirm --onefile --paths . --collect-all yt_dlp --collect-all yt_dlp_ejs --hidden-import lightvid_douyin --hidden-import lightvid_xiaohongshu --name yt-dlp-aarch64-apple-darwin --distpath src-tauri/binaries --workpath "$RUNNER_TEMP/lightvid-engine-build" --specpath "$RUNNER_TEMP" scripts/ytdlp_entry.py
           src-tauri/binaries/yt-dlp-aarch64-apple-darwin --lightvid-info
-          "$RUNNER_TEMP/lightvid-extractor/bin/python" -m unittest tests/test_desktop_douyin.py
+          "$RUNNER_TEMP/lightvid-extractor/bin/python" -m unittest discover -s tests -p 'test_*.py'
       - name: Prepare native model conversion tools
         run: |
           python -m venv "$RUNNER_TEMP/lightvid-model-build"
