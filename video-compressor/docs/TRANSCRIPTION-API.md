@@ -88,6 +88,6 @@ curl --request POST 'https://www.lightvid.app/api/v1/transcriptions' \
 
 静态/单元：`npm run check`、`npm test`（在 transcription-service 内）；原网页 `transcribe-api`、`server-esm`、`worker-auth`、`deployment` 测试。
 
-真实构建：Linux `npm run build:vercel`，检查三个预期函数、FFmpeg Linux x64 ELF 及每个未压缩函数小于 240 MiB。macOS 的普通构建不算 Linux 产物验证。
+真实构建：Linux `npm run build:vercel`，检查三个物理函数及两个指向 __server 的 API 别名、FFmpeg Linux x64 ELF 与实际编解码、每个未压缩函数小于 240 MiB。macOS 的普通构建不算 Linux 产物验证。
 
 真实任务：本机已验证匿名 401、无 Origin Bearer 创建 202、同键复用 ID、查询、取消、取消后重复提交不重新执行、并发去重及进程重启后的任务/配额保留；真实抖音 `7677038564210756915` 成功读取并解码约 171.13 秒音轨，在缺少本机识别密钥时返回结构化 CONFIG_MISSING，没有付费请求。线上完整识别、跨实例和升级后的任务持续性需部署后另验，不以单元测试冒充。
