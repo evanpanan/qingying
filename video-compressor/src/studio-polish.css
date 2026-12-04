@@ -541,3 +541,6 @@
   .download-result:has(> .result-media video) { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
   .download-result .result-media:has(video) { grid-column: 1; grid-row: auto; height: 240px; }
 }
+
+.download-result .result-actions { justify-content: flex-start; }
+.download-result .result-actions .primary-button { margin-left: 0; order: -1; }

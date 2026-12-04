@@ -1,6 +1,6 @@
 import { readWorkspaceValue, writeWorkspaceValue } from '../lib/workspace-session'
 import {downloadEntry} from '../lib/download-entry'
-import { downloadFormatSize } from '../lib/download-format-size'
+import { downloadFormatSize, estimateMp3Bytes } from '../lib/download-format-size'
 import TransferStatus from './TransferStatus'
 import {downloadProblem} from '../lib/download-problem'
 import type {TransferSample} from '../lib/transfer-status'
@@ -135,6 +135,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
     const [transcriptRecord, setTranscriptRecord] = useState<number | false>(false);
     const transcriptAbort = useRef<AbortController | null>(null);
     const [input, setInput] = useState('');
+    const [mediaDuration, setMediaDuration] = useState<{url: string; seconds: number} | null>(null);
     useEffect(() => {
         const source = isTauri() ? null : downloadEntry(window.location.search);
         setInput(source || readWorkspaceValue('download-input'));
@@ -355,14 +356,14 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
       {data && (transcript || transcribing || transcriptError) && <div className="download-result-tabs" role="group" aria-label={t("解析结果类型")}><button aria-pressed={resultView === 'media'} onClick={() => setResultView('media')}>{t("下载结果")}</button><button aria-pressed={resultView === 'transcript'} onClick={() => setResultView('transcript')}>{t("视频文案")}</button></div>}</div><div className="download-content-panes">{resultView === 'transcript' && <LinkTranscript draftRows={draftRows} title={transcriptTitle || t('视频文案')} recordId={transcriptRecord} onChange={setTranscript} result={transcript} busy={transcribing} progress={transcriptProgress} status={transcriptStatus} error={transcriptError} onStop={() => transcriptAbort.current?.abort()}/>}{isTauri() && !data && !jobs.length && resultView === 'media' && <div className="download-desktop-empty"><ArrowDown size={30}/></div>}{data && resultView === 'media' && <div className="download-result reveal" data-testid="download-result">
         <div className="result-heading"><span className="eyebrow">{t(data.platformName)} / {data.type === 'image' ? 'IMAGE' : 'MEDIA'}</span><h3 title={data.title}>{data.title || t("你的文件已就绪")}</h3>{data.author && <p>{data.author}</p>}</div>
         {data.type === 'image' ? <div className="image-results">{data.images?.map((image, index) => <button key={`${index}-${image.url}`} onClick={() => save(image.url, 'jpg', index)} disabled={jobs.some(job => job.input.sourceUrl === sourceUrl && job.input.index === index && ['queued', 'downloading'].includes(job.status))}><img alt={t("图片 {0}", [index + 1])} src={`/api/proxy?url=${encodeURIComponent(image.url)}`} loading="lazy"/><span><ArrowDown size={15}/>{t("保存")}{index + 1}</span></button>)}</div> : <>
-          <div className="download-output" role="group" aria-label={t("下载内容")}><button aria-pressed={outputFormat === 'original'} onClick={() => setOutputFormat('original')}>{data.type === 'audio' ? t("原音频") : t("视频")}</button><button aria-pressed={outputFormat === 'mp3'} onClick={() => setOutputFormat('mp3')}>{t("MP3 音频")}</button><small>{outputFormat === 'mp3' ? t("提取音频并生成 MP3 · 本机处理") : t("保留原作品格式")}</small></div>
+          <div className="download-output" role="group" aria-label={t("下载内容")}><button aria-pressed={outputFormat === 'original'} onClick={() => setOutputFormat('original')}>{data.type === 'audio' ? t("原音频") : t("视频")}</button><button aria-pressed={outputFormat === 'mp3'} onClick={() => setOutputFormat('mp3')}>{t("MP3 音频")}{downloadFormatSize({ filesizeApprox: estimateMp3Bytes(mediaDuration?.url === current?.url ? mediaDuration?.seconds : undefined) }) && <span> · {downloadFormatSize({ filesizeApprox: estimateMp3Bytes(mediaDuration?.url === current?.url ? mediaDuration?.seconds : undefined) })}</span>}</button><small>{outputFormat === 'mp3' ? t("提取音频并生成 MP3 · 本机处理") : t("保留原作品格式")}</small></div>
           {outputFormat !== 'mp3' && !isTauri() && (formats.length > 1 || formats.some(f => downloadFormatSize(f))) && <div className="format-choices">{formats.map((f, index) => <button key={f.id} className={index === selected ? 'selected' : ''} onClick={() => setSelected(index)}>{uiLabel(f.label)}{downloadFormatSize(f) && <span className="format-file-size"> · {downloadFormatSize(f)}</span>}</button>)}</div>}
           <div className="result-actions">
           <button className="quiet-button" disabled={transcribing} onClick={() => void extractText(sourceUrl)}><FileText size={16}/>{t("提取文案")}</button>
           {!preparedJob && <button className="primary-button" disabled={Boolean(currentJob)} onClick={() => save(current?.url, current?.ext)}><ArrowDown size={18}/>{currentJob ? currentJob.status === 'queued' ? t("已加入下载队列") : currentJob.transfer?.stage==='processing'?t('正在整理文件…'):`${mobileVideo ? t("准备中") : t("下载中")}${currentJob.progress !== null ? ` ${currentJob.progress}%` : ''}` : mobileVideo ? t("准备视频并保存") : outputFormat === 'mp3' ? t("保存 MP3 音频") : isTauri() ? data.type === 'audio' ? t("保存音频") : t("保存视频") : t("保存 {0}", [current?.label || t("文件")])}</button>}
           </div>
           {preparedJob?.output && <MobileVideoSave key={preparedJob.output} url={preparedJob.output}/>}
-          {!isTauri() && current && <div className="result-media" id="download-preview">{current.audioOnly || data.type === 'audio' ? <audio controls src={`/api/proxy?url=${encodeURIComponent(current.url)}`}/> : <video key={current.id} controls playsInline preload="metadata" src={`/api/proxy?url=${encodeURIComponent(current.url)}`}/>}</div>}
+          {!isTauri() && current && <div className="result-media" id="download-preview">{current.audioOnly || data.type === 'audio' ? <audio controls onLoadedMetadata={e => setMediaDuration({url: current.url, seconds: e.currentTarget.duration})} src={`/api/proxy?url=${encodeURIComponent(current.url)}`}/> : <video key={current.id} onLoadedMetadata={e => setMediaDuration({url: current.url, seconds: e.currentTarget.duration})} controls playsInline preload="metadata" src={`/api/proxy?url=${encodeURIComponent(current.url)}`}/>}</div>}
         </>}
       </div>}
       {jobs.length > 0 && <section className="download-jobs" aria-label={t("下载任务")}>
