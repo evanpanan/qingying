@@ -19,6 +19,7 @@ export function assertPrerenderedPage(path:string,html:string){
  if(path==='/privacy'){
   if(!html.includes('PostHog'))fail('analytics disclosure missing')
   if(!html.includes('DeepSeek'))fail('cloud speech disclosure missing')
- }
- if(html.includes('class="usage-preference"'))fail('removed analytics preference returned')
+  const preferences=html.match(/class="usage-preference"/g)||[]
+  if(preferences.length!==1||!/<label\b[^>]*\bclass="usage-preference"[^>]*>(?:(?!<\/label>)[\s\S])*<input\b[^>]*\brole="switch"/.test(html))fail('expected one analytics preference switch')
+ }else if(html.includes('class="usage-preference"'))fail('analytics preference outside privacy page')
 }

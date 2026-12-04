@@ -56,7 +56,7 @@ test('valid configuration allows events, but a preference changed while loading 
 test('prerender requires the disclosed switch on privacy only',()=>{
  const heading='<h1>LightVid</h1>'
  const control='<label class="usage-preference"><input role="switch"></label>'
- assert.doesNotThrow(()=>assertPrerenderedPage('/privacy',heading+'PostHog'+control))
- assert.throws(()=>assertPrerenderedPage('/privacy',heading+'PostHog'),/preference missing/)
+ assert.doesNotThrow(()=>assertPrerenderedPage('/privacy',heading+'PostHog DeepSeek'+control))
+ assert.throws(()=>assertPrerenderedPage('/privacy',heading+'PostHog DeepSeek'),/expected one analytics preference switch/)
  assert.throws(()=>assertPrerenderedPage('/',heading+'<textarea id="share-link"></textarea>'+control),/outside privacy/)
 })
