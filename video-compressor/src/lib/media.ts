@@ -109,6 +109,8 @@ export interface DownloadFormat {
 }
 
 export interface DownloadData {
+  metadata?: {duration?:number;language?:string}
+  subtitles?: {url:string;language:string;ext?:string;source?:string}[]
   title?: string
   author?: string
   platformName: string

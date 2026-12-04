@@ -1,3 +1,4 @@
+import { Transform } from 'node:stream'
 import { lookup } from 'node:dns/promises'
 import { isIP } from 'node:net'
 import { pipeline } from 'node:stream/promises'
@@ -117,8 +118,9 @@ export default async function handler(req: any, res: any) {
       return
     }
 
+    const subtitle = req.query?.subtitle === '1'
     const contentType = upstream.headers['content-type'] || ''
-    if (!/^(video\/|audio\/|image\/|application\/octet-stream)/i.test(contentType)) {
+    if (!(subtitle ? /^(text\/(vtt|plain)|application\/(json|x-subrip|octet-stream))(?:;|$)/i.test(contentType) : /^(video\/|audio\/|image\/|application\/octet-stream)/i.test(contentType))) {
       upstream.destroy()
       res.status(400).json({ ok: false, error: '该地址不是可下载的媒体文件' })
       return
@@ -138,7 +140,11 @@ export default async function handler(req: any, res: any) {
       res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(name)}`)
     }
 
-    await pipeline(upstream, res)
+    if (subtitle) {
+      let bytes = 0
+      const bound = new Transform({ transform(chunk, _encoding, callback) { bytes += chunk.length; callback(bytes > 2 * 1024 * 1024 ? new Error('字幕文件过大') : null, chunk) } })
+      await pipeline(upstream, bound, res)
+    } else await pipeline(upstream, res)
   } catch (e: any) {
     if (res.headersSent) res.destroy()
     else res.status(502).json({ ok: false, error: e?.message || '媒体代理请求失败' })

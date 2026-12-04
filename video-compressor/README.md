@@ -33,6 +33,8 @@ Windows PowerShell 激活环境可用 `.\.venv\Scripts\Activate.ps1`，并将 `L
 
 CheeseCool 可通过 `/video-downloader?from=cheesecool&url=…` 带入公开作品链接。仅预填输入，不自动解析或下载；页面接收后清除地址中的原链接。
 
+网页文案提取优先读取同语言字幕，否则使用 DeepSeek 云端识别；仅发送音频，密钥保留在服务器。[实现与验证记录](docs/CLOUD-TRANSCRIPTION.md)。
+
 ## 处理约束
 
 - 下载解析使用自运行引擎；抖音、小红书等有专用处理路径。推荐目录不是白名单，不保证每条链接可用。

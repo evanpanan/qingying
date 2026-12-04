@@ -24,3 +24,12 @@ jobs:
         run: |
           node scripts/check-deployment.mjs
           node --test tests/deployment.test.ts
+
+      - name: Install locked dependencies for speech regression checks
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+        working-directory: video-compressor
+        run: npm ci
+      - name: Speech API, decoding, cancellation, subtitles and production ESM imports
+        working-directory: video-compressor
+        run: node --import tsx --test tests/cloud-transcript.test.ts tests/audio-samples.test.ts tests/transcript-source.test.ts tests/transcribe-api.test.ts tests/deepseek-asr.test.ts tests/server-esm.test.ts tests/transcript-policy.test.ts

@@ -130,6 +130,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
     guidanceKey?: number;
     onWorkingChange?: (value: boolean) => void;
 }) {
+    const [draftText, setDraftText] = useState('');
     const [draftRows, setDraftRows] = useState<TranscriptResult['rows']>([]);
     const [transcribing, setTranscribing] = useState(false), [transcript, setTranscript] = useState<TranscriptResult | null>(null), [transcriptStatus, setTranscriptStatus] = useState(''), [transcriptError, setTranscriptError] = useState(''), [transcriptProgress, setTranscriptProgress] = useState(0), [transcriptTitle, setTranscriptTitle] = useState(''), [resultView, setResultView] = useState<'media' | 'transcript'>('media'), [textLanguage, setTextLanguage] = useState('auto');
     const [transcriptRecord, setTranscriptRecord] = useState<number | false>(false);
@@ -199,7 +200,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
         setInput(value);
         setData(null);
         setTranscript(null);
-        setDraftRows([]);
+        setDraftRows([]); setDraftText('');
         setTranscriptRecord(false);
         setTranscriptError('');
         setTranscriptStatus('');
@@ -281,7 +282,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
         const c = new AbortController();
         transcriptAbort.current = c;
         setTranscribing(true);
-        setDraftRows([]);
+        setDraftRows([]); setDraftText('');
         setTranscriptRecord(false);
         setTranscript(null);
         setTranscriptError('');
@@ -291,8 +292,8 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
         setResultView('transcript');
         setError('');
         try {
-            const value = await transcribeLink(source, textLanguage, c.signal, (n, text, rows) => { setTranscriptProgress(previous=>Math.max(previous,n)); setTranscriptStatus(text); if (rows)
-                setDraftRows(rows); });
+            const value = await transcribeLink(source, textLanguage, c.signal, (n, text, rows, textDraft) => { if(textDraft!==undefined)setDraftText(textDraft); setTranscriptProgress(previous=>Math.max(previous,n)); setTranscriptStatus(text); if (rows)
+                setDraftRows(rows); }, sourceUrl === source ? data ?? undefined : undefined);
             c.signal.throwIfAborted();
             setTranscript(value.result);
             setTranscriptTitle(value.title);
@@ -300,7 +301,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
             setTranscriptStatus(rememberResult(value.title, value.result) ? '文案已提取，已保存在最近文案' : '文案已提取，请复制或导出保存');
         }
         catch (e) {
-            setDraftRows([]);
+            setDraftRows([]); setDraftText('');
             setTranscriptError(c.signal.aborted ? '已停止提取' : errorMessage(e));
             setTranscriptStatus('');
         }
@@ -353,7 +354,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
       {busy && <ProcessingStatus kind="parse" status={t("正在解析链接")}/>}
       {!busy && parseMs !== null && <p className="parse-timing" role="status"><Clock3 size={13}/>{busy ? t("解析中") : error ? t("本次解析用时") : t("解析完成")} · {formatElapsed(busy ? Math.max(0, clock - parseStarted) : parseMs ?? 0)}</p>}
       {error && <DownloadFailure error={error} source={safeShare(input)}/>}
-      {data && (transcript || transcribing || transcriptError) && <div className="download-result-tabs" role="group" aria-label={t("解析结果类型")}><button aria-pressed={resultView === 'media'} onClick={() => setResultView('media')}>{t("下载结果")}</button><button aria-pressed={resultView === 'transcript'} onClick={() => setResultView('transcript')}>{t("视频文案")}</button></div>}</div><div className="download-content-panes">{resultView === 'transcript' && <LinkTranscript draftRows={draftRows} title={transcriptTitle || t('视频文案')} recordId={transcriptRecord} onChange={setTranscript} result={transcript} busy={transcribing} progress={transcriptProgress} status={transcriptStatus} error={transcriptError} onStop={() => transcriptAbort.current?.abort()}/>}{isTauri() && !data && !jobs.length && resultView === 'media' && <div className="download-desktop-empty"><ArrowDown size={30}/></div>}{data && resultView === 'media' && <div className="download-result reveal" data-testid="download-result">
+      {data && (transcript || transcribing || transcriptError) && <div className="download-result-tabs" role="group" aria-label={t("解析结果类型")}><button aria-pressed={resultView === 'media'} onClick={() => setResultView('media')}>{t("下载结果")}</button><button aria-pressed={resultView === 'transcript'} onClick={() => setResultView('transcript')}>{t("视频文案")}</button></div>}</div><div className="download-content-panes">{resultView === 'transcript' && <LinkTranscript draftText={draftText} draftRows={draftRows} title={transcriptTitle || t('视频文案')} recordId={transcriptRecord} onChange={setTranscript} result={transcript} busy={transcribing} progress={transcriptProgress} status={transcriptStatus} error={transcriptError} onStop={() => transcriptAbort.current?.abort()}/>}{isTauri() && !data && !jobs.length && resultView === 'media' && <div className="download-desktop-empty"><ArrowDown size={30}/></div>}{data && resultView === 'media' && <div className="download-result reveal" data-testid="download-result">
         <div className="result-heading"><span className="eyebrow">{t(data.platformName)} / {data.type === 'image' ? 'IMAGE' : 'MEDIA'}</span><h3 title={data.title}>{data.title || t("你的文件已就绪")}</h3>{data.author && <p>{data.author}</p>}</div>
         {data.type === 'image' ? <div className="image-results">{data.images?.map((image, index) => <button key={`${index}-${image.url}`} onClick={() => save(image.url, 'jpg', index)} disabled={jobs.some(job => job.input.sourceUrl === sourceUrl && job.input.index === index && ['queued', 'downloading'].includes(job.status))}><img alt={t("图片 {0}", [index + 1])} src={`/api/proxy?url=${encodeURIComponent(image.url)}`} loading="lazy"/><span><ArrowDown size={15}/>{t("保存")}{index + 1}</span></button>)}</div> : <>
           <div className="download-output" role="group" aria-label={t("下载内容")}><button aria-pressed={outputFormat === 'original'} onClick={() => setOutputFormat('original')}>{data.type === 'audio' ? t("原音频") : t("视频")}</button><button aria-pressed={outputFormat === 'mp3'} onClick={() => setOutputFormat('mp3')}>{t("MP3 音频")}{downloadFormatSize({ filesizeApprox: estimateMp3Bytes(mediaDuration?.url === current?.url ? mediaDuration?.seconds : undefined) }) && <span> · {downloadFormatSize({ filesizeApprox: estimateMp3Bytes(mediaDuration?.url === current?.url ? mediaDuration?.seconds : undefined) })}</span>}</button><small>{outputFormat === 'mp3' ? t("提取音频并生成 MP3 · 本机处理") : t("保留原作品格式")}</small></div>
