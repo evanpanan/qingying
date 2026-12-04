@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { recognizeDeepSeek, SpeechError, wavDuration } from '../server/deepseek-asr'
+import { recognizeDeepSeek, SpeechError, wavDuration } from '../server/deepseek-asr.js'
 
 export const config = { maxDuration: 60 }
 const origins = new Set(['https://www.lightvid.app', 'https://lightvid.app'])
