@@ -2,6 +2,12 @@ import { start, getHookByToken, getRun } from 'workflow/api'
 import { transcription, quotaSlot } from '../workflows/transcription.js'
 import { authenticate, taskId, readTaskId, digest, seal, sourceUrl, limits, type Client } from './security.js'
 import { ApiError, failure, queued, type Snapshot } from './contracts.js'
+const requestLimits = new Map<string,{count:number;until:number}>()
+function limitRequests(client:Client){
+  const now=Date.now(),quota=requestLimits.get(client.id)
+  if(!quota || quota.until<=now){requestLimits.set(client.id,{count:1,until:now+60_000});return}
+  if(++quota.count>120)throw new ApiError('RATE_LIMITED',429)
+}
 const headers = { 'Cache-Control':'private, no-store', 'X-Robots-Tag':'noindex', 'Content-Type':'application/json', 'X-Content-Type-Options':'nosniff' }
 const response = (body:unknown,status=200,extra:Record<string,string>={}) => new Response(JSON.stringify(body),{status,headers:{...headers,...extra}})
 function missing(error: unknown) { return (error as any)?.name === 'HookNotFoundError' || (error as any)?.status === 404 || (error as any)?.statusCode === 404 }
@@ -36,8 +42,9 @@ export async function handle(req:Request) {
   try {
     // Only the stable production host serves client APIs. Historical deployment
     // URLs must not retain access with revoked keys from their old environment.
-    if (process.env.VERCEL && req.headers.get('host') !== 'lightvid-transcription.vercel.app') throw new ApiError('NOT_FOUND',404)
+    if (process.env.VERCEL && req.headers.get('host') !== 'lightvid-transcription-evans-projects-bcce81c7.vercel.app') throw new ApiError('NOT_FOUND',404)
     const client=authenticate(req.headers.get('authorization'))
+    limitRequests(client)
     const path=new URL(req.url).pathname.replace(/\/$/,'')
     const id=path.slice('/api/v1/transcriptions'.length).replace(/^\//,'')
     if(!id) {
@@ -78,7 +85,7 @@ export async function handle(req:Request) {
   } catch(e) {
     const error=e instanceof ApiError?e:new ApiError('SERVICE_UNAVAILABLE',503)
     // Never serialize SDK errors, headers, request bodies or provider error strings.
-    return response({error:failure(error.code)},error.status,error.status===429?{'Retry-After':String(3600-Math.floor(Date.now()/1000)%3600)}:{})
+    return response({error:failure(error.code)},error.status,error.status===429?{'Retry-After':error.code==='RATE_LIMITED'?'60':String(3600-Math.floor(Date.now()/1000)%3600)}:{})
   }
 }
 async function inspect(run:ReturnType<typeof getRun>):Promise<Snapshot> {
