@@ -18,6 +18,7 @@ export function assertPrerenderedPage(path:string,html:string){
  if(path.startsWith('/guides/')&&!html.includes('class="guide-body"'))fail('guide body missing')
  if(path==='/privacy'){
   if(!html.includes('PostHog'))fail('analytics disclosure missing')
-  if(!html.includes('class="usage-preference"')||!html.includes('role="switch"'))fail('analytics preference missing')
- }else if(html.includes('class="usage-preference"'))fail('analytics preference outside privacy page')
+  if(!html.includes('DeepSeek'))fail('cloud speech disclosure missing')
+ }
+ if(html.includes('class="usage-preference"'))fail('removed analytics preference returned')
 }

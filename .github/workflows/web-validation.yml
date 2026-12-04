@@ -32,4 +32,4 @@ jobs:
         run: npm ci
       - name: Speech API, decoding, cancellation, subtitles and production ESM imports
         working-directory: video-compressor
-        run: node --import tsx --test tests/cloud-transcript.test.ts tests/audio-samples.test.ts tests/transcript-source.test.ts tests/transcribe-api.test.ts tests/deepseek-asr.test.ts tests/server-esm.test.ts tests/transcript-policy.test.ts
+        run: node --import tsx --test tests/cloud-transcript.test.ts tests/audio-samples.test.ts tests/transcript-source.test.ts tests/transcribe-api.test.ts tests/deepseek-asr.test.ts tests/server-esm.test.ts tests/transcript-policy.test.ts tests/prerender-contract.test.ts
