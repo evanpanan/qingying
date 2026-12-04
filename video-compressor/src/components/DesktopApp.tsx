@@ -1,3 +1,4 @@
+import { readWorkspaceValue, writeWorkspaceValue } from '../lib/workspace-session'
 import {t,uiLabel,uiMessage} from '../i18n/core'
 import './product-simplify.css';
 import DesktopMoreMenu from './DesktopMoreMenu';
@@ -31,12 +32,13 @@ type Tool = typeof tools[number]['id'];
 function isTool(value: string): value is Tool { return tools.some(tool => tool.id === value); }
 export default function DesktopApp() {
     useDesktopLinks();
-    const [page, setPage] = useState<Tool>('download');
-    const [visited, setVisited] = useState<Set<Tool>>(() => new Set(['download']));
+    const [page, setPage] = useState<Tool>(() => { const saved = readWorkspaceValue('desktop-page'); return isTool(saved) ? saved : 'download'; });
+    const [visited, setVisited] = useState<Set<Tool>>(() => new Set([page]));
     const [sidebar, setSidebar] = useState(true);
     const tasks = useDesktopTasks(), [tasksOpen, setTasksOpen] = useState(false);
     const [guidance, setGuidance] = useState(0);
     function navigate(next: Tool) {
+        writeWorkspaceValue('desktop-page', next);
         window.dispatchEvent(new Event('lightvid:workspace-change'));
         setVisited(old => new Set([...old, next]));
         setPage(next);

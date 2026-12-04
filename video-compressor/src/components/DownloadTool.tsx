@@ -1,3 +1,4 @@
+import { readWorkspaceValue, writeWorkspaceValue } from '../lib/workspace-session'
 import {downloadEntry} from '../lib/download-entry'
 import { downloadFormatSize } from '../lib/download-format-size'
 import TransferStatus from './TransferStatus'
@@ -135,10 +136,10 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
     const transcriptAbort = useRef<AbortController | null>(null);
     const [input, setInput] = useState('');
     useEffect(() => {
-        if (isTauri()) return;
-        const source = downloadEntry(window.location.search);
+        const source = isTauri() ? null : downloadEntry(window.location.search);
+        setInput(source || readWorkspaceValue('download-input'));
         if (!source) return;
-        setInput(source);
+        writeWorkspaceValue('download-input', source);
         const entry = new URL(window.location.href);
         entry.searchParams.delete('url');
         window.history.replaceState(window.history.state, '', entry.pathname + entry.search + entry.hash);
@@ -193,6 +194,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
         return () => { animation?.cancel(); window.clearTimeout(timer); };
     }, [guidanceKey]);
     function replaceInput(value: string) {
+        writeWorkspaceValue('download-input', value);
         setInput(value);
         setData(null);
         setTranscript(null);
