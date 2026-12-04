@@ -29,12 +29,14 @@ const faq = [
     ['换配音会保留背景音乐吗？', '目前会替换整个原音轨；只换字幕则保留原声音。'],
     ['下载失败怎么办？', '确认作品公开可访问，或使用桌面版重试。'],
 ];
-export default function Landing({ onNavigate, compact = false, intent = 'download' }: {
+export default function Landing({ onNavigate, compact = false, intent = 'download', homeReturn = 0 }: {
     intent?: 'download' | 'transcript';
     onNavigate: (page: Page) => void;
     compact?: boolean;
+    homeReturn?: number;
 }) {
     const [working, setWorking] = useState(false);
+    const [dismissedHome, setDismissedHome] = useState(0);
     const workingChanged = useCallback((value: boolean) => setWorking(value), []);
     const [query, setQuery] = useState('');
     const [guidanceKey, setGuidanceKey] = useState(0);
@@ -44,9 +46,9 @@ export default function Landing({ onNavigate, compact = false, intent = 'downloa
     const guideToLink = useCallback(() => setGuidanceKey(value => value + 1), []);
     const filtered = PLATFORMS.filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase()));
     return <main className={compact ? "seo-landing" : undefined}>
-    <section className="hero-stage" data-working={working} ref={heroRef} data-motion={heroActive ? 'running' : 'paused'}>
+    <section className="hero-stage" data-working={working && homeReturn <= dismissedHome} ref={heroRef} data-motion={heroActive ? 'running' : 'paused'}>
       {!compact && <div className="hero-copy reveal"><h1>{t("喜欢的视频，")}<br /><em>{t("留在你身边。")}</em></h1><HeroRibbon /></div>}
-      <div className={compact ? "hero-tool" : "hero-tool reveal"} id="download-tool" onPointerMove={surface.onPointerMove} onPointerLeave={surface.onPointerLeave}><DownloadTool intent={intent} guidanceKey={guidanceKey} onWorkingChange={workingChanged}/></div>
+      <div className={compact ? "hero-tool" : "hero-tool reveal"} id="download-tool" onClickCapture={() => setDismissedHome(homeReturn)} onInputCapture={() => setDismissedHome(homeReturn)} onPointerMove={surface.onPointerMove} onPointerLeave={surface.onPointerLeave}><DownloadTool intent={intent} guidanceKey={guidanceKey} onWorkingChange={workingChanged}/></div>
     </section>
     {!compact && <>
     <ExperienceGallery onNavigate={onNavigate}/>
