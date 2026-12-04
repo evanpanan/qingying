@@ -1,3 +1,5 @@
+import { useTranscriptWorkspace } from '../lib/use-transcript-workspace'
+import { clearTranscriptWorkspace } from '../lib/transcript-workspace'
 import { readWorkspaceValue, writeWorkspaceValue } from '../lib/workspace-session'
 import {downloadEntry} from '../lib/download-entry'
 import { downloadFormatSize, estimateMp3Bytes } from '../lib/download-format-size'
@@ -18,7 +20,7 @@ import { rememberTranscript } from '../lib/transcript-history';
 import WorkbenchPanel from './WorkbenchPanel';
 import './download-tool.css';
 import { useDesktopTask } from '../lib/desktop-tasks';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowDown, ArrowUpRight, Check, Clipboard, Link2, X, FolderOpen, History, RotateCcw, Clock3, FileText } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
@@ -136,11 +138,13 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
     const [transcriptRecord, setTranscriptRecord] = useState<number | false>(false);
     const transcriptAbort = useRef<AbortController | null>(null);
     const [input, setInput] = useState('');
+    const incomingEntry = useRef(false);
     const [mediaDuration, setMediaDuration] = useState<{url: string; seconds: number} | null>(null);
     useEffect(() => {
         const source = isTauri() ? null : downloadEntry(window.location.search);
         setInput(source || readWorkspaceValue('download-input'));
         if (!source) return;
+        incomingEntry.current = true; clearTranscriptWorkspace('download');
         writeWorkspaceValue('download-input', source);
         const entry = new URL(window.location.href);
         entry.searchParams.delete('url');
@@ -162,6 +166,15 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
     const requestRef = useRef<AbortController | null>(null);
     const [sourceUrl, setSourceUrl] = useState('');
     const fieldRef = useRef<HTMLTextAreaElement>(null);
+    const snapshot = useMemo(() => ({input,sourceUrl,data,title:transcriptTitle,result:transcript || (draftText || draftRows.length ? {text:draftText || draftRows.map(row=>row.text).join('\n'),rows:draftRows,srt:''} : null),recordId:transcriptRecord,view:resultView,language:textLanguage,partial:!transcript && Boolean(draftText || draftRows.length),selected,outputFormat}),[input,sourceUrl,data,transcriptTitle,transcript,draftText,draftRows,transcriptRecord,resultView,textLanguage,selected,outputFormat]);
+    const persistWorkspace = useTranscriptWorkspace('download',snapshot,saved=>{
+        setInput(saved.input ?? ''); setSourceUrl(saved.sourceUrl ?? ''); setData(saved.data ?? null);
+        setTranscript(saved.result); setTranscriptTitle(saved.title); setTranscriptRecord(saved.recordId);
+        setResultView(saved.view); setTextLanguage(saved.language);
+        setSelected(Number.isInteger(saved.selected) && saved.selected! >= 0 ? saved.selected! : 0);
+        setOutputFormat(saved.outputFormat === 'mp3' ? 'mp3' : 'original');
+        if(saved.partial)setTranscriptStatus('已停止提取');
+    },()=>incomingEntry.current);
     const platform = identifyPlatform(input);
     const ticking = busy || jobs.some(job => job.status === 'downloading' || job.status === 'queued');
     useDesktopTask(ticking || transcribing, 'download', transcribing ? '提取视频文案' : busy ? '解析链接' : '下载文件', transcribing ? transcriptProgress : jobs.find(job => job.status === 'downloading')?.progress || 0);
@@ -196,6 +209,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
         return () => { animation?.cancel(); window.clearTimeout(timer); };
     }, [guidanceKey]);
     function replaceInput(value: string) {
+        clearTranscriptWorkspace('download');
         writeWorkspaceValue('download-input', value);
         setInput(value);
         setData(null);
@@ -267,7 +281,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
             setBusy(false);
         }
     }
-    function rememberResult(title: string, result: TranscriptResult) { const id = rememberTranscript(title, result); setTranscriptRecord(id); return id; }
+    function rememberResult(title: string, result: TranscriptResult) { const id = rememberTranscript(title, result); setTranscriptRecord(id); persistWorkspace({title,result,recordId:id,view:'transcript',partial:false}); return id; }
     async function extractText(sourceInput = input) {
         if (busy || transcribing)
             return;
@@ -292,7 +306,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
         setResultView('transcript');
         setError('');
         try {
-            const value = await transcribeLink(source, textLanguage, c.signal, (n, text, rows, textDraft) => { if(textDraft!==undefined)setDraftText(textDraft); setTranscriptProgress(previous=>Math.max(previous,n)); setTranscriptStatus(text); if (rows)
+            const value = await transcribeLink(source, textLanguage, c.signal, (n, text, rows, textDraft) => { if(textDraft!==undefined){setDraftText(textDraft);persistWorkspace({result:textDraft?{text:textDraft,rows:[],srt:'',timing:'none'}:null,partial:true,view:'transcript'});} setTranscriptProgress(previous=>Math.max(previous,n)); setTranscriptStatus(text); if (rows)
                 setDraftRows(rows); }, sourceUrl === source ? data ?? undefined : undefined);
             c.signal.throwIfAborted();
             setTranscript(value.result);
@@ -354,7 +368,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
       {busy && <ProcessingStatus kind="parse" status={t("正在解析链接")}/>}
       {!busy && parseMs !== null && <p className="parse-timing" role="status"><Clock3 size={13}/>{busy ? t("解析中") : error ? t("本次解析用时") : t("解析完成")} · {formatElapsed(busy ? Math.max(0, clock - parseStarted) : parseMs ?? 0)}</p>}
       {error && <DownloadFailure error={error} source={safeShare(input)}/>}
-      {data && (transcript || transcribing || transcriptError) && <div className="download-result-tabs" role="group" aria-label={t("解析结果类型")}><button aria-pressed={resultView === 'media'} onClick={() => setResultView('media')}>{t("下载结果")}</button><button aria-pressed={resultView === 'transcript'} onClick={() => setResultView('transcript')}>{t("视频文案")}</button></div>}</div><div className="download-content-panes">{resultView === 'transcript' && <LinkTranscript draftText={draftText} draftRows={draftRows} title={transcriptTitle || t('视频文案')} recordId={transcriptRecord} onChange={setTranscript} result={transcript} busy={transcribing} progress={transcriptProgress} status={transcriptStatus} error={transcriptError} onStop={() => transcriptAbort.current?.abort()}/>}{isTauri() && !data && !jobs.length && resultView === 'media' && <div className="download-desktop-empty"><ArrowDown size={30}/></div>}{data && resultView === 'media' && <div className="download-result reveal" data-testid="download-result">
+      {data && (transcript || transcribing || transcriptError) && <div className="download-result-tabs" role="group" aria-label={t("解析结果类型")}><button aria-pressed={resultView === 'media'} onClick={() => setResultView('media')}>{t("下载结果")}</button><button aria-pressed={resultView === 'transcript'} onClick={() => setResultView('transcript')}>{t("视频文案")}</button></div>}</div><div className="download-content-panes">{resultView === 'transcript' && <LinkTranscript draftText={draftText} draftRows={draftRows} title={transcriptTitle || t('视频文案')} recordId={transcriptRecord} onChange={value=>{setTranscript(value);persistWorkspace({result:value,partial:false});}} result={transcript} busy={transcribing} progress={transcriptProgress} status={transcriptStatus} error={transcriptError} onStop={() => transcriptAbort.current?.abort()}/>}{isTauri() && !data && !jobs.length && resultView === 'media' && <div className="download-desktop-empty"><ArrowDown size={30}/></div>}{data && resultView === 'media' && <div className="download-result reveal" data-testid="download-result">
         <div className="result-heading"><span className="eyebrow">{t(data.platformName)} / {data.type === 'image' ? 'IMAGE' : 'MEDIA'}</span><h3 title={data.title}>{data.title || t("你的文件已就绪")}</h3>{data.author && <p>{data.author}</p>}</div>
         {data.type === 'image' ? <div className="image-results">{data.images?.map((image, index) => <button key={`${index}-${image.url}`} onClick={() => save(image.url, 'jpg', index)} disabled={jobs.some(job => job.input.sourceUrl === sourceUrl && job.input.index === index && ['queued', 'downloading'].includes(job.status))}><img alt={t("图片 {0}", [index + 1])} src={`/api/proxy?url=${encodeURIComponent(image.url)}`} loading="lazy"/><span><ArrowDown size={15}/>{t("保存")}{index + 1}</span></button>)}</div> : <>
           <div className="download-output" role="group" aria-label={t("下载内容")}><button aria-pressed={outputFormat === 'original'} onClick={() => setOutputFormat('original')}>{data.type === 'audio' ? t("原音频") : t("视频")}</button><button aria-pressed={outputFormat === 'mp3'} onClick={() => setOutputFormat('mp3')}>{t("MP3 音频")}{downloadFormatSize({ filesizeApprox: estimateMp3Bytes(mediaDuration?.url === current?.url ? mediaDuration?.seconds : undefined) }) && <span> · {downloadFormatSize({ filesizeApprox: estimateMp3Bytes(mediaDuration?.url === current?.url ? mediaDuration?.seconds : undefined) })}</span>}</button><small>{outputFormat === 'mp3' ? t("提取音频并生成 MP3 · 本机处理") : t("保留原作品格式")}</small></div>
