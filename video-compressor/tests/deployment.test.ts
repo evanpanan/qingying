@@ -23,6 +23,8 @@ test('Python 函数排除安装包和前端文件，保留自有解析能力', (
     'node_modules/typescript/lib/typescript.js',
     '.venv/lib/python3.12/site-packages/test.py',
     'tests/test_extract.py',
+    'transcription-service/node_modules/workflow/dist/index.js',
+    'transcription-service/.vercel/output/functions/__server.func/index.mjs',
   ]) {
     assert(matchesGlob(file, exclusions), file)
   }

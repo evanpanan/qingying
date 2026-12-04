@@ -1,12 +1,12 @@
 # CheeseCool 授权转写 API v1
 
-状态：实现及本机任务验证完成；正式地址与线上验证记录在部署后补充。现有网页 `/api/transcribe` 保持兼容，网页继续校验 Origin。新接口仅供服务端调用，不能把密钥放进前端代码。
+状态：后台已部署并完成真实音轨转写验证；官网统一地址随本次路由部署接通。现有网页 `/api/transcribe` 保持兼容，网页继续校验 Origin。新接口仅供服务端调用，不能把密钥放进前端代码。
 
 ## 请求
 
 所有接口使用 `Authorization: Bearer <API_KEY>`，不需要 Origin。地址统一为 `https://www.lightvid.app/api/v1/transcriptions`。响应禁用缓存。
 
-- `POST /api/v1/transcriptions`，JSON `{"url":"https://www.douyin.com/video/<VIDEO_ID>"}`。只接受原始 HTTPS 作品链接，不接受媒体直链、音频文件或网页分享文本。返回 HTTP 202、`id`、`status_url`、`reused`；用 `status_url` 查询。
+- `POST /api/v1/transcriptions`，JSON `{"url":"https://www.douyin.com/video/<VIDEO_ID>"}`。只接受原始 HTTPS 作品链接，不接受媒体直链、音频文件或网页分享文本。当前接收 YouTube、抖音、小红书、B站、快手、TikTok、Instagram、X 的主域/已列明短链。返回 HTTP 202、`id`、`status_url`、`reused`；用 `status_url` 查询。
 - `GET /api/v1/transcriptions/{id}`：同一调用方的有效密钥才能查询。建议每 3 秒轮询。
 - `DELETE /api/v1/transcriptions/{id}`：取消任务，重复取消安全。已完成任务保留完成状态；取消不保证撤回已发出的识别请求或退费。
 
@@ -90,4 +90,15 @@ curl --request POST 'https://www.lightvid.app/api/v1/transcriptions' \
 
 真实构建：Linux `npm run build:vercel`，检查三个物理函数及两个指向 __server 的 API 别名、FFmpeg Linux x64 ELF 与实际编解码、每个未压缩函数小于 240 MiB。macOS 的普通构建不算 Linux 产物验证。
 
-真实任务：本机已验证匿名 401、无 Origin Bearer 创建 202、同键复用 ID、查询、取消、取消后重复提交不重新执行、并发去重及进程重启后的任务/配额保留；真实抖音 `7677038564210756915` 成功读取并解码约 171.13 秒音轨，在缺少本机识别密钥时返回结构化 CONFIG_MISSING，没有付费请求。线上完整识别、跨实例和升级后的任务持续性需部署后另验，不以单元测试冒充。
+真实任务：本机已验证匿名 401、无 Origin Bearer 创建 202、同键复用 ID、查询、取消、取消后重复提交不重新执行、并发去重及进程重启后的任务/配额保留；真实抖音 `7677038564210756915` 成功读取并解码约 171.13 秒音轨，在缺少本机识别密钥时返回结构化 CONFIG_MISSING，没有付费请求。
+
+## 2026-12-04 部署验证
+
+- 后台项目 `lightvid-transcription`，HND1，Node 24。Linux CI 单元测试、真实本机 Workflow 集成、云端构建均成功。打包后的 FFmpeg 实际编解码通过；主任务函数 72.1 MiB，其余物理函数及 API 别名约 7.1 MiB，低于 240 MiB 安全预算。
+- 原网页 12 项服务器鉴权/ESM/部署回归通过；网站生产构建通过。官网实测：无 Origin 的有效后台密钥进入音频校验（无效音频 400），匿名 403，错误密钥 401。
+- 生产后台实测：匿名 401、错误密钥 401、有效密钥提交 202；真实抖音 `7677038564210756915` 完成约 171.131 秒音轨，返回 1109 字中文识别文本。覆盖范围 `[0,90]`、`[90,171.1310625]`，无虚构句子时间戳。供应商未提供语言检测字段，仍诚实返回 `und`，不依据文字外观伪称已检测语言。
+- 完成后重复提交返回同一 ID、`reused=true`。线上取消及取消后重提使用独立验证请求键；取消结果和重复请求已验证。未声称逐字准确率或整条视频耗时基准。
+- 用户明确批准 Production API 域名公开；项目使用 Standard Protection，预览及历史部署继续 SSO，历史地址实测 401。客户接口还固定校验生产 Host，拒绝历史环境直接访问。官网部署保护保持原样。
+- 密钥在 Vercel Production 中以 sensitive 变量单独配置，未写入仓库；提供给 CheeseCool 的本机文件权限为 0600。调用方部署时单独配置其服务器秘密环境变量。
+
+正式生产后台固定 Host 为 `lightvid-transcription-evans-projects-bcce81c7.vercel.app`；业务调用统一使用官网 `/api/v1/transcriptions`，不使用历史/分支部署 URL。客户端应保存结果；本次测试没有单独验证任务跨版本升级持续执行，依赖 Workflow 的版本固定执行机制，不能用本机进程重启测试代替这一项。

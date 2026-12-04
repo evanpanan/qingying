@@ -71,6 +71,6 @@ npm run dev
 
 桌面版自动沿用 macOS 已配置的 HTTP/HTTPS 系统代理；YouTube 等平台需要电脑网络能够访问对应网站。
 
-## 授权转写接口（待正式部署验证）
+## 授权转写接口
 
-新增供服务端调用的 Bearer 授权异步接口，支持任务查询、取消、幂等去重和调用方配额。原网页转写流程保留。详见 [接口文档](video-compressor/docs/TRANSCRIPTION-API.md)；正式开放与实测结果以文档部署记录为准。
+新增供服务端调用的 Bearer 授权异步接口，支持任务查询、取消、幂等去重和调用方配额。原网页转写流程保留。详见 [接口文档](video-compressor/docs/TRANSCRIPTION-API.md)；部署记录包含真实音轨、鉴权、去重、取消和 Linux 打包验证。

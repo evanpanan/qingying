@@ -9,13 +9,17 @@
     },
     "api/extract.py": {
       "maxDuration": 60,
-      "excludeFiles": "{public/**,dist/**,src/**,src-tauri/**,node_modules/**,.venv/**,tests/**,scripts/**,transcription-service/**,**/__pycache__/**}"
+      "excludeFiles": "{public/**,dist/**,src/**,src-tauri/**,node_modules/**,.venv/**,tests/**,scripts/**,transcription-service/**,transcription-service/.*/**,**/__pycache__/**}"
     },
     "api/update.ts": {
       "maxDuration": 30
     }
   },
   "installCommand": "ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm ci",
+  "rewrites": [
+    { "source": "/api/v1/transcriptions", "destination": "https://lightvid-transcription-evans-projects-bcce81c7.vercel.app/api/v1/transcriptions" },
+    { "source": "/api/v1/transcriptions/:id", "destination": "https://lightvid-transcription-evans-projects-bcce81c7.vercel.app/api/v1/transcriptions/:id" }
+  ],
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
