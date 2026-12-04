@@ -132,6 +132,8 @@ def extract(url):
                      f"{height}p · {ext.upper()}" if video else f"音频 · {ext.upper()}",
             "url": media_url, "ext": ext, "audioOnly": not video,
             "hasAudio": True if not direct else None,
+            "filesize": item.get("filesize"),
+            "filesizeApprox": item.get("filesize_approx"),
             "_score": (int(video), height, item.get("abr") or 0),
         })
     candidates.sort(key=lambda item: item["_score"], reverse=True)

@@ -99,6 +99,8 @@ export function outputName(name: string, format: OutputFormat) {
 }
 
 export interface DownloadFormat {
+  filesize?: number
+  filesizeApprox?: number
   id: string
   label: string
   url: string

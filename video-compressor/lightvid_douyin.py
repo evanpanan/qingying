@@ -91,6 +91,7 @@ def video_formats(video):
             "id": gear or f"douyin-{index}",
             "label": f"{quality}p · MP4" if quality else "原文件 · MP4",
             "url": urls[0], "ext": "mp4", "audioOnly": False,
+            "filesize": int(play.get("data_size") or 0),
             "_order": (quality, int(play.get("data_size") or 0)),
             "_h265": bool(item.get("is_h265")) or "hvc1" in urls[0],
         })
@@ -101,6 +102,7 @@ def video_formats(video):
             candidates.append({
                 "id": "douyin-play", "label": "原文件 · MP4", "url": urls[0],
                 "ext": "mp4", "audioOnly": False,
+                "filesize": int(play.get("data_size") or 0),
                 "_order": (0, int(play.get("data_size") or 0)), "_h265": "hvc1" in urls[0],
             })
 
@@ -116,7 +118,7 @@ def video_formats(video):
         except ValueError:
             continue
         labels.add(item["label"])
-        formats.append({key: item[key] for key in ("id", "label", "url", "ext", "audioOnly")})
+        formats.append({key: item[key] for key in ("id", "label", "url", "ext", "audioOnly", "filesize")})
     return formats[:6]
 
 

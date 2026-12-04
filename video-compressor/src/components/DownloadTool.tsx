@@ -1,4 +1,5 @@
 import {downloadEntry} from '../lib/download-entry'
+import { downloadFormatSize } from '../lib/download-format-size'
 import TransferStatus from './TransferStatus'
 import {downloadProblem} from '../lib/download-problem'
 import type {TransferSample} from '../lib/transfer-status'
@@ -40,7 +41,7 @@ function normalizeNative(info: any, platformName: string): DownloadData {
     const source = info.formats?.length ? info.formats : [info];
     const video = source.some((f: any) => f.vcodec ? f.vcodec !== 'none' : ['mp4', 'mov', 'webm', 'mkv', 'm4v', 'avi'].includes(f.ext));
     const formats: DownloadFormat[] = source.filter((f: any) => f.url?.startsWith('https://') && !f.has_drm && f.acodec !== 'none' &&
-        ['https', 'http', undefined].includes(f.protocol)).map((f: any) => ({ id: String(f.format_id), label: f.format_note || (f.height ? `${f.height}p · ${f.ext}` : `原文件 · ${f.ext}`), url: f.url, ext: f.ext, audioOnly: f.vcodec === 'none' })).reverse();
+        ['https', 'http', undefined].includes(f.protocol)).map((f: any) => ({ id: String(f.format_id), label: f.format_note || (f.height ? `${f.height}p · ${f.ext}` : `原文件 · ${f.ext}`), url: f.url, ext: f.ext, audioOnly: f.vcodec === 'none', filesize: f.filesize, filesizeApprox: f.filesize_approx })).reverse();
     if (!video && !formats.length)
         throw new Error('未找到可下载的音视频，请换一条公开作品链接');
     return { title: info.title, author: info.uploader, platformName, type: video ? 'video' : 'audio', formats, url: formats[0]?.url };
@@ -353,7 +354,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
         <div className="result-heading"><span className="eyebrow">{t(data.platformName)} / {data.type === 'image' ? 'IMAGE' : 'MEDIA'}</span><h3 title={data.title}>{data.title || t("你的文件已就绪")}</h3>{data.author && <p>{data.author}</p>}</div>
         {data.type === 'image' ? <div className="image-results">{data.images?.map((image, index) => <button key={`${index}-${image.url}`} onClick={() => save(image.url, 'jpg', index)} disabled={jobs.some(job => job.input.sourceUrl === sourceUrl && job.input.index === index && ['queued', 'downloading'].includes(job.status))}><img alt={t("图片 {0}", [index + 1])} src={`/api/proxy?url=${encodeURIComponent(image.url)}`} loading="lazy"/><span><ArrowDown size={15}/>{t("保存")}{index + 1}</span></button>)}</div> : <>
           <div className="download-output" role="group" aria-label={t("下载内容")}><button aria-pressed={outputFormat === 'original'} onClick={() => setOutputFormat('original')}>{data.type === 'audio' ? t("原音频") : t("视频")}</button><button aria-pressed={outputFormat === 'mp3'} onClick={() => setOutputFormat('mp3')}>{t("MP3 音频")}</button><small>{outputFormat === 'mp3' ? t("提取音频并生成 MP3 · 本机处理") : t("保留原作品格式")}</small></div>
-          {outputFormat !== 'mp3' && !isTauri() && formats.length > 1 && <div className="format-choices">{formats.map((f, index) => <button key={f.id} className={index === selected ? 'selected' : ''} onClick={() => setSelected(index)}>{uiLabel(f.label)}</button>)}</div>}
+          {outputFormat !== 'mp3' && !isTauri() && (formats.length > 1 || formats.some(f => downloadFormatSize(f))) && <div className="format-choices">{formats.map((f, index) => <button key={f.id} className={index === selected ? 'selected' : ''} onClick={() => setSelected(index)}>{uiLabel(f.label)}{downloadFormatSize(f) && <span className="format-file-size"> · {downloadFormatSize(f)}</span>}</button>)}</div>}
           <div className="result-actions">
           <button className="quiet-button" disabled={transcribing} onClick={() => void extractText(sourceUrl)}><FileText size={16}/>{t("提取文案")}</button>
           {!preparedJob && <button className="primary-button" disabled={Boolean(currentJob)} onClick={() => save(current?.url, current?.ext)}><ArrowDown size={18}/>{currentJob ? currentJob.status === 'queued' ? t("已加入下载队列") : currentJob.transfer?.stage==='processing'?t('正在整理文件…'):`${mobileVideo ? t("准备中") : t("下载中")}${currentJob.progress !== null ? ` ${currentJob.progress}%` : ''}` : mobileVideo ? t("准备视频并保存") : outputFormat === 'mp3' ? t("保存 MP3 音频") : isTauri() ? data.type === 'audio' ? t("保存音频") : t("保存视频") : t("保存 {0}", [current?.label || t("文件")])}</button>}

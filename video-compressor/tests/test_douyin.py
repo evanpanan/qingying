@@ -36,6 +36,8 @@ class DouyinParseTests(unittest.TestCase):
         self.assertEqual([f["label"] for f in result["formats"]], ["720p · MP4", "540p · MP4"])
         self.assertEqual(result["formats"][0]["url"], "https://v.douyinvod.com/720b")
         self.assertFalse(result["formats"][0]["audioOnly"])
+        self.assertEqual(result["formats"][0]["filesize"], 300)
+        self.assertEqual(result["formats"][1]["filesize"], 100)
 
     def test_play_addr_is_used_when_no_bit_rate(self):
         aweme = {"video": {"height": 1080, "play_addr": {"url_list": ["https://v.douyinvod.com/x"]}}}
