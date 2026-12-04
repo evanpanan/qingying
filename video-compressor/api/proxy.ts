@@ -30,7 +30,7 @@ const PASS_HEADERS = [
   'etag',
 ]
 
-async function publicUrl(raw: string) {
+export async function publicUrl(raw: string) {
   const url = new URL(raw)
   if (url.protocol !== 'https:' || url.username || url.password || (url.port && url.port !== '443')) {
     throw new Error('仅支持公开 HTTPS 媒体地址')
@@ -51,7 +51,7 @@ async function publicUrl(raw: string) {
   return { url, address: records[0].address }
 }
 
-function openPublic(target: Awaited<ReturnType<typeof publicUrl>>, headers: Record<string, string>, signal: AbortSignal) {
+export function openPublic(target: Awaited<ReturnType<typeof publicUrl>>, headers: Record<string, string>, signal: AbortSignal) {
   return new Promise<IncomingMessage>((resolve, reject) => {
     const options: RequestOptions = {
       headers, signal, agent: false, family: 4,

@@ -1,0 +1,9 @@
+{
+  "buildCommand": "npm run build:vercel",
+  "installCommand": "npm ci",
+  "framework": null,
+  "outputDirectory": ".vercel/output",
+  "regions": [
+    "hnd1"
+  ]
+}

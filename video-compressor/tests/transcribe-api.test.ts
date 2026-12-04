@@ -34,3 +34,15 @@ test('paid route rejects invalid callers/audio; server credentials stay upstream
     const second=response();await handler(req,second);assert.equal(second.body.cached,true);assert.equal(calls,1)
   } finally {globalThis.fetch=previousFetch;if(previousKey===undefined)delete process.env.DEEPSEEK_API_KEY;else process.env.DEEPSEEK_API_KEY=previousKey}
 })
+
+test('valid worker calls need no Origin; bad/revoked Bearer cannot fall back to web Origin', async t => {
+  const old=process.env.LIGHTVID_TRANSCRIPTION_WORKER_KEYS, previous=process.env.DEEPSEEK_API_KEY
+  const key='worker-test-'.repeat(6), body=Buffer.from(speechFixture())
+  process.env.DEEPSEEK_API_KEY='test-secret';process.env.LIGHTVID_TRANSCRIPTION_WORKER_KEYS=JSON.stringify([key])
+  t.after(()=>{if(old===undefined)delete process.env.LIGHTVID_TRANSCRIPTION_WORKER_KEYS;else process.env.LIGHTVID_TRANSCRIPTION_WORKER_KEYS=old;if(previous===undefined)delete process.env.DEEPSEEK_API_KEY;else process.env.DEEPSEEK_API_KEY=previous})
+  const req={method:'POST',headers:{authorization:`Bearer ${key}`,'content-type':'audio/wav','content-length':String(body.length)},body}
+  const valid=response();await handler(req,valid);assert.equal(valid.code,200)
+  const invalid=response();await handler({...req,headers:{...req.headers,authorization:'Bearer '+ 'bad'.repeat(24),origin:'https://www.lightvid.app'}},invalid);assert.equal(invalid.code,401)
+  process.env.LIGHTVID_TRANSCRIPTION_WORKER_KEYS='[]'
+  const revoked=response();await handler(req,revoked);assert.equal(revoked.code,401)
+})

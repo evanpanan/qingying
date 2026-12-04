@@ -1,3 +1,4 @@
+import { workerAuthorized } from '../server/worker-auth.js'
 import { createHash } from 'node:crypto'
 import { recognizeDeepSeek, SpeechError, wavDuration } from '../server/deepseek-asr.js'
 
@@ -13,7 +14,9 @@ export default async function handler(req: any, res: any) {
   res.setHeader('X-Robots-Tag', 'noindex')
   if (req.method === 'GET') return res.status(200).json({ ok: true, available: Boolean(process.env.DEEPSEEK_API_KEY) })
   if (req.method !== 'POST') return res.status(405).end()
-  if (!origins.has(req.headers.origin)) return res.status(403).json({ ok: false, code: 'ORIGIN_DENIED' })
+  const worker = workerAuthorized(req.headers.authorization)
+  if (req.headers.authorization && !worker) return res.status(401).json({ ok: false, code: 'UNAUTHORIZED' })
+  if (!worker && !origins.has(req.headers.origin)) return res.status(403).json({ ok: false, code: 'ORIGIN_DENIED' })
   if (!process.env.DEEPSEEK_API_KEY) return res.status(503).json({ ok: false, code: 'CONFIG_MISSING' })
   if (req.headers['content-type']?.split(';')[0] !== 'audio/wav') return res.status(415).json({ ok: false, code: 'INVALID_AUDIO' })
   const length = Number(req.headers['content-length'])
@@ -22,9 +25,9 @@ export default async function handler(req: any, res: any) {
   for (const [key, item] of quota) if (item.until < now) quota.delete(key)
   for (const [key, item] of cache) if (item.until < now) cache.delete(key)
   const ip = String(req.headers['x-vercel-forwarded-for'] || req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0]
-  const key = createHash('sha256').update(ip).digest('hex')
+  const key = createHash('sha256').update(worker ? 'authorized-worker' : ip).digest('hex')
   const usage = quota.get(key) ?? { count: 0, until: now + 3600_000 }
-  if (active >= 4 || usage.count >= 60 || quota.size >= 4096 && !quota.has(key)) {
+  if (active >= 4 || usage.count >= (worker ? 240 : 60) || quota.size >= 4096 && !quota.has(key)) {
     res.setHeader('Retry-After', '60')
     return res.status(429).json({ ok: false, code: 'SERVICE_BUSY' })
   }

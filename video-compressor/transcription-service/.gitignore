@@ -1,0 +1,7 @@
+node_modules/
+.nitro/
+.output/
+.vercel/
+.workflow-data/
+.env*
+/.swc
