@@ -5,6 +5,7 @@ mod installer;
 mod brand_icon;
 mod library;
 mod media_output;
+mod managed_files;
 mod storage;
 mod output_file;
 mod repair;
@@ -324,6 +325,7 @@ fn process_video(
         .len();
 
     let _=app.asset_protocol_scope().allow_file(&output_path);
+    let _=managed_files::remember(&app, std::path::Path::new(&output_path), "processed");
     pending_output.1=true;
     Ok(CompressionResult {
         output_path,
@@ -666,6 +668,7 @@ async fn native_download(
                 allowed.insert(canonical);
             }
         }
+        let _=managed_files::remember(&app, std::path::Path::new(&path), "download");
         Ok(path)
     })
     .await
@@ -832,6 +835,10 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .invoke_handler(tauri::generate_handler![
             set_ui_language,
+            managed_files::managed_files,
+            managed_files::managed_trash,
+            managed_files::managed_reveal,
+            managed_files::managed_import,
             installer::installer_packages,
             installer::installer_trash,
             update_location::update_location,

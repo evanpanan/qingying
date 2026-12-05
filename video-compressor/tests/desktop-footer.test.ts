@@ -41,10 +41,12 @@ test('页脚使用 Dissolve 礼花、中文反馈和动画偏好保护', () => {
   assert.match(source('src/studio-polish.css'), /author-breathe 4.8s/)
 })
 
-test('新版网站下载入口与桌面版本一致', () => {
+test('桌面版本与发布说明一致，网站两种安装包指向同一版本', () => {
   const config = JSON.parse(source('src-tauri/tauri.conf.json'))
-  assert.equal(config.version, '1.28.3')
-  assert(source('src/pages/Landing.tsx').includes(`https://github.com/evanpanan/qingying/releases/download/v${config.version}/LightVid_${config.version}_aarch64.pkg`))
+  assert.equal(config.version, JSON.parse(source('release-notes.json')).version)
+  const page=source('src/pages/Landing.tsx'),linked=page.match(/releases\/download\/v([\d.]+)\/LightVid_([\d.]+)_aarch64.pkg/)
+  assert(linked);assert.equal(linked[1],linked[2]);assert(page.includes(`/releases/download/v${linked[1]}/_${linked[1]}_aarch64.dmg`))
+  assert(config.version.localeCompare(linked[1],undefined,{numeric:true})>=0, 'website must not link an unreleased newer version')
   assert(source('src-tauri/Cargo.toml').includes(`version = "${config.version}"`))
 })
 

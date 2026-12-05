@@ -239,6 +239,7 @@ pub fn library_save(app: tauri::AppHandle, id: String, destination: String) -> R
     if let Some(item) = all.iter_mut().find(|r| r.id == id) {
         item.saved_path = Some(dest.to_string_lossy().into())
     }
+    let _=super::managed_files::remember(&app, &dest, "export");
     write(&dir, &all)
 }
 #[cfg(test)]

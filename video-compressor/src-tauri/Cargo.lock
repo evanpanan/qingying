@@ -1987,7 +1987,7 @@ dependencies = [
 
 [[package]]
 name = "lightvid"
-version = "1.28.3"
+version = "1.29.0"
 dependencies = [
  "serde",
  "serde_json",

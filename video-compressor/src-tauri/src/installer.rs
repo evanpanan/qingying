@@ -82,7 +82,7 @@ pub fn installer_packages(app: tauri::AppHandle) -> Result<Vec<Package>, String>
         version(&app.package_info().version.to_string()).ok_or("应用版本无效")?,
     )
 }
-fn trash(path: &Path) -> Result<(), String> {
+pub(crate) fn trash(path: &Path) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     {
         let script="ObjC.import('Foundation'); function run(argv) { var error=Ref(); var result=Ref(); var ok=$.NSFileManager.defaultManager.trashItemAtURLResultingItemURLError($.NSURL.fileURLWithPath(argv[0]),result,error); if (!ok) throw Error(error[0] ? ObjC.unwrap(error[0].localizedDescription) : '无法移到废纸篓'); }";
