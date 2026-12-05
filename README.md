@@ -27,9 +27,11 @@
 | 使用 | 浏览器打开即用 | Apple Silicon 安装包，内置媒体引擎 |
 | 转换与压缩 | FFmpeg.wasm | 原生 FFmpeg，更适合大文件 |
 | 画面与语音 | 按当前工具显示浏览器限制 | 原生处理及离线模型；部分增强功能有系统和硬件要求 |
-| 保存 | 浏览器下载、支持设备的系统分享 | 本地保存、打开文件及任务中心 |
+| 保存 | 浏览器下载、支持设备的系统分享 | 本地保存、任务中心与文件清理 |
 
-当前已验证桌面发行版为 **1.28.3**。安装包及更新记录以 [GitHub Releases](https://github.com/evanpanan/qingying/releases) 为准；源码中的候选版本不代表已经发布。
+桌面“文件清理”支持安装包、下载视频和处理结果的搜索、筛选与批量移到废纸篓。旧版未记录位置的文件可手动添加，详见[文件管理](video-compressor/docs/FILE-MANAGEMENT.md)。
+
+当前已验证桌面发行版为 **1.29.0**。安装包及更新记录以 [GitHub Releases](https://github.com/evanpanan/qingying/releases) 为准；源码中的候选版本不代表已经发布。
 
 应用内更新校验独立更新签名，安装需用户确认。当前 macOS 应用使用临时签名，尚未通过 Apple 公证；Windows 与 Intel Mac 安装包尚未验证发布。
 

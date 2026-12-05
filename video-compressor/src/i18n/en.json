@@ -1150,5 +1150,6 @@
   "全部": "All",
   "新增文件清理，统一管理安装包、下载视频和处理结果，支持搜索、筛选和批量移到废纸篓。": "Manage installers, downloaded videos and results with search, filters and batch Move to Trash.",
   "自动记录新生成及另存的文件，旧文件可手动添加；清理前确认文件与大小。": "Automatically track new outputs and saved copies; add older files manually and review selected files and size before cleanup.",
-  "已下载文件": "Downloads"
+  "已下载文件": "Downloads",
+  "Apple Silicon · 安装包约 380 MB · v1.29.0 · 更新：": "Apple Silicon · About 380 MB · v1.29.0 · Updated:"
 }
