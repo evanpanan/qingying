@@ -351,20 +351,20 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
         e.preventDefault();
         void (intent === 'transcript' ? extractText() : parse());
     } }} placeholder={t("粘贴视频链接，或整段分享文案…")} rows={2}/>
-        {input && !busy && !transcribing && <button className="icon-button" aria-label={t("清空链接")} onClick={() => { replaceInput(''); fieldRef.current?.focus(); }}><X size={18}/></button>}
-      </div>
-      <div className="tool-actions">
-        <button className={intent === 'transcript' ? 'secondary-button extract-link-button' : 'primary-button'} disabled={busy || transcribing} onClick={() => void parse()}>{busy ? <ThinkingDots /> : <ArrowDown size={18}/>}{busy ? t("正在解析") : t("解析链接")}</button>
-        <button className={intent === 'transcript' ? 'primary-button' : 'secondary-button extract-link-button'} disabled={busy || transcribing} onClick={() => void extractText()}>{transcribing ? <ThinkingDots /> : <FileText size={16}/>} {transcribing ? t("正在提取文案…") : t("提取文案")}</button><div className="link-text-language"><span className="link-language-label">{t("语言")}</span><Select aria-label={t("文案语言")} value={textLanguage} disabled={busy || transcribing} onChange={e => setTextLanguage(e.target.value)}><option value="auto">{t("自动识别")}</option><option value="chinese">{t("中文")}</option><option value="english">{t("英文")}</option></Select></div><button className="quiet-button" disabled={busy || transcribing} onClick={async () => { try {
+        <div className="link-field-actions"><button className="link-paste-button" aria-label={t("粘贴")} title={t("粘贴")} disabled={busy || transcribing} onClick={async () => { try {
         replaceInput(await readClipboard());
         fieldRef.current?.focus();
     }
     catch {
         setError(t("未允许读取剪贴板，请直接粘贴链接"));
-    } }}><Clipboard size={16}/>{t("粘贴")}</button>
+    } }}><Clipboard size={17}/></button>
+        {input && !busy && !transcribing && <button className="icon-button" aria-label={t("清空链接")} onClick={() => { replaceInput(''); fieldRef.current?.focus(); }}><X size={18}/></button>}</div>
+      </div>
+      <div className="tool-actions download-primary-actions">
+        <button className={intent === 'transcript' ? 'secondary-button extract-link-button' : 'primary-button'} disabled={busy || transcribing} onClick={() => void parse()}>{busy ? <ThinkingDots /> : <ArrowDown size={18}/>}{busy ? t("正在解析") : t("解析链接")}</button>
+        <button className={intent === 'transcript' ? 'primary-button' : 'secondary-button extract-link-button'} disabled={busy || transcribing} onClick={() => void extractText()}>{transcribing ? <ThinkingDots /> : <FileText size={16}/>} {transcribing ? t("正在提取文案…") : t("提取文案")}</button><div className="download-language"><Select aria-label={t("文案语言")} value={textLanguage} disabled={busy || transcribing} onChange={e => setTextLanguage(e.target.value)}><option value="auto">{t("自动识别")}</option><option value="chinese">{t("中文")}</option><option value="english">{t("英文")}</option></Select></div>
         {platform && <span className="detected-platform">{t(platform.name)}</span>}
       </div>
-      <div className="download-secondary-actions"><CreationEntry/><button className="quiet-button" onClick={() => openTool('transcribe')}>{t("本地视频提取／最近文案")}<ArrowUpRight size={13}/></button></div>
       <p className="download-platforms"><span>{t("主要平台")}</span><span>{t("抖音 · 小红书 · B站 · 快手 · YouTube · TikTok · X · Instagram")}</span></p>
       {busy && <ProcessingStatus kind="parse" status={t("正在解析链接")}/>}
       {!busy && parseMs !== null && <p className="parse-timing" role="status"><Clock3 size={13}/>{busy ? t("解析中") : error ? t("本次解析用时") : t("解析完成")} · {formatElapsed(busy ? Math.max(0, clock - parseStarted) : parseMs ?? 0)}</p>}
@@ -406,7 +406,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
           {job.status === 'error' && <DownloadFailure error={job.error} source={job.input.sourceUrl} onReparse={() => {replaceInput(job.input.sourceUrl);void parse(job.input.sourceUrl);}}/>}
         </li>)}</ol>
       </section>}
-      </div><div className="history-strip"><button className="quiet-button" onClick={() => setShowHistory(true)} aria-haspopup="dialog"><History size={16}/>{t("最近下载")}<span>{history.length}</span></button>{!isTauri() && <span>{t("仅保存在本机")}</span>}</div>
+      </div><div className="history-strip download-library"><button className="quiet-button" onClick={() => setShowHistory(true)} aria-haspopup="dialog"><History size={16}/>{t("最近下载")}<span>{history.length}</span></button><button className="quiet-button" title={t("本地视频提取／最近文案")} aria-label={t("本地视频提取／最近文案")} onClick={() => openTool('transcribe')}><FileText size={16}/>{t("视频文案")}<ArrowUpRight size={13}/></button></div>
       {showHistory && <WorkbenchPanel title={t("最近下载")} onClose={() => setShowHistory(false)}>{historyContent}</WorkbenchPanel>}
     </div>);
 }

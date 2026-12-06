@@ -5,3 +5,25 @@
 .mobile-video-save{margin-top:16px;padding:16px 18px;border:1px solid #dce4d2;border-radius:12px;background:#f6f8f0}.mobile-video-save-actions{display:flex;gap:12px;flex-wrap:wrap}.mobile-save-hint{font-size:12px!important;line-height:1.7;color:#78866c;margin:10px 0 0}.mobile-video-save .primary-button,.mobile-video-save .secondary-button{min-height:44px}.download-job .mobile-video-save{margin-top:12px}@media(max-width:760px){.mobile-video-save-actions>*{flex:1;justify-content:center}.mobile-video-save{padding:14px}.mobile-save-hint{font-size:11px!important}}
 .mobile-video-save-actions button{white-space:nowrap}@media(max-width:760px){.mobile-video-save-actions{display:grid;grid-template-columns:1fr;gap:8px}.mobile-video-save-actions button{width:100%;font-size:13px;justify-content:center;padding:11px 14px}.mobile-video-save-actions .secondary-button{min-height:36px}}
 .transfer-status{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;font-size:11px;color:#657557;line-height:1.6;font-variant-numeric:tabular-nums;margin:7px 0;min-width:0}.transfer-status.is-stalled{color:#8b672e}.download-failure details{font-size:11px;color:#718065;margin:8px 0}.download-failure summary{cursor:pointer}.download-failure pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.6 ui-monospace,monospace;max-height:120px;overflow:auto}.download-failure .tool-error{margin-bottom:8px}.download-failure a{text-decoration:none}.download-job .job-progress>span{transform-origin:left;transition:width .2s}
+
+/* Keep the input actions compact and the two main tasks prominent. */
+.download-tool .link-field-actions{display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.download-tool .link-paste-button{display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex-shrink:0;padding:8px;border:1px solid #cdd5c3;border-radius:8px;background:#fffef8;color:#60754f;cursor:pointer}
+.download-tool .link-paste-button:hover:not(:disabled){background:#e7eddf;border-color:#9ead91}
+.download-tool .link-paste-button:focus-visible{outline:2px solid #789263;outline-offset:2px}
+.download-tool .link-paste-button:disabled{opacity:.5;cursor:default}
+.download-tool .download-primary-actions{gap:12px;row-gap:16px}
+.download-tool .download-primary-actions .download-language{width:132px;min-width:132px;margin-left:0;flex-shrink:0}
+.download-tool .download-primary-actions .download-language .lightvid-select{width:100%;min-height:40px;padding:9px 10px;font-size:12px;background:transparent;box-shadow:none}
+.download-tool .download-library{justify-content:flex-start;flex-wrap:wrap;gap:10px 16px}
+.download-tool .download-library .quiet-button{min-height:36px;padding:7px 10px;border:1px solid #d7ddcf;border-radius:8px;background:#fffef8;color:#65765a;white-space:normal;text-align:left}
+.download-tool .download-library .quiet-button:hover{background:#eef2e7;border-color:#aeba9f}
+@media(max-width:480px){
+ .download-tool .download-primary-actions{gap:10px;flex-wrap:wrap}
+ .download-tool .download-primary-actions>.primary-button,.download-tool .download-primary-actions>.extract-link-button{flex:1;min-width:0;padding-inline:12px;white-space:nowrap;justify-content:center}
+ .download-tool .download-primary-actions .download-language{width:100%;display:flex;justify-content:flex-end;flex-basis:100%}
+ .download-tool .download-primary-actions .download-language .lightvid-select{width:auto;min-width:112px;min-height:36px}
+ .download-tool .download-library{align-items:stretch;gap:8px}
+ .download-tool .download-library .quiet-button{font-size:11px;padding:7px 8px}
+ .download-tool .link-field{gap:9px}
+}
