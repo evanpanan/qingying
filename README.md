@@ -31,7 +31,7 @@
 
 桌面“文件清理”支持安装包、下载视频和处理结果的搜索、筛选与批量移到废纸篓。旧版未记录位置的文件可手动添加，详见[文件管理](video-compressor/docs/FILE-MANAGEMENT.md)。
 
-当前已验证桌面发行版为 **1.29.2**。安装包及更新记录以 [GitHub Releases](https://github.com/evanpanan/qingying/releases) 为准；源码中的候选版本不代表已经发布。
+当前已验证桌面发行版为 **1.30.0**。安装包及更新记录以 [GitHub Releases](https://github.com/evanpanan/qingying/releases) 为准；源码中的候选版本不代表已经发布。
 
 应用内更新校验独立更新签名，安装需用户确认。当前 macOS 应用使用临时签名，尚未通过 Apple 公证；Windows 与 Intel Mac 安装包尚未验证发布。
 
@@ -76,3 +76,9 @@ npm run dev
 ## 授权转写接口
 
 新增供服务端调用的 Bearer 授权异步接口，支持任务查询、取消、幂等去重和调用方配额。原网页转写流程保留。详见 [接口文档](video-compressor/docs/TRANSCRIPTION-API.md)；部署记录包含真实音轨、鉴权、去重、取消和 Linux 打包验证。
+
+## AI 创作
+
+视频下载结果可直接生成视频翻译或智能切片，也可选择本地视频。首版视频翻译支持中文转英文，自动配音与字幕；智能切片自动选段并输出带字幕的短片。无需编写提示词或编辑时间轴。
+
+网页版视频翻译限 60 秒、200 MB；Mac 支持完整视频。详见 [AI 创作说明](video-compressor/docs/AI-STUDIO.md)。

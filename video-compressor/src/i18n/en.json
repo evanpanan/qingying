@@ -1193,5 +1193,6 @@
   "网页版视频翻译最多 60 秒，完整视频请使用桌面版": "Web translation supports up to 60 seconds. Use the desktop app for full videos.",
   "新增智能切片，自动推荐片段并添加字幕，可切换版本或生成更短片段。": "Create captioned short clips automatically, switch between highlights or make a shorter version.",
   "使用 AI 创作的智能切片时，带时间戳的文案会发送至轻影及 DeepSeek 用于自动选段；视频合成在当前设备完成。": "When you use AI Studio to create short clips, timestamped transcripts are sent to LightVid and DeepSeek to select segments. Video rendering takes place on your device.",
-  "成片已生成，历史未能保存，请先保存文件。": "Your video is ready, but history could not be saved. Save the file now."
+  "成片已生成，历史未能保存，请先保存文件。": "Your video is ready, but history could not be saved. Save the file now.",
+  "Apple Silicon · 安装包约 380 MB · v1.30.0 · 更新：": "Apple Silicon · About 380 MB · v1.30.0 · Updated:"
 }
