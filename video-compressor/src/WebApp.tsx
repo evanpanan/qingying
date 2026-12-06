@@ -11,6 +11,7 @@ import { ToolIntro, ToolHelp, SeoLinks, Privacy } from './seo/SeoContent';
 import { contentRouteForPath, guideForPath } from './seo/guides';
 import { GuideIndex, GuideArticle } from './seo/GuidePages';
 import { startWebAnalytics } from './seo/analytics';
+const Creation = lazy(() => import('./components/AutoRemix'));
 const Landing = lazy(() => import('./pages/Landing'));
 const Converter = lazy(() => import('./pages/Convert'));
 const Transcript = lazy(() => import('./pages/Transcript'));
@@ -35,7 +36,7 @@ export default function WebApp({initialPath}:{initialPath?:string} = {}) {
     const route = routeForPath(path) ?? seoRoutes[0];
     const content = contentRouteForPath(path), guide = guideForPath(path);
     useEffect(() => {
-        const handle = () => { syncLocaleFromPath(); const next = currentLocation(); setView(old => old.page===next.page && old.path===next.path ? old : next); if(!contentRouteForPath(next.path) && next.path!=='/privacy')setVisited(old => old.has(next.page) ? old : new Set([...old, next.page])); if (pageForHash(location.hash) && next.page !== 'transcribe')
+        const handle = () => { syncLocaleFromPath(); const next = currentLocation(); setView(old => old.page===next.page && old.path===next.path ? old : next); if(!contentRouteForPath(next.path) && next.path!=='/privacy')setVisited(old => old.has(next.page) ? old : new Set([...old, next.page])); if(pageForHash(location.hash)==='create')window.scrollTo({top:0}); if (pageForHash(location.hash) && next.page !== 'transcribe')
             history.replaceState(null, '', localizedPath(next.path)); };
         handle();
         startWebAnalytics();
@@ -57,10 +58,11 @@ export default function WebApp({initialPath}:{initialPath?:string} = {}) {
     <div hidden={path !== '/privacy'}>{path === '/privacy' && <Privacy />}</div>
     {content && <>{guide ? <GuideArticle guide={guide}/> : <GuideIndex />}<SeoLinks /></>}
     <div hidden={path === '/privacy' || Boolean(content)}>
-      {!content && path!=='/privacy' && path !== '/' && <ToolIntro route={route}/>}
+      {!content && path!=='/privacy' && path !== '/' && page !== 'create' && <ToolIntro route={route}/>}
       {(visited.has('home') || visited.has('download')) && <div hidden={page !== 'home' && page !== 'download'}><Suspense fallback={null}><Landing homeReturn={homeReturn} compact={path !== '/'} intent={path === '/video-to-text' ? 'transcript' : 'download'} onNavigate={navigate}/></Suspense></div>}
       <div className={path !== '/' ? 'seo-tool' : ''}>
         <Suspense fallback={<div className="workspace-page" role="status">{t("正在打开工具…")}</div>}>
+          {visited.has('create') && <div hidden={page !== 'create'}><Creation active={page === 'create'}/></div>}
           {visited.has('transcribe') && <div hidden={page !== 'transcribe'}><Transcript active={page === 'transcribe'} hideIntro={path!=='/'}/></div>}
           {visited.has('cleanup') && <div hidden={page !== 'cleanup'}><Cleanup hideIntro/></div>}
           {visited.has('convert') && <div hidden={page !== 'convert'}><Converter active={page === 'convert'} hideIntro/></div>}

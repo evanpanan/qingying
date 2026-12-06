@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {invoke,convertFileSrc} from '@tauri-apps/api/core'
 import {open} from '@tauri-apps/plugin-dialog'
-import {Languages,Scissors,Download,RotateCcw,History,Sparkles,Film,ArrowRight,X} from 'lucide-react'
+import {Languages,Scissors,Download,RotateCcw,History,Sparkles,Film,ArrowLeft,X} from 'lucide-react'
 import {t,uiError,uiMessage} from '../i18n/core'
 import {isTauri} from '../lib/env'
 import {beginFeature} from '../lib/product-analytics'
@@ -12,22 +12,33 @@ import {translateVideo} from '../lib/translation'
 import {videoMetadata,timedBrowserTranscript,renderBrowserClip} from '../lib/remix-media'
 import {prepareRemixRows,validateClipPlans,clipRows,type RemixRow,type ClipPlan} from '../lib/remix-plan'
 import {rememberBrowserResult,type ResultRecord} from '../lib/result-history'
-import {useDesktopTask,useDesktopBusy} from '../lib/desktop-tasks'
-import WorkbenchPanel from './WorkbenchPanel'
+import {useDesktopTask} from '../lib/desktop-tasks'
+import {takeCreationRequest,restoreCreationSource,saveCreationSource,type RemixSource} from '../lib/creation-entry'
+import {readWorkspaceValue,writeWorkspaceValue} from '../lib/workspace-session'
 import ResultHistory from './ResultHistory'
 import './auto-remix.css'
 type Intent='language'|'clip'
-export interface RemixSource {url:string;mediaUrl?:string;formatId?:string;ext?:string;title:string}
 type Prepared={file:RepairFile;url:string;width:number;height:number;duration:number}
 type Result={url:string;id?:string;blob?:Blob;name:string;duration:number}
 const outputName=(name:string)=>[...name.replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_')].map(c=>c.charCodeAt(0)<32?'_':c).join('').slice(0,90)+'_lightvid.mp4'
-export default function AutoRemix({source}:{source?:RemixSource}){
- const native=isTauri(),otherBusy=useDesktopBusy(),desktop=useRef(new DesktopRepair()),input=useRef<HTMLInputElement>(null),controller=useRef<AbortController|null>(null),locked=useRef(false),prepared=useRef<Prepared|null>(null),transcript=useRef<RemixRow[]|null>(null),plans=useRef<ClipPlan[]>([]),clipResults=useRef(new Map<string,Result>())
- const previousSource=useRef(source?.url)
- const [visible,setVisible]=useState(false),[history,setHistory]=useState(false),[intent,setIntent]=useState<Intent>('clip'),[busy,setBusy]=useState(false),[status,setStatus]=useState(''),[error,setError]=useState(''),[result,setResult]=useState<Result|null>(null),[maximum,setMaximum]=useState<30|60>(60),[planIndex,setPlanIndex]=useState(0),[candidates,setCandidates]=useState<ClipPlan[]>([]),[name,setName]=useState('')
- useDesktopTask(busy,'download','AI 创作')
+export default function AutoRemix({active=true}:{active?:boolean}){
+ const [source,setSource]=useState<RemixSource|undefined>(undefined),sourceRef=useRef<RemixSource|undefined>(undefined),restored=useRef(false)
+ const native=isTauri(),desktop=useRef(new DesktopRepair()),input=useRef<HTMLInputElement>(null),controller=useRef<AbortController|null>(null),locked=useRef(false),prepared=useRef<Prepared|null>(null),transcript=useRef<RemixRow[]|null>(null),plans=useRef<ClipPlan[]>([]),clipResults=useRef(new Map<string,Result>())
+ const [history,setHistory]=useState(false),[intent,setIntent]=useState<Intent>('clip'),[busy,setBusy]=useState(false),[status,setStatus]=useState(''),[error,setError]=useState(''),[result,setResult]=useState<Result|null>(null),[maximum,setMaximum]=useState<30|60>(60),[planIndex,setPlanIndex]=useState(0),[candidates,setCandidates]=useState<ClipPlan[]>([]),[name,setName]=useState('')
+ useDesktopTask(busy,'create','AI 创作')
  const dispose=()=>{controller.current?.abort();desktop.current.dispose();if(prepared.current?.url.startsWith('blob:'))URL.revokeObjectURL(prepared.current.url);prepared.current=null;transcript.current=null;plans.current=[];for(const r of clipResults.current.values())if(r.blob)URL.revokeObjectURL(r.url);clipResults.current.clear()}
  useEffect(()=>{return()=>dispose()},[])
+ useEffect(()=>{
+  if(!active||busy)return
+  const consume=()=>{if(locked.current)return;const request=takeCreationRequest();if(!restored.current){restored.current=true;const saved=restoreCreationSource();if(!request?.source&&saved){sourceRef.current=saved;setSource(saved)}const mode=readWorkspaceValue('creation-intent');if(mode==='language'||mode==='clip')setIntent(mode)}
+   if(!request)return
+   setHistory(false)
+   if(request.source&&request.source.url!==sourceRef.current?.url){dispose();sourceRef.current=request.source;setName('');setResult(null);setCandidates([]);setError('')}
+   if(request.source){sourceRef.current=request.source;setSource(request.source);saveCreationSource(request.source)}
+   setIntent(request.intent);writeWorkspaceValue('creation-intent',request.intent)
+   setResult(clipResults.current.get(request.intent==='language'?'language':`${maximum}:${planIndex}`)||null)
+  };consume();window.addEventListener('lightvid:creation-source',consume);return()=>window.removeEventListener('lightvid:creation-source',consume)
+ },[active,busy,maximum,planIndex])
  async function prepare(signal:AbortSignal):Promise<Prepared>{
   if(prepared.current)return prepared.current
   setStatus('正在读取视频…')
@@ -45,7 +56,7 @@ export default function AutoRemix({source}:{source?:RemixSource}){
   try{const path=await open({multiple:false,filters:[{name:t('视频'),extensions:['mp4','mov','mkv','webm','m4v','avi']}]});if(typeof path!=='string')return;await importFile(path)}catch(e){setError(String(e))}
  }
  async function importFile(value:string|File){
-  if(locked.current)return;dispose();setResult(null);setCandidates([]);setError('');locked.current=true;setBusy(true);const abort=new AbortController();controller.current=abort
+  if(locked.current)return;dispose();sourceRef.current=undefined;setSource(undefined);saveCreationSource();setResult(null);setCandidates([]);setError('');locked.current=true;setBusy(true);const abort=new AbortController();controller.current=abort
   try{let file:RepairFile,url:string;if(typeof value==='string'){const opened=await desktop.current.open(value,abort.signal);file=opened.file;url=opened.url}else{if(value.size>200*1024*1024)throw Error('网页版支持 200 MB 以内视频，大文件请用桌面版');file=value;url=URL.createObjectURL(value)}
    try{const size=await videoMetadata(url,abort.signal);prepared.current={file,url,...size};setName(file.name);transcript.current=null;plans.current=[];clipResults.current.clear()}catch(e){if(url.startsWith('blob:'))URL.revokeObjectURL(url);throw e}
   }catch(e){if(!abort.signal.aborted)setError(String(e))}finally{locked.current=false;setBusy(false);setStatus('')}
@@ -63,7 +74,7 @@ export default function AutoRemix({source}:{source?:RemixSource}){
   signal.throwIfAborted();clipResults.current.set(key,out);setResult(out)
  }
  async function run(next:Intent,index=0,limit:30|60=maximum){
-  if(locked.current)return;const cached=prepared.current&&previousSource.current===source?.url&&limit===maximum?clipResults.current.get(next==='language'?'language':`${limit}:${index}`):undefined;if(cached){setIntent(next);setVisible(true);setResult(cached);return}if(next!==intent)setResult(null);const done=beginFeature(next==='language'?'subtitles_dubbing':'auto_clip');locked.current=true;setBusy(true);setError('');setIntent(next);setVisible(true);const abort=new AbortController();controller.current=abort
+  if(locked.current)return;const cached=prepared.current&&limit===maximum?clipResults.current.get(next==='language'?'language':`${limit}:${index}`):undefined;if(cached){setIntent(next);setResult(cached);return}if(next!==intent)setResult(null);const done=beginFeature(next==='language'?'subtitles_dubbing':'auto_clip');locked.current=true;setBusy(true);setError('');setIntent(next);const abort=new AbortController();controller.current=abort
   try{const p=await prepare(abort.signal)
    if(next==='language'){
     const cached=clipResults.current.get('language');if(cached){setResult(cached);done('success');return}
@@ -99,17 +110,14 @@ export default function AutoRemix({source}:{source?:RemixSource}){
   }catch(e){if(!(e instanceof Error&&e.name==='AbortError'))setError(String(e))}
  }
  const shareable=Boolean(result?.blob&&isMobileBrowser()&&canShareVideo({file:new File([result.blob],outputName(result.name),{type:'video/mp4'}),url:result.url}))
- function launch(next:Intent){if(locked.current){setVisible(true);return}if(previousSource.current!==source?.url){dispose();previousSource.current=source?.url;setName('');setCandidates([])}setIntent(next);setError('');setResult(clipResults.current.get(next==='language'?'language':`${maximum}:${planIndex}`)||null);setVisible(true)}
+ function launch(next:Intent){if(locked.current)return;setIntent(next);writeWorkspaceValue('creation-intent',next);setError('');setResult(clipResults.current.get(next==='language'?'language':`${maximum}:${planIndex}`)||null)}
  const lastBlob=useRef<string|undefined>(undefined)
  useEffect(()=>{const prior=lastBlob.current;if(prior&&prior!==result?.url&&!Array.from(clipResults.current.values()).some(x=>x.url===prior))URL.revokeObjectURL(prior);lastBlob.current=result?.blob?result.url:undefined;return()=>{}},[result])
  useEffect(()=>()=>{if(lastBlob.current)URL.revokeObjectURL(lastBlob.current)},[])
- return <>
-  {source?<section className="remix-entry" aria-label={t('AI 创作')}><h4><Sparkles size={14}/>{t('AI 创作')}</h4><div className="remix-entry-cards">
-   <button className="remix-action-card" disabled={otherBusy||busy} onClick={()=>launch('language')}><span className="remix-action-icon"><Languages size={20}/></span><span><strong>{t('视频翻译')}</strong><small>{t('英文配音与字幕')}</small></span><ArrowRight size={16}/></button>
-   <button className="remix-action-card" disabled={otherBusy||busy} onClick={()=>launch('clip')}><span className="remix-action-icon"><Scissors size={20}/></span><span><strong>{t('智能切片')}</strong><small>{t('自动选段，生成短片')}</small></span><ArrowRight size={16}/></button>
-  </div></section>:<button className="remix-button remix-entry-button" disabled={otherBusy||busy} onClick={()=>setVisible(true)}><Sparkles size={16}/>{t('AI 创作')}<ArrowRight size={15}/></button>}
-  {busy&&!visible&&<button className="remix-button remix-progress-entry" onClick={()=>setVisible(true)}><span className="auto-remix-spinner"/>{t('查看处理进度')}</button>}
-  {visible&&<WorkbenchPanel title={t('AI 创作')} className="auto-remix-panel" onClose={()=>setVisible(false)}><div className="auto-remix">
+ const Heading=native?'h2':'h1'
+ return <section className="creation-page" aria-label={t('AI 创作工作区')}>
+  <header className="creation-page-header"><Heading>{history?t('最近成片'):t('AI 创作')}</Heading><button className="remix-button" onClick={()=>setHistory(value=>!value)}>{history?<ArrowLeft size={16}/>:<History size={16}/>} {history?t('返回创作'):t('最近成片')}</button></header>
+  {history?<div className="creation-history"><ResultHistory version={1}/></div>:<div className="auto-remix">
    <input ref={input} type="file" accept="video/*,.mkv" hidden onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void importFile(file)}}/>
    <div className="remix-workspace">
     <div className="remix-controls">
@@ -117,7 +125,7 @@ export default function AutoRemix({source}:{source?:RemixSource}){
       <button className="remix-mode" aria-pressed={intent==='language'} disabled={busy} onClick={()=>launch('language')}><Languages size={21}/><span><strong>{t('视频翻译')}</strong><small>{t('英文配音与字幕')}</small></span></button>
       <button className="remix-mode" aria-pressed={intent==='clip'} disabled={busy} onClick={()=>launch('clip')}><Scissors size={21}/><span><strong>{t('智能切片')}</strong><small>{t('自动选段，生成短片')}</small></span></button>
      </div>
-     <div className="remix-source"><Film size={18}/><span><small>{t('原视频')}</small><strong title={name||source?.title}>{name||source?.title||t('尚未选择视频')}</strong></span>{!source&&<button className="remix-button" disabled={busy} onClick={()=>void chooseFile()}>{name?t('更换'):t('选择视频')}</button>}</div>
+     <div className="remix-source"><Film size={18}/><span><small>{t('原视频')}</small><strong title={name||source?.title}>{name||source?.title||t('尚未选择视频')}</strong></span><button className="remix-button" disabled={busy} onClick={()=>void chooseFile()}>{name||source?t('更换'):t('选择视频')}</button></div>
      <div className="remix-options">{intent==='language'?<><strong>{t('中文 → 英文')}</strong><p>{t('配音会替换原声和背景音乐。')}</p>{!native&&<small>{t('每次最多 60 秒 · 200 MB')}</small>}</>:<><strong>{t('60 秒以内 · 自动字幕')}</strong>{!native&&<small>{t('网页版支持 200 MB 以内视频')}</small>}</>}</div>
      {busy&&<div className="auto-remix-status" role="status"><span className="auto-remix-spinner"/><span>{uiMessage(status||'正在处理视频…')}</span></div>}
      {error&&<p role="alert" className="tool-error">{uiError(error)}</p>}
@@ -127,10 +135,9 @@ export default function AutoRemix({source}:{source?:RemixSource}){
     </div>
    </div>
    <footer className="auto-remix-result-actions">
-    <button className="remix-button remix-history-button" onClick={()=>{setVisible(false);setHistory(true)}}><History size={16}/>{t('最近成片')}</button>
+    <span className="creation-task-label">{busy?t('处理中'):result?t('成片已生成'):t('选择视频后生成成片')}</span>
     <div className="remix-footer-actions">{busy?<button className="remix-button" onClick={()=>controller.current?.abort()}><X size={16}/>{t('停止')}</button>:result?<>{intent==='clip'&&<><button className="remix-button" disabled={candidates.length<2} onClick={()=>void run('clip',(planIndex+1)%candidates.length)}><RotateCcw size={15}/>{t('换个版本')}</button>{maximum===60&&result.duration>30&&<button className="remix-button" onClick={()=>void run('clip',0,30)}>{t('更短一点')}</button>}</>}{shareable&&<button className="remix-button" onClick={()=>void saveResult(true)}>{t('下载文件')}</button>}<button className="remix-button remix-primary" onClick={()=>void saveResult()}><Download size={17}/>{shareable?t('保存到手机'):t('保存成片')}</button></>:<button className="remix-button remix-primary" onClick={()=>prepared.current||source?void run(intent):void chooseFile()}>{prepared.current||source?<><Sparkles size={17}/>{intent==='language'?t('生成英文视频'):t('生成短片')}</>:<><Film size={17}/>{t('选择视频')}</>}</button>}</div>
    </footer>
-  </div></WorkbenchPanel>}
-  {history&&<WorkbenchPanel title={t('最近成片')} onClose={()=>{setHistory(false);setVisible(true)}}><ResultHistory version={1}/></WorkbenchPanel>}
- </>
+  </div>}
+ </section>
 }

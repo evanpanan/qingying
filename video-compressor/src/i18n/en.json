@@ -1205,5 +1205,19 @@
   "生成后在这里预览和保存": "Preview and save your finished video here",
   "优化 AI 创作布局，功能选择、视频预览和保存操作更清晰。": "Refined AI Studio with clearer choices, preview and save controls.",
   "统一视频翻译与智能切片按钮，切换功能不再立即开始处理。": "Unified translation and smart clip controls; switching modes no longer starts processing.",
-  "Apple Silicon · 安装包约 380 MB · v1.30.1 · 更新：": "Apple Silicon · About 380 MB · v1.30.1 · Updated:"
+  "Apple Silicon · 安装包约 380 MB · v1.30.1 · 更新：": "Apple Silicon · About 380 MB · v1.30.1 · Updated:",
+  "AI 创作工作区": "AI Studio workspace",
+  "返回创作": "Back to creation",
+  "处理中": "Processing",
+  "成片已生成": "Video ready",
+  "选择视频后生成成片": "Choose a video to get started",
+  "AI 视频创作｜视频翻译与智能切片 - 轻影": "AI Video Studio | Translation & Smart Clips - LightVid",
+  "选择视频，自动生成英文配音与字幕，或提取带字幕的短片。AI 创作提供视频翻译和智能切片，生成后直接预览保存。": "Translate Chinese videos into English with voice and subtitles, or create captioned short clips. Preview and save the finished video in AI Studio.",
+  "选择视频，一键生成英文视频或带字幕的短片。": "Choose a video to create an English version or captioned short clips.",
+  "选择本地视频，或从下载结果带入视频。": "Choose a local video or use a download result.",
+  "选择视频翻译或智能切片，点击生成。": "Choose video translation or smart clips, then generate.",
+  "预览并保存成片。": "Preview and save the finished video.",
+  "视频翻译首版支持中文转英文；网页版翻译限 60 秒、200 MB。": "Translation currently supports Chinese to English. Web translation is limited to 60 seconds and 200 MB.",
+  "AI 创作升级为独立工作区，从侧栏进入，不再使用弹窗。": "AI Studio now has its own workspace, accessible from navigation without a dialog.",
+  "下载结果可直接带入视频，切换工具后保留创作任务、预览和成片。": "Open videos from download results; switching tools preserves creation tasks and previews."
 }

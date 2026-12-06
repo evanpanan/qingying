@@ -1,7 +1,7 @@
 import {useLocale} from '../i18n/use-locale'
 import LanguageSwitch from '../i18n/LanguageSwitch'
 import {localizedPath,t,uiLabel} from '../i18n/core'
-import { ArrowDown, ArrowRightLeft, Play, Monitor, Eraser } from 'lucide-react';
+import { ArrowDown, ArrowRightLeft, Play, Monitor, Eraser, Sparkles } from 'lucide-react';
 import type { Page } from '../types';
 import { routeForPage } from '../seo/routes';
 const links = [
@@ -9,13 +9,14 @@ const links = [
     { page: 'cleanup' as Page, name: '画面修复', short: '修复', icon: Eraser },
     { page: 'convert' as Page, name: '格式转换', short: '转换', icon: ArrowRightLeft },
     { page: 'compress' as Page, name: '视频压缩', short: '压缩', icon: Play },
+    { page: 'create' as Page, name: 'AI 创作', short: 'AI 创作', icon: Sparkles },
 ];
 export default function StudioNav({ page, onNavigate }: {
     page: Page;
     onNavigate: (page: Page) => void;
 }) {
     const locale=useLocale()
-    return <header className="studio-nav"><div className="nav-inner">
+    return <header className="studio-nav creation-navigation"><div className="nav-inner">
     <a href={localizedPath("/")} className="brand" aria-label={t("轻影首页")} onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
         return; e.preventDefault(); onNavigate('home'); }}><span className="brand-symbol"><svg viewBox="0 0 48 48" width="35" height="35" aria-hidden="true"><use href="/lightvid.svg?v=2#brand-mark"/></svg></span><strong>{t("轻影")}<span>LIGHTVID</span></strong></a>
     <nav aria-label={t("主导航")} data-current={Math.max(0, links.findIndex(link => link.page === (page === 'transcribe' ? 'download' : page)))}><span className="nav-glider" aria-hidden="true"/>{links.map((link) => <a href={localizedPath(routeForPage(link.page))} key={link.page} aria-label={t(link.name)} className={page === link.page || ((page === 'home' || page === 'transcribe') && link.page === 'download') ? 'active' : ''} onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)

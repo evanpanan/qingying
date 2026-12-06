@@ -1,4 +1,4 @@
-# Release refined AI Studio controls and preview workflow.
+# Release persistent AI Studio workspace and navigation.
 name: Release macOS Desktop
 on:
   workflow_dispatch:
@@ -99,7 +99,7 @@ jobs:
           app="$PWD/src-tauri/target/release/bundle/macos/轻影.app"
           codesign --verify --deep --strict --verbose=2 "$app"
           node scripts/test-installer.mjs
-          LIGHTVID_UPDATE_ARCHIVE="$PWD/public/downloads/LightVid_1.30.1_aarch64.app.tar.gz" LIGHTVID_UPDATE_MANIFEST="$PWD/public/downloads/latest.json" cargo test --manifest-path src-tauri/Cargo.toml updater_tests::signed_update_rejects_tampering_and_replaces_only_app_bundle -- --exact
+          LIGHTVID_UPDATE_ARCHIVE="$PWD/public/downloads/LightVid_1.30.2_aarch64.app.tar.gz" LIGHTVID_UPDATE_MANIFEST="$PWD/public/downloads/latest.json" cargo test --manifest-path src-tauri/Cargo.toml updater_tests::signed_update_rejects_tampering_and_replaces_only_app_bundle -- --exact
           for engine in ffmpeg yt-dlp node; do
             test -x "$app/Contents/MacOS/$engine"
             if otool -L "$app/Contents/MacOS/$engine" | grep -E '/opt/homebrew|/usr/local/'; then
@@ -131,7 +131,7 @@ jobs:
           pkill -x lightvid
       - uses: actions/upload-artifact@v4
         with:
-          name: LightVid-macOS-1.30.1-diagnostics
+          name: LightVid-macOS-1.30.2-diagnostics
           retention-days: 3
           path: ${{ runner.temp }}/desktop-launch.png
       - name: Publish verified installer
@@ -139,7 +139,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node scripts/release-notes.mjs > "$RUNNER_TEMP/lightvid-release-notes.md"
-          gh release create v1.30.1 public/downloads/轻影_1.30.1_aarch64.dmg public/downloads/LightVid_1.30.1_aarch64.pkg public/downloads/LightVid_1.30.1_aarch64.app.tar.gz public/downloads/LightVid_1.30.1_aarch64.app.tar.gz.sig public/downloads/latest.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '轻影 1.30.1 · AI 创作' --notes-file "$RUNNER_TEMP/lightvid-release-notes.md"
+          gh release create v1.30.2 public/downloads/轻影_1.30.2_aarch64.dmg public/downloads/LightVid_1.30.2_aarch64.pkg public/downloads/LightVid_1.30.2_aarch64.app.tar.gz public/downloads/LightVid_1.30.2_aarch64.app.tar.gz.sig public/downloads/latest.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '轻影 1.30.2 · AI 创作' --notes-file "$RUNNER_TEMP/lightvid-release-notes.md"
   cleanup:
     concurrency:
       group: lightvid-download-statistics
@@ -165,5 +165,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node video-compressor/scripts/download-statistics.mjs --publish
-          node video-compressor/scripts/prune-release-storage.mjs --current=v1.30.1
-          node video-compressor/scripts/prune-release-storage.mjs --current=v1.30.1 --apply
+          node video-compressor/scripts/prune-release-storage.mjs --current=v1.30.2
+          node video-compressor/scripts/prune-release-storage.mjs --current=v1.30.2 --apply

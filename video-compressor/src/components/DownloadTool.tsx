@@ -3,7 +3,7 @@ import { clearTranscriptWorkspace } from '../lib/transcript-workspace'
 import { readWorkspaceValue, writeWorkspaceValue } from '../lib/workspace-session'
 import {downloadEntry} from '../lib/download-entry'
 import { downloadFormatSize, estimateMp3Bytes } from '../lib/download-format-size'
-import AutoRemix from './AutoRemix'
+import CreationEntry from './CreationEntry'
 import TransferStatus from './TransferStatus'
 import {downloadProblem} from '../lib/download-problem'
 import type {TransferSample} from '../lib/transfer-status'
@@ -364,7 +364,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
     } }}><Clipboard size={16}/>{t("粘贴")}</button>
         {platform && <span className="detected-platform">{t(platform.name)}</span>}
       </div>
-      <div className="download-secondary-actions"><AutoRemix/><button className="quiet-button" onClick={() => openTool('transcribe')}>{t("本地视频提取／最近文案")}<ArrowUpRight size={13}/></button></div>
+      <div className="download-secondary-actions"><CreationEntry/><button className="quiet-button" onClick={() => openTool('transcribe')}>{t("本地视频提取／最近文案")}<ArrowUpRight size={13}/></button></div>
       <p className="download-platforms"><span>{t("主要平台")}</span><span>{t("抖音 · 小红书 · B站 · 快手 · YouTube · TikTok · X · Instagram")}</span></p>
       {busy && <ProcessingStatus kind="parse" status={t("正在解析链接")}/>}
       {!busy && parseMs !== null && <p className="parse-timing" role="status"><Clock3 size={13}/>{busy ? t("解析中") : error ? t("本次解析用时") : t("解析完成")} · {formatElapsed(busy ? Math.max(0, clock - parseStarted) : parseMs ?? 0)}</p>}
@@ -379,7 +379,7 @@ export default function DownloadTool({ guidanceKey = 0, onWorkingChange, intent 
           {!preparedJob && <button className="primary-button" disabled={Boolean(currentJob)} onClick={() => save(current?.url, current?.ext)}><ArrowDown size={18}/>{currentJob ? currentJob.status === 'queued' ? t("已加入下载队列") : currentJob.transfer?.stage==='processing'?t('正在整理文件…'):`${mobileVideo ? t("准备中") : t("下载中")}${currentJob.progress !== null ? ` ${currentJob.progress}%` : ''}` : mobileVideo ? t("准备视频并保存") : outputFormat === 'mp3' ? t("保存 MP3 音频") : isTauri() ? data.type === 'audio' ? t("保存音频") : t("保存视频") : t("保存 {0}", [current?.label || t("文件")])}</button>}
           </div>
           </div>
-          {data.type==='video'&&<AutoRemix source={{url:sourceUrl,mediaUrl:formats.find(f=>!f.audioOnly)?.url,formatId:formats.find(f=>!f.audioOnly)?.id,ext:formats.find(f=>!f.audioOnly)?.ext,title:data.title||'video'}}/>}
+          {data.type==='video'&&<CreationEntry source={{url:sourceUrl,mediaUrl:formats.find(f=>!f.audioOnly)?.url,formatId:formats.find(f=>!f.audioOnly)?.id,ext:formats.find(f=>!f.audioOnly)?.ext,title:data.title||'video'}}/>}
           {preparedJob?.output && <MobileVideoSave key={preparedJob.output} url={preparedJob.output}/>}
           {!isTauri() && current && <div className="result-media" id="download-preview">{current.audioOnly || data.type === 'audio' ? <audio controls onLoadedMetadata={e => setMediaDuration({url: current.url, seconds: e.currentTarget.duration})} src={`/api/proxy?url=${encodeURIComponent(current.url)}`}/> : <video key={current.id} onLoadedMetadata={e => setMediaDuration({url: current.url, seconds: e.currentTarget.duration})} controls playsInline preload="metadata" src={`/api/proxy?url=${encodeURIComponent(current.url)}`}/>}</div>}
         </>}

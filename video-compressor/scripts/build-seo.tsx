@@ -62,7 +62,7 @@ function readClientManifest():Manifest{
 }
 
 function routeStyles(path:string,manifest:Manifest,template:string):string{
- const sources=path==='/'||path==='/video-downloader'||path==='/video-to-text'?['src/pages/Landing.tsx']:path==='/video-repair'?['src/pages/Cleanup.tsx']:path==='/video-converter'?['src/pages/Convert.tsx']:path==='/video-compressor'?['src/components/Compressor.tsx']:[]
+ const sources=path==='/'||path==='/video-downloader'||path==='/video-to-text'?['src/pages/Landing.tsx']:path==='/video-repair'?['src/pages/Cleanup.tsx']:path==='/video-converter'?['src/pages/Convert.tsx']:path==='/video-compressor'?['src/components/Compressor.tsx']:path==='/ai-studio'?['src/components/AutoRemix.tsx']:[]
  const css=new Set<string>(),seen=new Set<string>()
  const visit=(key:string)=>{if(seen.has(key))return;seen.add(key);const chunk=manifest[key];if(!chunk)return;for(const dependency of chunk.imports??[])visit(dependency);for(const file of chunk.css??[])css.add(file)}
  for(const source of sources)visit(source)

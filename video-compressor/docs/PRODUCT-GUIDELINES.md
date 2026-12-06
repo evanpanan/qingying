@@ -4,7 +4,7 @@ Owner decision, 2026-11-30. This is the product baseline, not a new visual theme
 
 ## Preserve
 - Warm paper surfaces, sage/olive accents, red play mark, existing typography and illustration/particle character. Keep the current home hero, dark integrated footer, and working promotional content.
-- Four primary tools: download, repair, convert, compress. Transcript stays within download, with local-file/history access as a secondary flow.
+- Preserve the four existing tools: download, repair, convert, compress. AI 创作 is a separate workspace with its own website navigation and Mac sidebar entry (owner refinement, 2026-12-06). Transcript stays within download, with local-file/history access as a secondary flow.
 - Desktop fixed workspace, stable sidebar and compact bottom menu. Scroll long results/settings inside their panels, not the entire application.
 - Clear primary actions; progressive disclosure for advanced repair settings. Keep defaults usable, original files preserved, result preview/export and task continuity.
 - Chinese/English URLs, own canonical/hreflang, 26 indexable pages, existing guides and free analytics. Indexing and traffic require search-console evidence. Language changes retain input and running tasks; user titles, paths and transcripts are never translated.
@@ -36,6 +36,8 @@ Owner decision, 2026-12-06. 对外名称统一为“AI 创作”，界面不使�
 - 不把准备文案、提出观点、编辑转写稿、操作时间轴或反复调参设为必经步骤；不把产品做成人工剪辑工作台。现有编辑能力可以保留为可选项。
 - 直接交付可预览、可保存的成片，而非把分析或文案交给用户继续加工。需要调整时优先提供“更短一点”“换个版本”“重新生成”等明确按钮。
 - 功能验收必须检查：首次用户能否只靠选择和点击完成全过程；不能把系统尚未做好的工作转交用户。失败时提供清楚的重试操作，不虚构处理结果。
+
+AI 创作不使用弹窗、遮罩或抽屉作为主流程。采用独立大工作区；从下载结果进入时携带视频，切换工具时保持任务挂载。最近成片在工作区内查看。
 
 ## Review each batch
 1. Name the finding and affected controls; record what must stay.

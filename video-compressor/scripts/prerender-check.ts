@@ -12,6 +12,7 @@ export function assertPrerenderedPage(path:string,html:string){
   '/video-repair':/class="cleanup-upload"/,
   '/video-converter':/class="converter-formats"/,
   '/video-compressor':/class="[^"\n]*compress-workspace/,
+  '/ai-studio':/class="creation-page"/,
   '/guides':/class="guide-card-grid"/,
  }
  if(required[path]&&!required[path].test(html))fail('real tool or guide controls missing')

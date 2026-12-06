@@ -8,11 +8,12 @@ export const seoRoutes = [
   {path:'/video-repair',page:'cleanup',label:'画面修复',title:'视频去字幕、去水印与高清增强工具 - 轻影',description:'使用轻影框选视频中需要去除的字幕或水印，预览修补效果并导出副本。还支持高清增强、英文字幕和英文配音，保留原文件。',heading:'视频去字幕与水印',summary:'选视频、框选需要去除的内容，先预览，再导出。',steps:['选择视频和“去除内容”。','框选字幕或水印；有选区的内容都会处理。','预览效果，确认后导出视频副本。'],note:'复杂背景可能留下修补痕迹。高清增强、英文字幕与配音可在同一工作区选择；桌面版提供本机 AI 修复。'},
   {path:'/video-converter',page:'convert',label:'视频格式转换',title:'免费视频格式转换｜MOV 转 MP4、视频转 MP3 - 轻影',description:'免费视频格式转换工具，支持 MOV 转 MP4、MKV 转 MP4及视频转 MP3。浏览器本地转换，保留原文件，也可使用 Mac 桌面版处理大文件。',heading:'视频格式转换',summary:'选择本地视频，指定输出格式，保存转换后的文件。',steps:['选择或拖入视频文件。','选择 MP4、MOV、MKV、WebM 或 MP3 等目标格式。','开始转换，完成后保存或打开结果。'],note:'转换在本机完成。编码支持取决于输入文件，桌面版更适合大文件。'},
   {path:'/video-compressor',page:'compress',label:'视频压缩',title:'免费视频压缩｜在线减小视频大小 - 轻影',description:'免费视频压缩工具，在浏览器本地减小视频大小，支持调整画质与分辨率，保留原文件。适合视频太大无法发送的场景，也提供 Mac 桌面版。',heading:'视频压缩',summary:'选择视频，调整压缩程度，保存更小的副本。',steps:['选择需要压缩的视频。','选择压缩程度和输出分辨率。','压缩完成后查看体积并保存文件。'],note:'更小的文件通常会损失一些画质，实际压缩幅度取决于原视频。'},
+  {path:'/ai-studio',page:'create',label:'AI 创作',title:'AI 视频创作｜视频翻译与智能切片 - 轻影',description:'选择视频，自动生成英文配音与字幕，或提取带字幕的短片。AI 创作提供视频翻译和智能切片，生成后直接预览保存。',heading:'AI 创作',summary:'选择视频，一键生成英文视频或带字幕的短片。',steps:['选择本地视频，或从下载结果带入视频。','选择视频翻译或智能切片，点击生成。','预览并保存成片。'],note:'视频翻译首版支持中文转英文；网页版翻译限 60 秒、200 MB。'},
 ] as const
 export type SeoRoute = typeof seoRoutes[number]
 export const routeForPage = (page: Page): string => localizedPath(seoRoutes.find(route=>route.page===page)?.path ?? '/')
 export function routeForPath(path: string): SeoRoute | undefined { return seoRoutes.find(route=>route.path===basePath(path)) }
-export function pageForHash(hash: string): Page | undefined { const name=hash.replace(/^#/,'');return ['home','download','cleanup','convert','compress','transcribe'].includes(name)?name as Page:undefined }
+export function pageForHash(hash: string): Page | undefined { const name=hash.replace(/^#/,'');return ['home','download','cleanup','convert','compress','transcribe','create'].includes(name)?name as Page:undefined }
 export type SearchPage={path:string;title:string;description:string;updatedAt?:string}
 export function updateMetadata(route: SearchPage) {
   route=localizedSearchPage(route)

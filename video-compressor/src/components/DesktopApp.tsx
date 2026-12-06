@@ -12,12 +12,13 @@ import { useDesktopTasks } from '../lib/desktop-tasks';
 import WorkbenchPanel from './WorkbenchPanel';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
-import { Download, ArrowLeftRight, Minimize2, PanelLeft, Eraser, FileText } from 'lucide-react';
+import { Download, ArrowLeftRight, Minimize2, PanelLeft, Eraser, FileText, Sparkles } from 'lucide-react';
 import DownloadTool from './DownloadTool';
 import DesktopUpdater from './DesktopUpdater';
 import { useDesktopLinks } from '../lib/desktop';
 import '../desktop.css';
 import '../desktop-workspace.css';
+const Creation = lazy(() => import('./AutoRemix'));
 const Convert = lazy(() => import('../pages/Convert'));
 const Transcript = lazy(() => import('../pages/Transcript'));
 const Cleanup = lazy(() => import('../pages/Cleanup'));
@@ -28,6 +29,7 @@ const tools = [
     { id: 'convert', name: '格式转换', icon: ArrowLeftRight },
     { id: 'compress', name: '视频压缩', icon: Minimize2 },
     { id: 'transcribe', name: '文案提取', icon: FileText },
+    { id: 'create', name: 'AI 创作', icon: Sparkles },
 ] as const;
 type Tool = typeof tools[number]['id'];
 function isTool(value: string): value is Tool { return tools.some(tool => tool.id === value); }
@@ -98,6 +100,7 @@ export default function DesktopApp() {
       <div className="desktop-content">
         <section hidden={page !== 'download'} aria-label={t("视频下载工作区")}><div className="desktop-section-heading"><h2>{t("新建下载")}</h2><span>{t("粘贴分享链接或整段文案 · ⌘L")}</span></div><DownloadTool guidanceKey={guidance}/></section>
         <Suspense fallback={<p role="status">{t("正在打开工具…")}</p>}>
+          {visited.has('create') && <section hidden={page !== 'create'} aria-label={t('AI 创作工作区')}><Creation active={page === 'create'}/></section>}
           {visited.has('transcribe') && <section hidden={page !== 'transcribe'} aria-label={t("文案提取工作区")}><Transcript active={page === 'transcribe'}/></section>}
           {visited.has('convert') && <section hidden={page !== 'convert'} aria-label={t("格式转换工作区")}><Convert active={page === 'convert'}/></section>}
           {visited.has('cleanup') && <section hidden={page !== 'cleanup'} aria-label={t("画面修复工作区")}><Cleanup active={page === 'cleanup'}/></section>}
