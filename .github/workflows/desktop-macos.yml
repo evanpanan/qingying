@@ -1,4 +1,4 @@
-# Release clean AI video output and current discovery content.
+# Release clean AI output with bounded DMG creation retries.
 name: Release macOS Desktop
 on:
   workflow_dispatch:

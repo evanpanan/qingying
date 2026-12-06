@@ -27,7 +27,7 @@ codesign --verify --deep --strict --verbose=2 "$app"
 ditto "$app" "$staging/轻影.app"
 ln -s /Applications "$staging/Applications"
 output="$root/public/downloads/轻影_${version}_${arch}.dmg"
-hdiutil create -volname "轻影 ${version}" -srcfolder "$staging" -format UDZO -ov "$output"
+node "$root/scripts/create-dmg.mjs" "$staging" "轻影 ${version}" "$output"
 hdiutil verify "$output"
 shasum -a 256 "$output"
 
