@@ -225,7 +225,7 @@ fn valid(spec: &RepairSpec) -> bool {
                 })))
         && (spec.mode != "clip" || (!spec.preview && spec.start.is_finite() && spec.end.is_finite()
             && spec.start >= 0.0 && spec.end > spec.start && spec.end-spec.start <= 70.01
-            && !spec.clip_rows.is_empty() && spec.clip_rows.len() <= 120
+            && spec.clip_rows.len() <= 120
             && spec.clip_rows.iter().all(|r| !r.text.trim().is_empty() && r.text.len() <= 12000
                 && r.start.is_finite() && r.end.is_finite() && r.start >= 0.0 && r.end > r.start && r.end <= spec.end-spec.start+0.2)))
         && (spec.mode != "translate"
@@ -509,7 +509,7 @@ pub fn repair_discard(
 mod tests {
     use super::*;
     #[test]
-    fn clip_ranges_and_captions_are_bounded() {
+    fn clip_ranges_and_optional_legacy_rows_are_bounded() {
         let mut spec: RepairSpec = serde_json::from_value(serde_json::json!({
             "mode":"clip", "regions":[], "width":360, "height":640,
             "start":10.0, "end":40.0, "time":0.0, "preview":false,
@@ -519,7 +519,7 @@ mod tests {
         spec.end=90.0; assert!(!valid(&spec)); spec.end=40.0;
         spec.clip_rows[0].end=31.0; assert!(!valid(&spec));
         spec.clip_rows[0].end=f64::NAN; assert!(!valid(&spec));
-        spec.clip_rows.clear(); assert!(!valid(&spec));
+        spec.clip_rows.clear(); assert!(valid(&spec));
     }
     #[test]
     fn rejects_invalid_parameters() {

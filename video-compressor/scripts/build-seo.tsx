@@ -3,6 +3,7 @@ import {resolve,join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {build} from 'vite'
 import react from '@vitejs/plugin-react'
+import {llmsIndex} from '../src/seo/llms'
 import {assertPrerenderedPage} from './prerender-check'
 import {seoRoutes,SITE_URL,pageSchema,localizedSearchPage,languageAlternates,type SearchPage} from '../src/seo/routes'
 import {guides,guideIndex} from '../src/seo/guides'
@@ -42,6 +43,7 @@ async function prerender(){
    setRenderLocale(language)
    const path=localizedPath('/404'),directory=resolve('dist',path.slice(1));mkdirSync(directory,{recursive:true})
    const error=`<!doctype html><html lang="${languageTag(language)}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${language==='ja'?'ページが見つかりません — LightVid':language==='en'?'Page not found — LightVid':'页面不存在 - 轻影'}</title><body style="font:18px system-ui;padding:10%;background:#f7f6f2"><h1>${language==='ja'?'ページが見つかりません':language==='en'?'This page does not exist':'这个页面不存在'}</h1><a href="${localizedPath('/')}">${language==='ja'?'LightVidに戻る':language==='en'?'Back to LightVid':'返回轻影首页'}</a></body></html>`
+   const llmsDirectory=resolve('dist',localizedPath('/').slice(1));mkdirSync(llmsDirectory,{recursive:true});writeFileSync(resolve(llmsDirectory,'llms.txt'),llmsIndex())
    writeFileSync(resolve(directory,'index.html'),error);if(language==='zh')writeFileSync('dist/404.html',error)
   }
   const urls=[...seoRoutes,guideIndex,...guides]

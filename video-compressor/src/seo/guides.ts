@@ -1,4 +1,4 @@
-export const guideIndex={"path":"/guides","title":"视频处理指南｜下载、转换、压缩与字幕 - 轻影","description":"按场景选择轻影工具：保存视频、提取文案、转换格式、导出 MP3、压缩视频和去字幕。提供网页与 Mac 操作步骤。"}
+export const guideIndex={"path":"/guides","title":"视频处理指南｜AI 创作、下载、转换与压缩 - 轻影","description":"按场景使用轻影：视频翻译、智能切片、保存视频、提取文案、格式转换与压缩。提供网页和 Mac 的步骤、限制与隐私说明。"}
 export const guides=[
  {path:'/guides/save-video-on-phone',title:'手机如何保存视频到相册？iPhone 与安卓操作指南 - 轻影',description:'用轻影解析视频链接，在手机浏览器准备视频，再通过系统分享菜单保存。了解 iPhone、安卓的相册与文件下载区别，以及找不到保存选项时怎么办。',heading:'手机保存视频：相册和下载文件有什么不同？',summary:'从分享链接开始，完成视频准备，再选择手机提供的保存方式。',tool:'/video-downloader',action:'打开视频下载',updatedAt:'2026-11-30',sections:[
  {heading:'先解析，再准备视频',paragraphs:['复制公开作品的分享链接，或整段分享文案，粘贴到轻影的视频下载工具中，点击“解析链接”。找到作品后，点击“准备视频并保存”。','视频需要先下载到浏览器的临时空间。较长的视频或较慢的网络会增加等待时间；准备完成后，再点击保存按钮。这个步骤不是已经存入相册。']},
@@ -138,6 +138,90 @@ export const guides=[
   "related": [
     "/guides/video-to-text",
     "/guides/mov-to-mp4"
+  ]
+},
+{
+  "path": "/guides/video-translation",
+  "title": "视频怎么翻译成英文？AI 英文配音指南 - 轻影",
+  "description": "用轻影 AI 创作将中文视频生成英文配音，无需准备文案或编辑时间轴。不额外加字幕，了解网页时长限制、原字幕和背景音乐的处理方式。",
+  "heading": "中文视频怎么生成英文配音？",
+  "summary": "选视频、生成英文配音、预览保存，不额外叠加字幕。",
+  "tool": "/ai-studio",
+  "actionPath": "/ai-studio?mode=language",
+  "action": "视频翻译",
+  "updatedAt": "2026-12-06",
+  "sections": [
+    {
+      "heading": "现在支持什么语言？",
+      "paragraphs": [
+        "视频翻译当前支持中文转英文配音。它会根据原视频语音完成识别、翻译和配音，无需自己准备英文稿；暂不提供其他目标语言、人声克隆或口型同步。"
+      ]
+    },
+    {
+      "heading": "怎么生成英文视频？",
+      "paragraphs": [
+        "打开 AI 创作，选择本地视频，或从下载结果点击“视频翻译”。点击“生成英文视频”，完成后预览并保存成片。切换到其他工具后任务仍继续，返回 AI 创作即可查看。"
+      ]
+    },
+    {
+      "heading": "会叠加字幕或保留背景音乐吗？",
+      "paragraphs": [
+        "AI 创作的视频翻译不新增字幕；原画面已有的字幕不会被翻译或去除。英文配音会替换原声和背景音乐。若需要单独制作英文字幕，可使用画面修复中的字幕配音工具。"
+      ]
+    },
+    {
+      "heading": "网页和 Mac 有什么限制？",
+      "paragraphs": [
+        "网页版视频翻译限 60 秒、200 MB，较长视频请使用 Mac 桌面版。首次使用可能需要准备模型；视频在本机合成。英文配音可能存在识别、译意或发音误差，保存前先试听。"
+      ]
+    }
+  ],
+  "related": [
+    "/guides/ai-video-clips",
+    "/guides/video-to-text",
+    "/guides/remove-video-subtitles"
+  ]
+},
+{
+  "path": "/guides/ai-video-clips",
+  "title": "长视频怎么自动生成短片？AI 智能切片指南 - 轻影",
+  "description": "用轻影智能切片自动选择连续片段并生成短视频，保留原画面和原声，不新增字幕。不用选时间点或编辑时间轴，可切换候选或生成 30 秒以内版本。",
+  "heading": "长视频怎么自动生成短片？",
+  "summary": "自动选段和剪辑，保留原画面与原声，不新增字幕。",
+  "tool": "/ai-studio",
+  "actionPath": "/ai-studio?mode=clip",
+  "action": "智能切片",
+  "updatedAt": "2026-12-06",
+  "sections": [
+    {
+      "heading": "智能切片会做什么？",
+      "paragraphs": [
+        "智能切片根据视频语音的真实时间位置，选择最多三个互不重叠的连续片段，默认每条不超过 60 秒，并先生成第一条。它不是重新编写解说，也不要求你提出观点、选择时间点或编辑时间轴。"
+      ]
+    },
+    {
+      "heading": "怎么生成和切换短片？",
+      "paragraphs": [
+        "在 AI 创作选择视频和“智能切片”，点击“生成短片”。有多个候选时用“换个版本”查看下一条；当前片段超过 30 秒时，可点“更短一点”生成 30 秒以内版本。完成后直接保存成片。"
+      ]
+    },
+    {
+      "heading": "会自动加字幕或删除原字幕吗？",
+      "paragraphs": [
+        "不会额外叠加字幕，也不会删除烧录在原画面里的文字。切片保留原视频的画幅、画面内容和原声，重新编码可能影响画质与文件大小；它不是无损剪切或字幕去除工具。"
+      ]
+    },
+    {
+      "heading": "素材限制和隐私是什么？",
+      "paragraphs": [
+        "网页版视频限 200 MB，短片最高 720p／24 帧；Mac 短片长边最高 1920。长素材更适合桌面版，识别与选段需要可理解的人声。选段时，带时间戳的文案会发送至 DeepSeek；视频在当前设备合成。"
+      ]
+    }
+  ],
+  "related": [
+    "/guides/video-translation",
+    "/guides/video-to-text",
+    "/guides/compress-video"
   ]
 }
 ] as const

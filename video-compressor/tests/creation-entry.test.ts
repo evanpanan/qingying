@@ -11,6 +11,7 @@ test('creation navigation transfers a source once, without parsing or putting me
   openCreation(source,'language');assert.equal(location.hash,'create');assert(!location.hash.includes('private'));assert.deepEqual(received,['lightvid:navigate','lightvid:creation-source']);assert.deepEqual(takeCreationRequest(),{source,intent:'language'});assert.equal(takeCreationRequest(),undefined)
   saveCreationSource(source);assert.deepEqual(restoreCreationSource(),source);saveCreationSource();assert.equal(restoreCreationSource(),undefined)
   storage.set('lightvid:workspace:creation-source','{"url":"javascript:alert(1)","title":"x"}');assert.equal(restoreCreationSource(),undefined)
+  const loc=mock.location as any;loc.href='https://www.lightvid.app/en/ai-studio?mode=language&keep=ok';(mock as any).history={replaceState:(_a:any,_b:any,path:string)=>{loc.href=new URL(path,'https://www.lightvid.app').href}};assert.deepEqual(takeCreationRequest(),{intent:'language'});assert(!loc.href.includes('mode='));assert(loc.href.includes('keep=ok'));assert.equal(takeCreationRequest(),undefined)
   for(const locale of ['zh','en','ja'] as const){setRenderLocale(locale);assert.equal(routeForPage(pageForHash('#create')!),locale==='zh'?'/ai-studio':`/${locale}/ai-studio`)}
   assert.equal(languageAlternates('/en/ai-studio?source=private')['x-default'],'https://www.lightvid.app/ai-studio')
  }finally{setRenderLocale('zh');if(descriptor)Object.defineProperty(globalThis,'window',descriptor);else delete (globalThis as any).window}

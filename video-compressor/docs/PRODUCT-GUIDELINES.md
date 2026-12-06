@@ -39,6 +39,8 @@ Owner decision, 2026-12-06. 对外名称统一为“AI 创作”，界面不使�
 
 AI 创作不使用弹窗、遮罩或抽屉作为主流程。采用独立大工作区；从下载结果进入时携带视频，切换工具时保持任务挂载。最近成片在工作区内查看。
 
+Owner refinement, 2026-12-06: AI 创作不额外叠加字幕。智能切片只选段与剪辑，保留原画面与原声；视频翻译默认只生成英文配音。原片已烧录的字幕不自动去除。画面修复中的手动字幕工具保留。SEO/GEO 能力描述必须与这些默认行为一致，工具主流程不堆砌推广文字。
+
 ## Review each batch
 1. Name the finding and affected controls; record what must stay.
 2. Capture before/after at phone 390/320, website 1440, desktop 1200 and minimum 900x640 in both languages where affected.

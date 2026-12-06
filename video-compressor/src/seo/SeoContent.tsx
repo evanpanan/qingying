@@ -1,3 +1,4 @@
+import {creationFacts} from './creation-content'
 import UsagePreference from '../components/UsagePreference';
 import {localizedPath,t,uiLabel} from '../i18n/core'
 import * as React from 'react';
@@ -13,7 +14,7 @@ export function ToolHelp({ route }: {
     const related=guides.filter(guide => guide.tool === route.path || (route.path === '/video-converter' && guide.tool === '/video-compressor'));
     return <section className="seo-help seo-tool-help" aria-label={t("使用指南")}>
         <p>{t(route.summary)}</p>
-        <ol>{route.steps.map(step => <li key={step}>{t(step)}</li>)}</ol>
+        {route.path==='/ai-studio'&&<dl className="seo-creation-facts">{creationFacts.map(f=><div key={f.label}><dt>{t(f.label)}</dt><dd>{t(f.value)}</dd></div>)}</dl>}<ol>{route.steps.map(step => <li key={step}>{t(step)}</li>)}</ol>
         <nav aria-label={t("使用指南")}>{related.length ? related.map(guide => <a className="tool-guide-link" key={guide.path} href={localizedPath(guide.path)}>{t(guide.heading)} →</a>) : <a className="tool-guide-link" href={localizedPath('/guides')}>{t("使用指南")} →</a>}</nav>
     </section>;
 }

@@ -10,7 +10,7 @@ import {downloadMedia} from '../lib/download'
 import {isMobileBrowser,canShareVideo} from '../lib/mobile-save'
 import {translateVideo} from '../lib/translation'
 import {videoMetadata,timedBrowserTranscript,renderBrowserClip} from '../lib/remix-media'
-import {prepareRemixRows,validateClipPlans,clipRows,type RemixRow,type ClipPlan} from '../lib/remix-plan'
+import {prepareRemixRows,validateClipPlans,type RemixRow,type ClipPlan} from '../lib/remix-plan'
 import {rememberBrowserResult,type ResultRecord} from '../lib/result-history'
 import {useDesktopTask} from '../lib/desktop-tasks'
 import {takeCreationRequest,restoreCreationSource,saveCreationSource,type RemixSource} from '../lib/creation-entry'
@@ -66,11 +66,10 @@ export default function AutoRemix({active=true}:{active?:boolean}){
  }
  async function renderPlan(p:Prepared,plan:ClipPlan,index:number,limit:30|60,signal:AbortSignal){
   const key=`${limit}:${index}`,cached=clipResults.current.get(key);if(cached){setResult(cached);return}
-  const rows=transcript.current!,selectedRows=clipRows(rows,plan),start=rows[plan.first].start,end=rows[plan.last].end
-  if(selectedRows.length>120)throw Error('字幕片段过多，请生成更短版本')
+  const rows=transcript.current!,start=rows[plan.first].start,end=rows[plan.last].end
   let out:Result
-  if(native){const id=await desktop.current.run(p.file,'clip',[],p.width,p.height,start,end,0,false,(_n,text)=>setStatus(text),signal,{clipRows:selectedRows});if(typeof id!=='string')throw Error('短片生成失败，请重试');out=await displayNative(id,plan.title,end-start)}
-  else{const blob=await renderBrowserClip(p.file as File,p,start,end,selectedRows,signal,setStatus);await rememberBrowserResult(plan.title,'clip',blob).catch(()=>setError('成片已生成，历史未能保存，请先保存文件。'));out={blob,url:URL.createObjectURL(blob),name:plan.title,duration:end-start}}
+  if(native){const id=await desktop.current.run(p.file,'clip',[],p.width,p.height,start,end,0,false,(_n,text)=>setStatus(text),signal,{subtitles:false});if(typeof id!=='string')throw Error('短片生成失败，请重试');out=await displayNative(id,plan.title,end-start)}
+  else{const blob=await renderBrowserClip(p.file as File,p,start,end,signal,setStatus);await rememberBrowserResult(plan.title,'clip',blob).catch(()=>setError('成片已生成，历史未能保存，请先保存文件。'));out={blob,url:URL.createObjectURL(blob),name:plan.title,duration:end-start}}
   signal.throwIfAborted();clipResults.current.set(key,out);setResult(out)
  }
  async function run(next:Intent,index=0,limit:30|60=maximum){
@@ -81,8 +80,8 @@ export default function AutoRemix({active=true}:{active?:boolean}){
     let out:Result
     if(!native&&p.duration>60.001)throw Error('网页版视频翻译最多 60 秒，完整视频请使用桌面版')
     setStatus('正在生成英文视频…')
-    if(native){const id=await desktop.current.run(p.file,'translate',[],p.width,p.height,0,p.duration,0,false,(_n,text)=>setStatus(text),abort.signal,{voice:'af_heart',removeRegions:false,repairMethod:'quick',subtitles:true,dub:true});if(typeof id!=='string')throw Error('翻译失败');out=await displayNative(id,p.file.name,p.duration)}
-    else{const translated=await translateVideo(p.file as File,[],p.width,p.height,{start:0,end:p.duration,voice:'af_heart',removeRegions:false,repairMethod:'quick',subtitles:true,dub:true},(_n,text)=>setStatus(text),abort.signal);await rememberBrowserResult(p.file.name,'translate',translated.blob).catch(()=>setError('成片已生成，历史未能保存，请先保存文件。'));out={url:URL.createObjectURL(translated.blob),blob:translated.blob,name:p.file.name,duration:p.duration}}
+    if(native){const id=await desktop.current.run(p.file,'translate',[],p.width,p.height,0,p.duration,0,false,(_n,text)=>setStatus(text),abort.signal,{voice:'af_heart',removeRegions:false,repairMethod:'quick',subtitles:false,dub:true});if(typeof id!=='string')throw Error('翻译失败');out=await displayNative(id,p.file.name,p.duration)}
+    else{const translated=await translateVideo(p.file as File,[],p.width,p.height,{start:0,end:p.duration,voice:'af_heart',removeRegions:false,repairMethod:'quick',subtitles:false,dub:true},(_n,text)=>setStatus(text),abort.signal);await rememberBrowserResult(p.file.name,'translate-dub',translated.blob).catch(()=>setError('成片已生成，历史未能保存，请先保存文件。'));out={url:URL.createObjectURL(translated.blob),blob:translated.blob,name:p.file.name,duration:p.duration}}
     clipResults.current.set('language',out);setResult(out)
    }else{
     if(!transcript.current){setStatus('正在识别语音和时间位置…');let rows:RemixRow[]
@@ -122,11 +121,11 @@ export default function AutoRemix({active=true}:{active?:boolean}){
    <div className="remix-workspace">
     <div className="remix-controls">
      <div className="auto-remix-tools" role="group" aria-label={t('创作方式')}>
-      <button className="remix-mode" aria-pressed={intent==='language'} disabled={busy} onClick={()=>launch('language')}><Languages size={21}/><span><strong>{t('视频翻译')}</strong><small>{t('英文配音与字幕')}</small></span></button>
+      <button className="remix-mode" aria-pressed={intent==='language'} disabled={busy} onClick={()=>launch('language')}><Languages size={21}/><span><strong>{t('视频翻译')}</strong><small>{t('英文配音')}</small></span></button>
       <button className="remix-mode" aria-pressed={intent==='clip'} disabled={busy} onClick={()=>launch('clip')}><Scissors size={21}/><span><strong>{t('智能切片')}</strong><small>{t('自动选段，生成短片')}</small></span></button>
      </div>
      <div className="remix-source"><Film size={18}/><span><small>{t('原视频')}</small><strong title={name||source?.title}>{name||source?.title||t('尚未选择视频')}</strong></span><button className="remix-button" disabled={busy} onClick={()=>void chooseFile()}>{name||source?t('更换'):t('选择视频')}</button></div>
-     <div className="remix-options">{intent==='language'?<><strong>{t('中文 → 英文')}</strong><p>{t('配音会替换原声和背景音乐。')}</p>{!native&&<small>{t('每次最多 60 秒 · 200 MB')}</small>}</>:<><strong>{t('60 秒以内 · 自动字幕')}</strong>{!native&&<small>{t('网页版支持 200 MB 以内视频')}</small>}</>}</div>
+     <div className="remix-options">{intent==='language'?<><strong>{t('中文 → 英文')}</strong><p>{t('配音会替换原声和背景音乐。')}</p>{!native&&<small>{t('每次最多 60 秒 · 200 MB')}</small>}</>:<><strong>{t('60 秒以内 · 保留原声')}</strong>{!native&&<small>{t('网页版支持 200 MB 以内视频')}</small>}</>}</div>
      {busy&&<div className="auto-remix-status" role="status"><span className="auto-remix-spinner"/><span>{uiMessage(status||'正在处理视频…')}</span></div>}
      {error&&<p role="alert" className="tool-error">{uiError(error)}</p>}
     </div>

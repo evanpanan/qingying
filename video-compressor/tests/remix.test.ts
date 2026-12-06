@@ -21,8 +21,8 @@ test('planner keeps API key server-side and only accepts validated indices',asyn
 })
 test('native renderer rejects arbitrary/empty/oversized ranges and preserves original timing offsets',()=>{
  const spec={start:15,end:44,clipRows:clipRows(rows,{title:'x',first:3,last:8})}
- assert(validClip(spec))
- for(const override of [{start:-1},{end:1000},{clipRows:[]},{clipRows:[{text:'x',start:0,end:1000}]},{clipRows:[{text:'x',start:NaN,end:2}]}])assert(!validClip({...spec,...override}))
+ assert(validClip(spec));assert(validClip({start:15,end:44}));assert(validClip({...spec,clipRows:[]}))
+ for(const override of [{start:-1},{end:1000},{clipRows:[{text:'x',start:0,end:1000}]},{clipRows:[{text:'x',start:NaN,end:2}]}])assert(!validClip({...spec,...override}))
 })
 
 test('word-level cues are grouped at measured boundaries without invented timestamps',()=>{
