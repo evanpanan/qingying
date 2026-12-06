@@ -102,7 +102,7 @@ Python 测试需要 `requirements.txt`；Rust 与打包测试需要桌面依赖�
 - 保留旧客户端可能继续使用的签名更新包、签名及清单。
 - 诊断截图仅保留 3 天。
 
-仓库内 `public/downloads/轻影_1.3.1_aarch64.dmg` 仍作为构建引擎底包，`1.2.0` 安装包仍被部署测试引用，不能按版本旧直接删除。
+仓库内 `public/downloads/轻影_1.3.1_aarch64.dmg` 仍作为构建引擎底包，必须保留。1.0.0–1.3.0 的旧包已从当前树移除；部署测试只用安装包路径验证排除规则，不要求旧文件存在。历史静态站点仍引用 `website/downloads/轻影_1.0.0_aarch64.dmg`，暂保留。
 删除当前树中的二进制不会自动缩小 Git 历史；不在日常维护中重写历史。
 README、Releases、Actions 附件及仓库大文件至少每周核对一次；详细策略见[维护记录](docs/MAINTENANCE.md)。
 
