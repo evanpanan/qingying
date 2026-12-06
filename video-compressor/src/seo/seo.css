@@ -52,9 +52,9 @@ html[lang=ja] .studio em{font-family:'Hiragino Mincho ProN','Yu Mincho',Georgia,
 @media(max-width:1200px){.studio.web-app .studio-nav .nav-inner{height:auto;min-height:84px;flex-wrap:wrap;padding:14px 24px;gap:14px}.studio.web-app .studio-nav nav{order:3;width:100%;max-width:520px;margin-inline:auto;flex:0 0 100%}.studio.web-app .studio-nav .nav-utilities{margin-left:auto}}
 @media(max-width:760px){.studio.web-app .studio-nav .nav-inner{padding:12px 20px;gap:12px}.studio.web-app .studio-nav nav{max-width:none}.studio.web-app .studio-nav nav a{padding:10px 6px;gap:5px;font-size:11px}.studio.web-app .studio-nav nav a>svg{display:none}}
 
-.studio.web-app .creation-navigation nav{grid-template-columns:repeat(5,minmax(0,1fr));width:610px}.creation-navigation nav .nav-glider{width:calc((100% - 10px)/5)}.creation-navigation nav[data-current="4"]{--active-index:4}@media(hover:hover){.creation-navigation nav:has(a:nth-of-type(5):hover){--hover-index:4}}
+.studio.web-app .creation-navigation nav{grid-template-columns:repeat(5,minmax(0,1fr));width:610px}.studio.web-app .creation-navigation nav .nav-glider{width:calc((100% - 10px)/5);transition:transform .18s ease-out}.creation-navigation nav[data-current="4"]{--active-index:4}@media(hover:hover){.creation-navigation nav:has(a:nth-of-type(5):hover){--hover-index:4}}
 @media(max-width:1200px){.studio.web-app .creation-navigation nav{width:100%;max-width:610px}}
 
-@media(max-width:760px){.studio.web-app .creation-navigation nav{max-width:none}.creation-navigation nav .nav-glider{width:calc((100% - 8px)/5)}}
+@media(max-width:760px){.studio.web-app .creation-navigation nav{max-width:none}.studio.web-app .creation-navigation nav .nav-glider{width:calc((100% - 8px)/5)}}
 
 .seo-creation-facts{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;margin:16px 0 22px}.seo-creation-facts div{min-width:0}.seo-creation-facts dt{font-size:12px;font-weight:500;color:#536647}.seo-creation-facts dd{margin:5px 0 0;font-size:12px;line-height:1.7;color:#89927e}@media(max-width:640px){.seo-creation-facts{grid-template-columns:1fr}}
