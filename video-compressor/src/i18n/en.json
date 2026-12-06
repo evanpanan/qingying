@@ -1194,5 +1194,15 @@
   "新增智能切片，自动推荐片段并添加字幕，可切换版本或生成更短片段。": "Create captioned short clips automatically, switch between highlights or make a shorter version.",
   "使用 AI 创作的智能切片时，带时间戳的文案会发送至轻影及 DeepSeek 用于自动选段；视频合成在当前设备完成。": "When you use AI Studio to create short clips, timestamped transcripts are sent to LightVid and DeepSeek to select segments. Video rendering takes place on your device.",
   "成片已生成，历史未能保存，请先保存文件。": "Your video is ready, but history could not be saved. Save the file now.",
-  "Apple Silicon · 安装包约 380 MB · v1.30.0 · 更新：": "Apple Silicon · About 380 MB · v1.30.0 · Updated:"
+  "Apple Silicon · 安装包约 380 MB · v1.30.0 · 更新：": "Apple Silicon · About 380 MB · v1.30.0 · Updated:",
+  "英文配音与字幕": "English voice & subtitles",
+  "自动选段，生成短片": "Highlights, ready to share",
+  "创作方式": "Creation mode",
+  "尚未选择视频": "No video selected",
+  "更换": "Change",
+  "60 秒以内 · 自动字幕": "Up to 60 seconds · Subtitles",
+  "成片预览": "Video preview",
+  "生成后在这里预览和保存": "Preview and save your finished video here",
+  "优化 AI 创作布局，功能选择、视频预览和保存操作更清晰。": "Refined AI Studio with clearer choices, preview and save controls.",
+  "统一视频翻译与智能切片按钮，切换功能不再立即开始处理。": "Unified translation and smart clip controls; switching modes no longer starts processing."
 }

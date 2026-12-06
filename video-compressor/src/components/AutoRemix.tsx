@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {invoke,convertFileSrc} from '@tauri-apps/api/core'
 import {open} from '@tauri-apps/plugin-dialog'
-import {Languages,Scissors,Download,RotateCcw,History,Plus,X} from 'lucide-react'
+import {Languages,Scissors,Download,RotateCcw,History,Sparkles,Film,ArrowRight,X} from 'lucide-react'
 import {t,uiError,uiMessage} from '../i18n/core'
 import {isTauri} from '../lib/env'
 import {beginFeature} from '../lib/product-analytics'
@@ -99,24 +99,38 @@ export default function AutoRemix({source}:{source?:RemixSource}){
   }catch(e){if(!(e instanceof Error&&e.name==='AbortError'))setError(String(e))}
  }
  const shareable=Boolean(result?.blob&&isMobileBrowser()&&canShareVideo({file:new File([result.blob],outputName(result.name),{type:'video/mp4'}),url:result.url}))
- function close(){setVisible(false)}
- function launch(next:Intent){if(!locked.current&&previousSource.current!==source?.url){dispose();previousSource.current=source?.url;setResult(null);setName('');setCandidates([])}setIntent(next);setVisible(true);if(source||prepared.current)void run(next)}
+ function launch(next:Intent){if(locked.current){setVisible(true);return}if(previousSource.current!==source?.url){dispose();previousSource.current=source?.url;setName('');setCandidates([])}setIntent(next);setError('');setResult(clipResults.current.get(next==='language'?'language':`${maximum}:${planIndex}`)||null);setVisible(true)}
  const lastBlob=useRef<string|undefined>(undefined)
  useEffect(()=>{const prior=lastBlob.current;if(prior&&prior!==result?.url&&!Array.from(clipResults.current.values()).some(x=>x.url===prior))URL.revokeObjectURL(prior);lastBlob.current=result?.blob?result.url:undefined;return()=>{}},[result])
  useEffect(()=>()=>{if(lastBlob.current)URL.revokeObjectURL(lastBlob.current)},[])
  return <>
-  {source?<div className="auto-remix-entry" role="group" aria-label={t('AI 创作')}><button className="quiet-button" disabled={otherBusy||busy} onClick={()=>launch('language')}><Languages size={16}/>{t('视频翻译')}</button><button className="quiet-button" disabled={otherBusy||busy} onClick={()=>launch('clip')}><Scissors size={16}/>{t('智能切片')}</button></div>:<div className="auto-remix-entry"><button className="quiet-button" disabled={otherBusy||busy} onClick={()=>setVisible(true)}><Plus size={15}/>{t('AI 创作')}</button><button className="quiet-button" onClick={()=>setHistory(true)}><History size={15}/>{t('最近成片')}</button></div>}
-  {busy&&!visible&&<button className="quiet-button" onClick={()=>setVisible(true)}>{t('查看处理进度')}</button>}
-  {visible&&<WorkbenchPanel title={t('AI 创作')} className="auto-remix-panel" onClose={close}><div className="auto-remix">
+  {source?<section className="remix-entry" aria-label={t('AI 创作')}><h4><Sparkles size={14}/>{t('AI 创作')}</h4><div className="remix-entry-cards">
+   <button className="remix-action-card" disabled={otherBusy||busy} onClick={()=>launch('language')}><span className="remix-action-icon"><Languages size={20}/></span><span><strong>{t('视频翻译')}</strong><small>{t('英文配音与字幕')}</small></span><ArrowRight size={16}/></button>
+   <button className="remix-action-card" disabled={otherBusy||busy} onClick={()=>launch('clip')}><span className="remix-action-icon"><Scissors size={20}/></span><span><strong>{t('智能切片')}</strong><small>{t('自动选段，生成短片')}</small></span><ArrowRight size={16}/></button>
+  </div></section>:<button className="remix-button remix-entry-button" disabled={otherBusy||busy} onClick={()=>setVisible(true)}><Sparkles size={16}/>{t('AI 创作')}<ArrowRight size={15}/></button>}
+  {busy&&!visible&&<button className="remix-button remix-progress-entry" onClick={()=>setVisible(true)}><span className="auto-remix-spinner"/>{t('查看处理进度')}</button>}
+  {visible&&<WorkbenchPanel title={t('AI 创作')} className="auto-remix-panel" onClose={()=>setVisible(false)}><div className="auto-remix">
    <input ref={input} type="file" accept="video/*,.mkv" hidden onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void importFile(file)}}/>
-   <div className="auto-remix-tools"><button className="quiet-button" aria-pressed={intent==='language'} disabled={busy} onClick={()=>launch('language')}><Languages size={16}/>{t('视频翻译')}</button><button className="quiet-button" aria-pressed={intent==='clip'} disabled={busy} onClick={()=>launch('clip')}><Scissors size={16}/>{t('智能切片')}</button>{!source&&<button className="quiet-button" disabled={busy} onClick={()=>void chooseFile()}>{name?t('换个视频'):t('选择视频')}</button>}</div>
-   {intent==='language'&&<small className="auto-remix-note">{t('中文 → 英文')} · {t('配音会替换原声和背景音乐。')}</small>}
-   {name&&<strong className="auto-remix-name" title={name}>{name}</strong>}
-   {!busy&&!result&&<div className="auto-remix-empty"><p>{intent==='language'?t('中文 → 英文 · 自动配音和字幕'):t('自动选段、剪辑和添加字幕')}</p>{!native&&<small>{intent==='language'?t('每次最多 60 秒 · 200 MB'):t('网页版支持 200 MB 以内视频')}</small>}{prepared.current||source?<button className="primary-button" onClick={()=>void run(intent)}>{intent==='language'?t('生成英文视频'):t('生成短片')}</button>:<button className="primary-button" onClick={()=>void chooseFile()}>{t('选择视频')}</button>}</div>}
-   {busy&&<div className="auto-remix-status" role="status"><span className="auto-remix-spinner"/>{uiMessage(status||'正在处理视频…')}<button className="quiet-button" onClick={()=>controller.current?.abort()}><X size={14}/>{t('停止')}</button></div>}
-   {error&&<p role="alert" className="tool-error">{uiError(error)}</p>}
-   {result&&<><video className="auto-remix-preview" key={result.url} src={result.url} controls playsInline preload="metadata"/><div className="auto-remix-result-heading"><strong>{result.name}</strong><span>{Math.round(result.duration)} {t('秒')}</span></div><div className="auto-remix-result-actions"><button className="primary-button" disabled={busy} onClick={()=>void saveResult()}><Download size={16}/>{shareable?t('保存到手机'):t('保存成片')}</button>{shareable&&<button className="quiet-button" disabled={busy} onClick={()=>void saveResult(true)}>{t('下载文件')}</button>}{intent==='clip'&&<><button className="quiet-button" disabled={busy||candidates.length<2} onClick={()=>void run('clip',(planIndex+1)%candidates.length)}><RotateCcw size={15}/>{t('换个版本')}</button>{maximum===60&&result.duration>30&&<button className="quiet-button" disabled={busy} onClick={()=>void run('clip',0,30)}>{t('更短一点')}</button>}</>}</div></>}
+   <div className="remix-workspace">
+    <div className="remix-controls">
+     <div className="auto-remix-tools" role="group" aria-label={t('创作方式')}>
+      <button className="remix-mode" aria-pressed={intent==='language'} disabled={busy} onClick={()=>launch('language')}><Languages size={21}/><span><strong>{t('视频翻译')}</strong><small>{t('英文配音与字幕')}</small></span></button>
+      <button className="remix-mode" aria-pressed={intent==='clip'} disabled={busy} onClick={()=>launch('clip')}><Scissors size={21}/><span><strong>{t('智能切片')}</strong><small>{t('自动选段，生成短片')}</small></span></button>
+     </div>
+     <div className="remix-source"><Film size={18}/><span><small>{t('原视频')}</small><strong title={name||source?.title}>{name||source?.title||t('尚未选择视频')}</strong></span>{!source&&<button className="remix-button" disabled={busy} onClick={()=>void chooseFile()}>{name?t('更换'):t('选择视频')}</button>}</div>
+     <div className="remix-options">{intent==='language'?<><strong>{t('中文 → 英文')}</strong><p>{t('配音会替换原声和背景音乐。')}</p>{!native&&<small>{t('每次最多 60 秒 · 200 MB')}</small>}</>:<><strong>{t('60 秒以内 · 自动字幕')}</strong>{!native&&<small>{t('网页版支持 200 MB 以内视频')}</small>}</>}</div>
+     {busy&&<div className="auto-remix-status" role="status"><span className="auto-remix-spinner"/><span>{uiMessage(status||'正在处理视频…')}</span></div>}
+     {error&&<p role="alert" className="tool-error">{uiError(error)}</p>}
+    </div>
+    <div className="remix-preview-area">
+     {result?<><video className="auto-remix-preview" key={result.url} src={result.url} controls playsInline preload="metadata"/><div className="auto-remix-result-heading"><strong>{result.name}</strong><span>{Math.round(result.duration)} {t('秒')}</span></div></>:prepared.current?<video className="auto-remix-preview remix-source-preview" src={prepared.current.url} controls playsInline preload="metadata"/>:<div className="auto-remix-empty"><Film size={36} strokeWidth={1.3}/><strong>{t('成片预览')}</strong><span>{t('生成后在这里预览和保存')}</span></div>}
+    </div>
+   </div>
+   <footer className="auto-remix-result-actions">
+    <button className="remix-button remix-history-button" onClick={()=>{setVisible(false);setHistory(true)}}><History size={16}/>{t('最近成片')}</button>
+    <div className="remix-footer-actions">{busy?<button className="remix-button" onClick={()=>controller.current?.abort()}><X size={16}/>{t('停止')}</button>:result?<>{intent==='clip'&&<><button className="remix-button" disabled={candidates.length<2} onClick={()=>void run('clip',(planIndex+1)%candidates.length)}><RotateCcw size={15}/>{t('换个版本')}</button>{maximum===60&&result.duration>30&&<button className="remix-button" onClick={()=>void run('clip',0,30)}>{t('更短一点')}</button>}</>}{shareable&&<button className="remix-button" onClick={()=>void saveResult(true)}>{t('下载文件')}</button>}<button className="remix-button remix-primary" onClick={()=>void saveResult()}><Download size={17}/>{shareable?t('保存到手机'):t('保存成片')}</button></>:<button className="remix-button remix-primary" onClick={()=>prepared.current||source?void run(intent):void chooseFile()}>{prepared.current||source?<><Sparkles size={17}/>{intent==='language'?t('生成英文视频'):t('生成短片')}</>:<><Film size={17}/>{t('选择视频')}</>}</button>}</div>
+   </footer>
   </div></WorkbenchPanel>}
-  {history&&<WorkbenchPanel title={t('最近成片')} onClose={()=>setHistory(false)}><ResultHistory version={1}/></WorkbenchPanel>}
+  {history&&<WorkbenchPanel title={t('最近成片')} onClose={()=>{setHistory(false);setVisible(true)}}><ResultHistory version={1}/></WorkbenchPanel>}
  </>
 }
