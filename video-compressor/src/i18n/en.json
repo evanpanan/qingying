@@ -1152,5 +1152,6 @@
   "自动记录新生成及另存的文件，旧文件可手动添加；清理前确认文件与大小。": "Automatically track new outputs and saved copies; add older files manually and review selected files and size before cleanup.",
   "已下载文件": "Downloads",
   "Apple Silicon · 安装包约 380 MB · v1.29.0 · 更新：": "Apple Silicon · About 380 MB · v1.29.0 · Updated:",
-  "可在废纸篓中恢复。": "You can restore these files from the Trash."
+  "可在废纸篓中恢复。": "You can restore these files from the Trash.",
+  "Apple Silicon · 安装包约 380 MB · v1.29.1 · 更新：": "Apple Silicon · About 380 MB · v1.29.1 · Updated:"
 }

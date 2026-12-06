@@ -13,3 +13,5 @@ The owner explicitly wants each completed batch released. Publish a verified des
 Keep the root and application README accurate when a release changes public capabilities, installation links, build steps or limits. At least weekly, verify both against actual deployed and verified released state; never label queued candidates as released. Audit release installers, Actions artifacts and repository binaries. Retain current verified and rollback installers, updater resources still needed by clients, and build/test dependencies; use the existing scoped cleanup after successful releases. Do not rewrite Git history as routine cleanup. See docs/MAINTENANCE.md for the latest audit.
 
 After completing a coherent change and required checks, push the curated changes automatically. Do not leave verified work unpushed or wait for the user to ask again. Report push and CI/deployment results accurately.
+
+Website updates: push verified changes to GitHub and let the existing Vercel Git integration deploy automatically. Do not separately deploy through Vercel unless the owner explicitly requests it.
