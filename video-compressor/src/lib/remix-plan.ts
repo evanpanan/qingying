@@ -1,7 +1,7 @@
 export interface RemixRow {text:string;start:number;end:number}
 export interface ClipPlan {title:string;first:number;last:number}
-export function validateRemixRows(input:unknown,duration:number):RemixRow[]{
- if(!Number.isFinite(duration)||duration<=0||duration>7200||!Array.isArray(input)||!input.length||input.length>2000)throw Error('没有可用于选段的真实时间戳')
+export function validateRemixRows(input:unknown,duration:number,limit=2000):RemixRow[]{
+ if(!Number.isFinite(duration)||duration<=0||duration>7200||!Array.isArray(input)||!input.length||input.length>limit)throw Error('没有可用于选段的真实时间戳')
  let end=0,total=0
  return input.map(row=>{
   if(!row||typeof row.text!=='string'||!row.text.trim()||row.text.length>3000||!Number.isFinite(row.start)||!Number.isFinite(row.end)||row.start<end-.15||row.start<0||row.end<=row.start||row.end>duration+.2)throw Error('视频时间戳无效，请重新识别')
@@ -23,4 +23,15 @@ export function validateClipPlans(input:unknown,rows:RemixRow[],maximum:number):
 export function clipRows(rows:RemixRow[],plan:ClipPlan):RemixRow[]{
  const start=rows[plan.first].start
  return rows.slice(plan.first,plan.last+1).map(r=>({...r,start:r.start-start,end:r.end-start}))
+}
+
+// Merge adjacent word-level cues using their original boundaries, never estimated times.
+export function prepareRemixRows(input:unknown,duration:number):RemixRow[]{
+ const rows=validateRemixRows(input,duration,20000),out:RemixRow[]=[]
+ for(const row of rows){
+  const previous=out.at(-1)
+  if(previous&&!/[。！？.!?]$/.test(previous.text)&&row.start-previous.end<1&&row.end-previous.start<=8&&previous.text.length+row.text.length<=100){previous.text+=' '+row.text;previous.end=row.end}
+  else out.push({...row})
+ }
+ return validateRemixRows(out,duration)
 }

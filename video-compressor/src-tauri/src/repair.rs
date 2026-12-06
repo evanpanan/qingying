@@ -111,7 +111,13 @@ fn default_true() -> bool {
     true
 }
 #[derive(Clone, Deserialize, Serialize)]
+pub struct ClipRow { pub text: String, pub start: f64, pub end: f64 }
+#[derive(Clone, Deserialize, Serialize)]
 pub struct RepairSpec {
+    #[serde(default, rename = "clipRows")]
+    pub clip_rows: Vec<ClipRow>,
+    #[serde(default, rename = "strictTiming")]
+    pub strict_timing: bool,
     #[serde(default, rename = "speechLanguage")]
     pub speech_language: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -182,6 +188,7 @@ fn valid(spec: &RepairSpec) -> bool {
             "translate",
             "enhance",
             "transcribe",
+            "clip",
         ]
         .contains(&spec.mode.as_str())
         && spec.width >= 8
@@ -190,7 +197,8 @@ fn valid(spec: &RepairSpec) -> bool {
         && spec.height <= 16384
         && spec.time.is_finite()
         && spec.time >= 0.0
-        && (spec.mode == "transcribe"
+        && (spec.mode == "clip"
+            || spec.mode == "transcribe"
             || spec.mode == "enhance"
             || spec.mode == "subtitle-track"
             || spec.mode == "translate" && !spec.remove_regions
@@ -215,6 +223,11 @@ fn valid(spec: &RepairSpec) -> bool {
                         && r.x + r.width <= 1.000001
                         && r.y + r.height <= 1.000001
                 })))
+        && (spec.mode != "clip" || (!spec.preview && spec.start.is_finite() && spec.end.is_finite()
+            && spec.start >= 0.0 && spec.end > spec.start && spec.end-spec.start <= 70.01
+            && !spec.clip_rows.is_empty() && spec.clip_rows.len() <= 120
+            && spec.clip_rows.iter().all(|r| !r.text.trim().is_empty() && r.text.len() <= 12000
+                && r.start.is_finite() && r.end.is_finite() && r.start >= 0.0 && r.end > r.start && r.end <= spec.end-spec.start+0.2)))
         && (spec.mode != "translate"
             || (spec.start.is_finite()
                 && spec.end.is_finite()
@@ -326,6 +339,8 @@ pub async fn repair_run(
         let mut child = super::media_command(node)
             .arg(runtime.join(if spec.mode == "transcribe" {
                 "transcribe.mjs"
+            } else if spec.mode == "clip" {
+                "clip.mjs"
             } else if spec.mode == "translate" {
                 "translate.mjs"
             } else {
@@ -494,8 +509,23 @@ pub fn repair_discard(
 mod tests {
     use super::*;
     #[test]
+    fn clip_ranges_and_captions_are_bounded() {
+        let mut spec: RepairSpec = serde_json::from_value(serde_json::json!({
+            "mode":"clip", "regions":[], "width":360, "height":640,
+            "start":10.0, "end":40.0, "time":0.0, "preview":false,
+            "clipRows":[{"text":"actual transcript", "start":0.0, "end":5.0}]
+        })).unwrap();
+        assert!(valid(&spec));
+        spec.end=90.0; assert!(!valid(&spec)); spec.end=40.0;
+        spec.clip_rows[0].end=31.0; assert!(!valid(&spec));
+        spec.clip_rows[0].end=f64::NAN; assert!(!valid(&spec));
+        spec.clip_rows.clear(); assert!(!valid(&spec));
+    }
+    #[test]
     fn rejects_invalid_parameters() {
         let mut s = RepairSpec {
+            clip_rows: vec![],
+            strict_timing: false,
             speech_language: String::new(),
             duration: None,
             enhancement: None,

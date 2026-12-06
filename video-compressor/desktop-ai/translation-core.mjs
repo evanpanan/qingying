@@ -43,7 +43,7 @@ export async function translateSpeech(samples,duration,{node=false,cacheDir,voic
  return {rows,audio}
 }
 
-export async function transcribeSpeech(samples,duration,{node=false,cacheDir,progress=()=>{},language='chinese'}={}){
+export async function transcribeSpeech(samples,duration,{node=false,cacheDir,progress=()=>{},language='chinese',strictTiming=false}={}){
  if(samples.every(value=>Math.abs(value)<.00001))return []
  const {asr}=await translationEngine({node,cacheDir,progress,dub:false})
  progress('正在识别人声，保留原语言…')
@@ -51,6 +51,7 @@ export async function transcribeSpeech(samples,duration,{node=false,cacheDir,pro
  const sourceLanguage=language==='auto'?await detectSpeechLanguage(asr,samples):language
  const output=await asr(samples,{language:sourceLanguage,task:'transcribe',return_timestamps:true,chunk_length_s:25,stride_length_s:4,max_new_tokens:384})
  if(!String(output.text||'').trim())return []
+ if(strictTiming&&(!output.chunks?.length||output.chunks.some((r,i,a)=>!Number.isFinite(r.timestamp?.[0])||(!Number.isFinite(r.timestamp?.[1])&&i!==a.length-1))))throw Error('没有可用于选段的真实时间戳')
  const rows=timedText(output,duration,false)
  validateTranscriptLanguage(rows,sourceLanguage)
  return rows

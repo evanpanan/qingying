@@ -16,7 +16,7 @@ export async function transcribeNative(spec){
   for(let start=spec.start;start<spec.end;start+=60){
    const length=Math.min(60,spec.end-start),task=launch(spec.ffmpeg,['-y','-ss',String(start),'-i',spec.input,'-t',String(length),'-vn','-ac','1','-ar','16000','-f','f32le',raw]);task.child.stdin.end();task.child.stdout.resume();await task.done
    const bytes=await readFile(raw),samples=new Float32Array(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))
-   const part=await transcribeSpeech(samples,length,{node:true,cacheDir:spec.cacheDir,language:spec.speechLanguage||'chinese',progress:text=>emit(5+Math.round((start-spec.start)/duration*90),text)})
+   const part=await transcribeSpeech(samples,length,{node:true,cacheDir:spec.cacheDir,language:spec.speechLanguage||'chinese',strictTiming:spec.strictTiming===true,progress:text=>emit(5+Math.round((start-spec.start)/duration*90),text)})
    rows.push(...part.map(r=>({...r,start:r.start+start-spec.start,end:r.end+start-spec.start})))
    emit(5+Math.round((start-spec.start+length)/duration*90),'正在提取视频文案…',{rows,time:start+length})
   }

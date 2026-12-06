@@ -27,9 +27,9 @@ Use the existing system. Improve hierarchy, concise labels, control contrast, ke
 
 Task feedback uses real stage/byte/progress signals. Unknown work remains indeterminate, never a timer-driven invented percentage or ETA. A model download percentage is model-file progress, not overall transcript completion. Separate loading, cancellation, error and success. Preserve streaming transcript text. Keep movement restrained and disable nonessential movement when reduced motion is requested.
 
-## 自动二创原则
+## AI 创作原则
 
-Owner decision, 2026-12-06. 已确定的自动二创范围仅有两项：换语言、长拆短（长视频自动拆成短片）。用户已取消“换成解说／换表达方式”，不开发、不预留入口。这两项是后续产品方向，不代表已全部实现。
+Owner decision, 2026-12-06. 对外名称统一为“AI 创作”，界面不使用“自动二创”。已确定的功能范围仅有两项：视频翻译、智能切片（长视频自动拆成短片）。用户已取消“换成解说／换表达方式”，不开发、不预留入口。这两项是后续产品方向，不代表已全部实现。
 
 - 默认流程：导入视频 → 点击选择想要的结果 → 自动生成 → 预览保存。让用户点点鼠标即可完成，不依赖自由输入提示词或理解专业参数。
 - 用户只决定素材和目标（例如目标语言或短片长度）。内容分析、选段、剪辑、翻译、配音、字幕及音量适配由系统完成，自动采用合理默认值。

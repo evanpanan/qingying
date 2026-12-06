@@ -24,7 +24,7 @@ export class DesktopRepair {
       signal.throwIfAborted();this.file=file;return job
     }catch(error){this.dispose();throw error}
   }
-  async run(file:RepairFile,mode:CleanupMode|'transcribe',regions:RepairRegion[],width:number,height:number,start:number,end:number,time:number,preview:boolean,onProgress:(value:number,text:string,meta?:{time?:number;frame?:string;rows?:TranscriptResult['rows']})=>void,signal:AbortSignal,translation?:Partial<TranslateOptions>){
+  async run(file:RepairFile,mode:CleanupMode|'transcribe'|'clip',regions:RepairRegion[],width:number,height:number,start:number,end:number,time:number,preview:boolean,onProgress:(value:number,text:string,meta?:{time?:number;frame?:string;rows?:TranscriptResult['rows']})=>void,signal:AbortSignal,translation?:Partial<TranslateOptions>&{strictTiming?:boolean;clipRows?:{text:string;start:number;end:number}[]}){
     const job=await this.prepare(file,signal,onProgress)
     const off=await listen<{job:string;progress:number;text:string;time?:number;frame?:string;rows?:TranscriptResult['rows']}>('repair-progress',event=>{if(event.payload.job===job)onProgress(event.payload.progress,event.payload.text,event.payload)})
     const stop=()=>{void invoke('repair_cancel',{job}).catch(()=>{})}
