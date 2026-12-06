@@ -1219,5 +1219,6 @@
   "预览并保存成片。": "Preview and save the finished video.",
   "视频翻译首版支持中文转英文；网页版翻译限 60 秒、200 MB。": "Translation currently supports Chinese to English. Web translation is limited to 60 seconds and 200 MB.",
   "AI 创作升级为独立工作区，从侧栏进入，不再使用弹窗。": "AI Studio now has its own workspace, accessible from navigation without a dialog.",
-  "下载结果可直接带入视频，切换工具后保留创作任务、预览和成片。": "Open videos from download results; switching tools preserves creation tasks and previews."
+  "下载结果可直接带入视频，切换工具后保留创作任务、预览和成片。": "Open videos from download results; switching tools preserves creation tasks and previews.",
+  "Apple Silicon · 安装包约 380 MB · v1.30.2 · 更新：": "Apple Silicon · About 380 MB · v1.30.2 · Updated:"
 }
