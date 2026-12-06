@@ -117,7 +117,7 @@ export default function AutoRemix({active=true}:{active?:boolean}){
  const Heading=native?'h2':'h1'
  return <section className="creation-page" aria-label={t('AI 创作工作区')}>
   <header className="creation-page-header"><Heading>{history?t('最近成片'):t('AI 创作')}</Heading><button className="remix-button" onClick={()=>setHistory(value=>!value)}>{history?<ArrowLeft size={16}/>:<History size={16}/>} {history?t('返回创作'):t('最近成片')}</button></header>
-  {history?<div className="creation-history"><ResultHistory version={1}/></div>:<div className="auto-remix">
+  {history?<div className="creation-history"><ResultHistory version={clipResults.current.size}/></div>:<div className="auto-remix">
    <input ref={input} type="file" accept="video/*,.mkv" hidden onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void importFile(file)}}/>
    <div className="remix-workspace">
     <div className="remix-controls">

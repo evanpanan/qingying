@@ -1,4 +1,4 @@
-# Release persistent AI Studio workspace and navigation.
+# Release persistent AI Studio workspace, navigation and live history.
 name: Release macOS Desktop
 on:
   workflow_dispatch:
