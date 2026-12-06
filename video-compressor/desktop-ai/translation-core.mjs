@@ -10,8 +10,26 @@ export function timedText(output,duration,requireEnglish=true){
  const sentences=text.match(/[^.!?]+[.!?]?/g)||[text],total=sentences.reduce((n,s)=>n+s.length,0);let position=0
  return sentences.map(sentence=>{const start=position;position+=duration*sentence.length/total;return {text:sentence.trim(),start,end:position}})
 }
+export function strictTimedText(output,duration){
+ if(!Number.isFinite(duration)||duration<=0||!Array.isArray(output.chunks)||!output.chunks.length)throw Error('没有可用于选段的真实时间戳')
+ const rows=output.chunks.filter(r=>String(r.text||'').trim()).map((r,i,all)=>{
+  const start=r.timestamp?.[0],rawEnd=r.timestamp?.[1],end=rawEnd==null&&i===all.length-1?duration:rawEnd
+  if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>duration+.2)throw Error('没有可用于选段的真实时间戳')
+  return {text:String(r.text).trim(),start,end:Math.min(end,duration)}
+ })
+ if(!rows.length)throw Error('没有可用于选段的真实时间戳')
+ return rows
+}
 export function subtitles(rows){const stamp=t=>{const ms=Math.round(Math.max(0,t)*1000);return [Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60].map(n=>String(n).padStart(2,'0')).join(':')+','+String(ms%1000).padStart(3,'0')};return rows.map((r,i)=>`${i+1}\n${stamp(r.start)} --> ${stamp(r.end)}\n${r.text}\n`).join('\n')}
-export function wrapCaption(text,max=48){const words=text.trim().split(/\s+/),lines=[];let line='';for(const word of words){if(line&&line.length+word.length+1>max){lines.push(line);line=word}else line+=(line?' ':'')+word}if(line)lines.push(line);return lines}
+export function wrapCaption(text,max=48){
+ const width=s=>Array.from(s).reduce((n,c)=>n+(/[^\u0000-\u00ff]/.test(c)?2:1),0),words=text.trim().split(/\s+/),lines=[];let line=''
+ for(const word of words){
+  if(width(word)>max){if(line){lines.push(line);line=''}for(const c of word){if(line&&width(line+c)>max){lines.push(line);line=''}line+=c}}
+  else if(line&&width(line+' '+word)>max){lines.push(line);line=word}else line+=(line?' ':'')+word
+ }
+ if(line)lines.push(line);return lines
+}
+
 let engine=null
 export async function translationEngine({node=false,cacheDir,progress=()=>{},dub=true}={}){
  if(engine&&(!dub||engine.tts))return engine
@@ -51,8 +69,7 @@ export async function transcribeSpeech(samples,duration,{node=false,cacheDir,pro
  const sourceLanguage=language==='auto'?await detectSpeechLanguage(asr,samples):language
  const output=await asr(samples,{language:sourceLanguage,task:'transcribe',return_timestamps:true,chunk_length_s:25,stride_length_s:4,max_new_tokens:384})
  if(!String(output.text||'').trim())return []
- if(strictTiming&&(!output.chunks?.length||output.chunks.some((r,i,a)=>!Number.isFinite(r.timestamp?.[0])||(!Number.isFinite(r.timestamp?.[1])&&i!==a.length-1))))throw Error('没有可用于选段的真实时间戳')
- const rows=timedText(output,duration,false)
+ const rows=strictTiming?strictTimedText(output,duration):timedText(output,duration,false)
  validateTranscriptLanguage(rows,sourceLanguage)
  return rows
 }

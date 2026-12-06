@@ -1,4 +1,4 @@
-# Release verified system proxy downloads and transcript language recovery.
+# Release verified AI Studio translation and smart clips.
 name: Release macOS Desktop
 on:
   workflow_dispatch:

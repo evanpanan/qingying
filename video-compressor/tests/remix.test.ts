@@ -32,3 +32,15 @@ test('word-level cues are grouped at measured boundaries without invented timest
  assert.equal(grouped.at(-1)!.end,Math.min(40,words.at(-1)!.end))
  for(const r of grouped){assert(words.some(x=>x.start===r.start));assert(words.some(x=>Math.min(x.end,40)===r.end))}
 })
+
+import {strictTimedText,wrapCaption} from '../desktop-ai/translation-core.mjs'
+test('strict timing never falls back to estimating sentence positions',()=>{
+ for(const output of [{text:'fake timing',chunks:[]},{text:'fake timing',chunks:[{text:'x',timestamp:[5,2]}]},{text:'fake timing',chunks:[{text:'x',timestamp:[0,null]},{text:'y',timestamp:[5,9]}]}])assert.throws(()=>strictTimedText(output,10))
+ assert.deepEqual(strictTimedText({chunks:[{text:'actual cue',timestamp:[2,4]}]},10),[{text:'actual cue',start:2,end:4}])
+ assert.equal(strictTimedText({chunks:[{text:'last cue',timestamp:[2,null]}]},10)[0].end,10)
+})
+test('long Chinese captions and unbroken words wrap without clipping or losing characters',()=>{
+ const text='字幕应该完整保留而不是被画面边缘裁掉'.repeat(5),lines=wrapCaption(text,40)
+ assert(lines.length>1);assert(lines.every(line=>Array.from(line).length<=20));assert.equal(lines.join(''),text)
+ const word='a'.repeat(100);assert.deepEqual(wrapCaption(word,40).map(x=>x.length),[40,40,20])
+})

@@ -4,6 +4,7 @@ declare module '*translation-core.mjs' {
  export const KOKORO:{id:string;revision:string}
  export const VOICES:Record<string,string>
  export function wav(samples:Float32Array,rate?:number):Uint8Array
+ export function strictTimedText(output:unknown,duration:number):SpeechRow[]
  export function timedText(output:unknown,duration:number,requireEnglish?:boolean):SpeechRow[]
  export function wrapCaption(text:string,max?:number):string[]
  export function subtitles(rows:SpeechRow[]):string
