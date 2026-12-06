@@ -27,6 +27,16 @@ Use the existing system. Improve hierarchy, concise labels, control contrast, ke
 
 Task feedback uses real stage/byte/progress signals. Unknown work remains indeterminate, never a timer-driven invented percentage or ETA. A model download percentage is model-file progress, not overall transcript completion. Separate loading, cancellation, error and success. Preserve streaming transcript text. Keep movement restrained and disable nonessential movement when reduced motion is requested.
 
+## 自动二创原则
+
+Owner decision, 2026-12-06. 核心方向是自动二创：换语言、长视频变短视频、换表达方式。它们是后续产品方向，不代表已全部实现。
+
+- 默认流程：导入视频 → 点击选择想要的结果 → 自动生成 → 预览保存。让用户点点鼠标即可完成，不依赖自由输入提示词或理解专业参数。
+- 用户只决定素材和目标（例如目标语言、精简版或解说风格）。内容分析、文案改编、选段、画面匹配、翻译、配音、字幕及音量适配由系统完成，自动采用合理默认值。
+- 不把准备文案、提出观点、编辑转写稿、操作时间轴或反复调参设为必经步骤；不把产品做成人工剪辑工作台。现有编辑能力可以保留为可选项。
+- 直接交付可预览、可保存的成片，而非把分析或文案交给用户继续加工。需要调整时优先提供“更短一点”“换个版本”“重新生成”等明确按钮。
+- 功能验收必须检查：首次用户能否只靠选择和点击完成全过程；不能把系统尚未做好的工作转交用户。失败时提供清楚的重试操作，不虚构处理结果。
+
 ## Review each batch
 1. Name the finding and affected controls; record what must stay.
 2. Capture before/after at phone 390/320, website 1440, desktop 1200 and minimum 900x640 in both languages where affected.
