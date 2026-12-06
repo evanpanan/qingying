@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 // New public endpoints require an explicit review, including temporary probes.
 export const productionEntries = [
-  'api/transcribe.ts', 'api/analytics-config.ts', 'api/extract.py', 'api/parse.ts', 'api/proxy.ts', 'api/update.ts',
+  'api/remix-plan.ts', 'api/transcribe.ts', 'api/analytics-config.ts', 'api/extract.py', 'api/parse.ts', 'api/proxy.ts', 'api/update.ts',
 ]
 const excludedSamples = [
   'public/downloads/app.dmg', 'dist/assets/app.js', 'src/App.tsx',

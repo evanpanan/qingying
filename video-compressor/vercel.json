@@ -1,6 +1,8 @@
 {
   "functions": {
-    "api/transcribe.ts": { "maxDuration": 60 },
+    "api/transcribe.ts": {
+      "maxDuration": 60
+    },
     "api/parse.ts": {
       "maxDuration": 60
     },
@@ -13,12 +15,21 @@
     },
     "api/update.ts": {
       "maxDuration": 30
+    },
+    "api/remix-plan.ts": {
+      "maxDuration": 60
     }
   },
   "installCommand": "ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm ci",
   "rewrites": [
-    { "source": "/api/v1/transcriptions", "destination": "https://lightvid-transcription-evans-projects-bcce81c7.vercel.app/api/v1/transcriptions" },
-    { "source": "/api/v1/transcriptions/:id", "destination": "https://lightvid-transcription-evans-projects-bcce81c7.vercel.app/api/v1/transcriptions/:id" }
+    {
+      "source": "/api/v1/transcriptions",
+      "destination": "https://lightvid-transcription-evans-projects-bcce81c7.vercel.app/api/v1/transcriptions"
+    },
+    {
+      "source": "/api/v1/transcriptions/:id",
+      "destination": "https://lightvid-transcription-evans-projects-bcce81c7.vercel.app/api/v1/transcriptions/:id"
+    }
   ],
   "cleanUrls": true,
   "trailingSlash": false,
