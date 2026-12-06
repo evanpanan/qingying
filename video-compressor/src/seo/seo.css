@@ -58,3 +58,9 @@ html[lang=ja] .studio em{font-family:'Hiragino Mincho ProN','Yu Mincho',Georgia,
 @media(max-width:760px){.studio.web-app .creation-navigation nav{max-width:none}.studio.web-app .creation-navigation nav .nav-glider{width:calc((100% - 8px)/5)}}
 
 .seo-creation-facts{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;margin:16px 0 22px}.seo-creation-facts div{min-width:0}.seo-creation-facts dt{font-size:12px;font-weight:500;color:#536647}.seo-creation-facts dd{margin:5px 0 0;font-size:12px;line-height:1.7;color:#89927e}@media(max-width:640px){.seo-creation-facts{grid-template-columns:1fr}}
+
+/* A compact globe keeps language choices available without a text pill. */
+.language-switch.language-switch-icon{position:relative;display:inline-flex;padding:0;align-items:center;justify-content:center}
+.language-switch.language-switch-icon>.lucide-globe{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);pointer-events:none;color:var(--ink,#30382b)}
+.language-switch.language-switch-icon .language-select{width:44px;min-width:44px;height:44px;min-height:44px;padding:10px;gap:0;justify-content:center;border-radius:50%}
+.language-switch.language-switch-icon .language-select>span,.language-switch.language-switch-icon .language-select>svg{display:none}
