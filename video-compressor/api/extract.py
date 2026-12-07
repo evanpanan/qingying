@@ -4,6 +4,8 @@ import os
 import sys
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
+from urllib.parse import urlsplit, parse_qs, urlencode
+import re
 
 # Also works when invoked directly by Vite and frozen into the desktop engine.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -89,7 +91,7 @@ def with_capabilities(data, info=None):
     return data
 
 
-def extract(url):
+def extract(url, *, relay=False):
     url = normalize_share_url(url)
     host = validate_url(url, entry=True)
     if is_douyin(host):
@@ -172,6 +174,11 @@ def extract(url):
             labels.add(candidate["label"])
     if not formats:
         raise ValueError("此作品没有可直接下载的完整文件，请使用桌面版合并视频与音频")
+    if relay and info.get("extractor_key") == "TikTok":
+        relay_source = ("https://www.tiktok.com/@_/video/" + str(info["id"])) if str(info.get("id", "")).isdigit() else urlsplit(url)._replace(query="", fragment="").geturl()
+        for item in formats:
+            if parse_qs(urlsplit(item["url"]).query).get("tk") == ["tt_chain_token"]:
+                item["url"] = "https://www.lightvid.app/api/extract?" + urlencode({"media": relay_source, "format": item["id"]})
     return with_capabilities({
         "platformName": "小红书" if info.get("extractor_key") == "LightVidXiaoHongShu" else info.get("extractor_key") or host, "title": info.get("title"),
         "author": info.get("uploader"), "url": formats[0]["url"],
@@ -179,6 +186,15 @@ def extract(url):
         "formats": formats[:16],
         "engine": engine_info(),
     }, info)
+
+
+def validate_tiktok_media(source, format_id, byte_range=None):
+    if not re.fullmatch(r"https://www\.tiktok\.com/@[\w.-]+/video/\d+", source):
+        raise ValueError("请使用 TikTok 单个视频的原始链接")
+    if not re.fullmatch(r"[\w.-]{1,160}", format_id):
+        raise ValueError("视频格式无效")
+    if byte_range and not re.fullmatch(r"bytes=(?:\d+-\d*|-\d+)", byte_range):
+        raise ValueError("视频读取范围无效")
 
 
 class handler(BaseHTTPRequestHandler):
@@ -189,8 +205,57 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(json.dumps(result, ensure_ascii=False).encode())
 
+    def log_message(self, *_args):
+        # Never log query strings, media signatures or session cookies.
+        pass
+
     def do_GET(self):
-        self.respond(200, {"ok": True, "engine": engine_info()})
+        query = parse_qs(urlsplit(self.path).query)
+        if "media" not in query:
+            self.respond(200, {"ok": True, "engine": engine_info()})
+            return
+        started = False
+        try:
+            source = query["media"][0]
+            format_id = query.get("format", [""])[0]
+            validate_tiktok_media(source, format_id, self.headers.get("Range"))
+            # Resolve and stream inside one cookie jar; never hand the cookie to
+            # the caller or reuse another visitor's session.
+            with LightVidDL({"quiet": True, "no_warnings": True, "noplaylist": True,
+                             "cachedir": False, "socket_timeout": 12, "retries": 1,
+                             "extractor_retries": 1, "proxy": "", "remote_components": set()}) as downloader:
+                info = downloader.extract_info(source, download=False)
+                candidates = [f for f in (info or {}).get("formats", []) if str(f.get("format_id")) == format_id]
+                if not candidates:
+                    raise ValueError("视频格式已变化，请重新解析")
+                selected = candidates[0]
+                validate_url(selected.get("url", ""), entry=True)
+                if selected.get("has_drm") or selected.get("protocol") not in (None, "https", "http"):
+                    raise ValueError("没有可直接下载的视频格式")
+                from yt_dlp.networking import Request
+                headers = dict(selected.get("http_headers") or info.get("http_headers") or {})
+                if self.headers.get("Range"):
+                    headers["Range"] = self.headers["Range"]
+                with downloader.urlopen(Request(selected["url"], headers=headers)) as upstream:
+                    content_type = upstream.headers.get("Content-Type", "")
+                    if not re.match(r"^(video/|audio/|application/octet-stream)", content_type, re.I):
+                        raise ValueError("未获取到可用视频文件")
+                    self.send_response(upstream.status)
+                    for name in ("Content-Type", "Content-Length", "Content-Range", "Accept-Ranges"):
+                        value = upstream.headers.get(name)
+                        if value:
+                            self.send_header(name, value)
+                    self.send_header("Cache-Control", "private, no-store")
+                    self.send_header("X-Content-Type-Options", "nosniff")
+                    self.end_headers()
+                    started = True
+                    while chunk := upstream.read(64 * 1024):
+                        self.wfile.write(chunk)
+        except (BrokenPipeError, ConnectionResetError):
+            return
+        except Exception as error:
+            if not started:
+                self.respond(502, error_response(error))
 
     def do_POST(self):
         try:
@@ -200,7 +265,7 @@ class handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(size))
             if not isinstance(body, dict):
                 raise ValueError("请求格式不正确")
-            result = {"ok": True, "data": extract(str(body.get("url", "")))}
+            result = {"ok": True, "data": extract(str(body.get("url", "")), relay=True)}
             status = 200
         except Exception as error:
             result = error_response(error)

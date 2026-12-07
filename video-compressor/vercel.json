@@ -10,7 +10,7 @@
       "maxDuration": 300
     },
     "api/extract.py": {
-      "maxDuration": 60,
+      "maxDuration": 300,
       "excludeFiles": "{public/**,dist/**,src/**,src-tauri/**,node_modules/**,.venv/**,tests/**,scripts/**,transcription-service/**,transcription-service/.*/**,**/__pycache__/**}"
     },
     "api/update.ts": {

@@ -145,3 +145,43 @@ class TikTokCDNTests(ExtractTests):
         result = module.extract("https://www.tiktok.com/@example/video/123")
         self.assertEqual(result["formats"][0]["id"], "cdn")
         self.assertEqual(result["formats"][1]["label"], "原文件 · MP4")
+
+class TikTokSessionTests(unittest.TestCase):
+    def test_bound_urls_use_session_relay_only_for_web(self):
+        info = {"extractor_key": "TikTok", "formats": [{"format_id": "play", "url": "https://v16.tiktok.com/a?tk=tt_chain_token", "vcodec": "h264", "acodec": "aac", "ext": "mp4"}]}
+        with patch.object(module, "LightVidDL") as engine:
+            engine.return_value.__enter__.return_value.extract_info.return_value = info
+            source = "https://www.tiktok.com/@test/video/123"
+            web = module.extract(source, relay=True)
+            native = module.extract(source)
+        self.assertTrue(web["formats"][0]["url"].startswith("https://www.lightvid.app/api/extract?media="))
+        self.assertNotIn("tt_chain_token", web["formats"][0]["url"])
+        self.assertIn("tk=tt_chain_token", native["formats"][0]["url"])
+
+    def test_relay_rejects_arbitrary_sources_and_ranges(self):
+        for source in ["https://127.0.0.1/a", "https://evil.example/a", "https://www.tiktok.com.evil.example/@test/video/123"]:
+            with self.assertRaises(ValueError): module.validate_tiktok_media(source, "play")
+        for byte_range in ["bytes=0-1,4-8", "bad", "bytes=0-1\r\nCookie: secret"]:
+            with self.assertRaises(ValueError): module.validate_tiktok_media("https://www.tiktok.com/@test/video/123", "play", byte_range)
+
+    def test_same_downloader_resolves_and_streams_without_exposing_session_headers(self):
+        from io import BytesIO
+        from unittest.mock import MagicMock
+        request = MagicMock()
+        request.path = "/api/extract?media=https%3A%2F%2Fwww.tiktok.com%2F%40test%2Fvideo%2F123&format=play"
+        request.headers = {"Range": "bytes=0-3"}
+        request.wfile = BytesIO()
+        with patch.object(module, "LightVidDL") as engine:
+            downloader = engine.return_value.__enter__.return_value
+            downloader.extract_info.return_value = {"formats": [{"format_id": "play", "url": "https://v16.tiktok.com/file?tk=tt_chain_token", "http_headers": {"Referer": "https://www.tiktok.com/"}}]}
+            upstream = downloader.urlopen.return_value.__enter__.return_value
+            upstream.headers = {"Content-Type": "video/mp4", "Content-Length": "4", "Content-Range": "bytes 0-3/100", "Set-Cookie": "secret"}
+            upstream.status = 206
+            upstream.read.side_effect = [b"abcd", b""]
+            module.handler.do_GET(request)
+            downloader.extract_info.assert_called_once()
+            downloader.urlopen.assert_called_once()
+            self.assertEqual(downloader.urlopen.call_args.args[0].headers["Range"], "bytes=0-3")
+        request.send_response.assert_called_once_with(206)
+        self.assertEqual(request.wfile.getvalue(), b"abcd")
+        self.assertNotIn("Set-Cookie", [call.args[0] for call in request.send_header.call_args_list])
