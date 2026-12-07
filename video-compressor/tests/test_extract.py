@@ -119,3 +119,29 @@ class IntegrationContractTests(unittest.TestCase):
         self.assertEqual(len(result['subtitles']), 1)
         self.assertTrue(result['capabilities']['subtitles'])
         self.assertEqual(result['subtitles'][0]['source'], 'manual')
+
+class YoutubeEgressTests(unittest.TestCase):
+    def test_only_youtube_uses_explicit_server_proxy(self):
+        import os
+        with patch.dict(os.environ, {'YOUTUBE_PROXY_URL':'http://user:secret@proxy.example:8080'}):
+            with patch('lightvid_desktop_network.DesktopLightVidDL') as proxied:
+                proxied.return_value.__enter__.return_value.extract_info.return_value={'title':'Public','formats':[{'format_id':'18','url':'https://cdn.example/video','vcodec':'h264','acodec':'aac','ext':'mp4'}]}
+                result=module.extract('https://youtu.be/public')
+                self.assertTrue(result['capabilities']['completeVideo'])
+                self.assertEqual(proxied.call_args.args[0]['proxy'],'http://user:secret@proxy.example:8080')
+            with patch.object(module,'LightVidDL') as normal:
+                normal.return_value.__enter__.return_value.extract_info.return_value={'formats':[{'url':'https://cdn.example/video','vcodec':'h264','acodec':'aac','ext':'mp4'}]}
+                module.extract('https://unlisted.example/watch')
+                self.assertEqual(normal.call_args.args[0]['proxy'],'')
+
+
+class TikTokCDNTests(ExtractTests):
+    def test_alternate_cdn_wins_same_quality(self):
+        self.mock_info({"extractor_key": "TikTok", "formats": [
+            {"format_id": "web", "url": "https://v16-webapp-prime.us.tiktok.com/a", "vcodec": "h264", "acodec": "aac", "height": 576, "ext": "mp4"},
+            {"format_id": "cdn", "url": "https://v16.tiktokcdn-us.com/b", "vcodec": "h264", "acodec": "aac", "height": 576, "ext": "mp4"},
+            {"format_id": "download", "url": "https://v16.tiktokcdn.com/c", "vcodec": "h264", "acodec": "aac", "ext": "mp4"},
+        ]})
+        result = module.extract("https://www.tiktok.com/@example/video/123")
+        self.assertEqual(result["formats"][0]["id"], "cdn")
+        self.assertEqual(result["formats"][1]["label"], "原文件 · MP4")

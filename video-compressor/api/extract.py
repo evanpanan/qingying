@@ -1,5 +1,6 @@
 """Vercel 原生 Python 下载解析，不需要用户配置密钥。"""
 import json
+import os
 import sys
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
@@ -13,6 +14,8 @@ from lightvid_xiaohongshu import normalize_share_url
 
 def error_message(error):
     message = str(error)
+    if "下载出口" in message:
+        return "视频下载服务暂时不可用，请稍后重试。"
     if isinstance(error, ValueError):
         return message
     if "小红书" in message:
@@ -32,6 +35,7 @@ def error_response(error):
     message = str(error).lower()
     code, retryable, recovery = "EXTRACTION_FAILED", False, "try_desktop"
     rules = [
+        (("下载出口", "unable to connect to proxy"), "SERVICE_UNAVAILABLE", True, "retry_later"),
         (("429", "too many requests", "rate limit", "超限"), "RATE_LIMITED", True, "retry_later"),
         (("timed out", "timeout"), "TIMEOUT", True, "retry"),
         (("not a bot", "captcha", "机器人", "verify", "403", "access denied"), "ACCESS_RESTRICTED", False, "open_source"),
@@ -99,7 +103,21 @@ def extract(url):
         "js_runtimes": {"node": {}},
         "proxy": "", "remote_components": set(),
     }
-    with LightVidDL(options) as downloader:
+    engine = LightVidDL
+    if (host == 'youtu.be' or host == 'youtube.com' or host.endswith('.youtube.com')) and os.environ.get('YOUTUBE_PROXY_URL'):
+        from urllib.parse import urlsplit
+        from lightvid_desktop_network import DesktopLightVidDL
+        proxy = os.environ['YOUTUBE_PROXY_URL']
+        try:
+            parsed = urlsplit(proxy)
+            if parsed.scheme not in ('http', 'https') or not parsed.hostname or parsed.path not in ('', '/') or parsed.query or parsed.fragment:
+                raise ValueError()
+            parsed.port
+        except ValueError:
+            raise ValueError('YouTube 下载出口配置无效') from None
+        options['proxy'] = proxy
+        engine = DesktopLightVidDL
+    with engine(options) as downloader:
         info = downloader.extract_info(url, download=False)
     if not info or info.get("_type") in ("playlist", "multi_video"):
         raise ValueError("请粘贴单个视频链接，不支持批量抓取播放列表")
@@ -126,15 +144,22 @@ def extract(url):
         if not audio:
             continue
         height = item.get("height") or 0
+        # TikTok supplies alternate CDNs for one quality. Do not let an
+        # inaccessible webapp-only URL win label de-duplication over its CDN.
+        from urllib.parse import urlsplit
+        media_host = (urlsplit(media_url).hostname or "").lower()
+        tiktok = info.get("extractor_key") == "TikTok"
+        public_cdn = int(tiktok and (media_host.endswith(".tiktokcdn.com") or media_host.endswith(".tiktokcdn-us.com")))
         candidates.append({
             "id": str(item.get("format_id", len(candidates))),
             "label": f"原文件 · {ext.upper()}" if direct else
-                     f"{height}p · {ext.upper()}" if video else f"音频 · {ext.upper()}",
+                     f"{height}p · {ext.upper()}" if video and height else
+                     f"原文件 · {ext.upper()}" if video else f"音频 · {ext.upper()}",
             "url": media_url, "ext": ext, "audioOnly": not video,
             "hasAudio": True if not direct else None,
             "filesize": item.get("filesize"),
             "filesizeApprox": item.get("filesize_approx"),
-            "_score": (int(video), height, item.get("abr") or 0),
+            "_score": (int(video), height, public_cdn, item.get("abr") or 0),
         })
     candidates.sort(key=lambda item: item["_score"], reverse=True)
     # 相同画质只保留一条，避免选项过长。
