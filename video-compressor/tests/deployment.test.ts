@@ -37,7 +37,7 @@ test('Python 函数排除安装包和前端文件，保留自有解析能力', (
 test('函数排除规则不会删除网站静态安装包或引入全局忽略', () => {
   // Do not require a retired installer in sparse checkouts or after release cleanup.
   assert(existsSync(new URL('public/favicon.svg', root)))
-  assert.equal(config.functions['api/extract.py'].maxDuration, 60)
+  assert.equal(config.functions['api/extract.py'].maxDuration, 300)
   assert.equal(config.functions['api/proxy.ts'].maxDuration, 300)
   assert.equal(config.ignoreCommand, undefined)
 })
