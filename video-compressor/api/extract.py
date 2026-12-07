@@ -234,8 +234,14 @@ class handler(BaseHTTPRequestHandler):
                     raise ValueError("没有可直接下载的视频格式")
                 from yt_dlp.networking import Request
                 headers = dict(selected.get("http_headers") or info.get("http_headers") or {})
-                if self.headers.get("Range"):
-                    headers["Range"] = self.headers["Range"]
+                byte_range = self.headers.get("Range")
+                # HTTP permits a server to return 200/full media for a Range
+                # request. A large prefix is a chunked downloader's first read:
+                # stream it once rather than re-resolving a session every MB.
+                prefix = re.fullmatch(r"bytes=0-(\d+)", byte_range or "")
+                full_stream = prefix is not None and int(prefix[1]) >= 512 * 1024
+                if byte_range and not full_stream:
+                    headers["Range"] = byte_range
                 with downloader.urlopen(Request(selected["url"], headers=headers)) as upstream:
                     content_type = upstream.headers.get("Content-Type", "")
                     if not re.match(r"^(video/|audio/|application/octet-stream)", content_type, re.I):

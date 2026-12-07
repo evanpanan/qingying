@@ -185,3 +185,25 @@ class TikTokSessionTests(unittest.TestCase):
         request.send_response.assert_called_once_with(206)
         self.assertEqual(request.wfile.getvalue(), b"abcd")
         self.assertNotIn("Set-Cookie", [call.args[0] for call in request.send_header.call_args_list])
+
+    def test_desktop_first_range_streams_whole_file_in_one_session(self):
+        from io import BytesIO
+        from unittest.mock import MagicMock
+        request = MagicMock()
+        request.path = "/api/extract?media=https%3A%2F%2Fwww.tiktok.com%2F%40test%2Fvideo%2F123&format=play"
+        request.headers = {"Range": "bytes=0-1048575"}
+        request.wfile = BytesIO()
+        with patch.object(module, "LightVidDL") as engine:
+            downloader = engine.return_value.__enter__.return_value
+            downloader.extract_info.return_value = {"formats": [{"format_id": "play", "url": "https://v16.tiktok.com/file?tk=tt_chain_token", "http_headers": {"Referer": "https://www.tiktok.com/"}}]}
+            upstream = downloader.urlopen.return_value.__enter__.return_value
+            upstream.headers = {"Content-Type": "video/mp4", "Content-Length": "4", "Content-Range": "bytes 0-3/100", "Set-Cookie": "secret"}
+            upstream.status = 200
+            upstream.read.side_effect = [b"abcd", b""]
+            module.handler.do_GET(request)
+            downloader.extract_info.assert_called_once()
+            downloader.urlopen.assert_called_once()
+            self.assertNotIn("Range", downloader.urlopen.call_args.args[0].headers)
+        request.send_response.assert_called_once_with(200)
+        self.assertEqual(request.wfile.getvalue(), b"abcd")
+        self.assertNotIn("Set-Cookie", [call.args[0] for call in request.send_header.call_args_list])
