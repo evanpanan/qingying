@@ -17,7 +17,7 @@ export const guides=[
  {heading:'画质和分辨率怎么选？',paragraphs:['画质设置决定压缩的取舍。更强的压缩通常体积更小，但细节也更容易丢失。画面中有小字、产品细节或快速运动时，先使用较温和的设置。','只需在手机上观看和分享时，可以尝试降低分辨率；需要后续剪辑或保留细节时，优先保留原分辨率。反复压缩同一份成品会继续损失细节，建议每次都从原文件开始。']},
  {heading:'为什么压缩后可能没有变小？',paragraphs:['原视频可能已经压得很小，或采用了压缩效率较高的编码。重新编码成另一种格式，即使画质没有提升，体积也可能增加。','这时不要只看设置名称，应该比较实际结果。可以尝试更强的压缩或更低的分辨率；如果画质损失已经明显，保留原文件可能更合适。轻影不会把“压缩”解释成无损恢复细节。']},
  {heading:'转换 MP4 和压缩视频是两件事',paragraphs:['转换格式主要解决播放、导入或音频提取问题；压缩主要解决文件体积问题。把 MOV 改成 MP4 不代表文件一定会变小，也不应该只修改文件扩展名。','想提高兼容性时打开格式转换工具；想减小体积时使用视频压缩。网页在你的设备中处理，适合先试用；大文件或持续批量任务可使用 Mac 桌面版，避免手机浏览器的内存和后台运行限制。']}
- ],related:['/guides/video-to-text','/guides/save-video-on-phone','/guides/mov-to-mp4']},
+ ],related:['/guides/compress-video-for-wechat','/guides/save-video-on-phone','/guides/mov-to-mp4']},
 {
   "path": "/guides/mov-to-mp4",
   "title": "MOV 转 MP4｜在线转换与 Mac 操作指南 - 轻影",
@@ -222,6 +222,47 @@ export const guides=[
     "/guides/video-translation",
     "/guides/video-to-text",
     "/guides/compress-video"
+  ]
+}
+,{
+  "path": "/guides/compress-video-for-wechat",
+  "title": "微信视频太大发不出去？压缩后再分享 - 轻影",
+  "description": "视频太大无法通过微信发送时，用轻影压缩本地视频、比较实际大小并保存副本；了解画质选择、文件发送和手机浏览器限制。",
+  "heading": "视频太大，微信发不出去怎么办？",
+  "summary": "先压缩副本，再按微信当前提示检查大小和格式。",
+  "tool": "/video-compressor",
+  "action": "打开视频压缩",
+  "updatedAt": "2026-12-12",
+  "sections": [
+    {
+      "heading": "先看发送失败的原因",
+      "paragraphs": [
+        "如果微信提示文件过大，先用视频压缩减小体积。如果提示格式不支持，可先转换为 MP4；格式转换不保证体积变小。发送限制会随客户端和发送方式变化，以你当前看到的提示为准。"
+      ]
+    },
+    {
+      "heading": "从原视频生成较小副本",
+      "paragraphs": [
+        "选择原视频，先使用默认压缩设置。完成后比较结果大小；仍然太大时，再从原文件尝试更强压缩或降低分辨率。不要反复压缩上一轮成片。"
+      ]
+    },
+    {
+      "heading": "检查字幕和声音，再保存",
+      "paragraphs": [
+        "播放结果，检查小字、人物、运动画面和声音。只有体积和画质都满足需要时，才保存这份副本。压缩通常会损失细节，不能保证固定比例或完全无损。"
+      ]
+    },
+    {
+      "heading": "保存后回到微信发送",
+      "paragraphs": [
+        "网页生成结果后需要先保存到设备，再回到微信选择文件或视频。轻影不会替你自动发送。若手机浏览器处理中断，保持页面在前台；较大的文件可改用 Mac 版，原文件会保留。"
+      ]
+    }
+  ],
+  "related": [
+    "/guides/compress-video",
+    "/guides/mov-to-mp4",
+    "/guides/save-video-on-phone"
   ]
 }
 ] as const

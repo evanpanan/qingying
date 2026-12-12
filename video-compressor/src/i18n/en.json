@@ -1262,5 +1262,17 @@
   "正在合成英文配音…": "Rendering English voiceover…",
   "AI 创作不再额外叠加字幕，智能切片保留原画面和原声。": "AI Studio no longer overlays extra captions; smart clips keep the original picture and audio.",
   "视频翻译默认生成英文配音，避免与原视频字幕重叠。": "Video translation now creates English voiceover without adding subtitles.",
-  "Apple Silicon · 安装包约 380 MB · v1.30.3 · 更新：": "Apple Silicon · About 380 MB · v1.30.3 · Updated:"
+  "Apple Silicon · 安装包约 380 MB · v1.30.3 · 更新：": "Apple Silicon · About 380 MB · v1.30.3 · Updated:",
+  "微信视频太大发不出去？压缩后再分享 - 轻影": "Video too large for WeChat? Compress it before sharing — LightVid",
+  "视频太大无法通过微信发送时，用轻影压缩本地视频、比较实际大小并保存副本；了解画质选择、文件发送和手机浏览器限制。": "Reduce a local video for WeChat with LightVid. Compare file size, check picture and sound, and save a copy. Learn when conversion or the Mac app is more suitable.",
+  "视频太大，微信发不出去怎么办？": "Video too large to send on WeChat?",
+  "先压缩副本，再按微信当前提示检查大小和格式。": "Compress a copy, then check the size and format against the message shown in WeChat.",
+  "先看发送失败的原因": "Check why sending failed",
+  "如果微信提示文件过大，先用视频压缩减小体积。如果提示格式不支持，可先转换为 MP4；格式转换不保证体积变小。发送限制会随客户端和发送方式变化，以你当前看到的提示为准。": "If WeChat says the file is too large, reduce its size with video compression. If the format is unsupported, try converting to MP4; conversion does not guarantee a smaller file. Limits vary by client and sending method, so follow the message in your current app.",
+  "从原视频生成较小副本": "Create a smaller copy from the original",
+  "选择原视频，先使用默认压缩设置。完成后比较结果大小；仍然太大时，再从原文件尝试更强压缩或降低分辨率。不要反复压缩上一轮成片。": "Choose the original video and start with the default compression settings. Compare the output size. If it is still too large, try stronger compression or a lower resolution using the original again. Avoid repeatedly compressing the previous output.",
+  "检查字幕和声音，再保存": "Check captions and sound before saving",
+  "播放结果，检查小字、人物、运动画面和声音。只有体积和画质都满足需要时，才保存这份副本。压缩通常会损失细节，不能保证固定比例或完全无损。": "Play the result and check small text, faces, motion and sound. Save the copy when its size and quality suit your needs. Compression usually loses detail; a fixed reduction or completely lossless result is not guaranteed.",
+  "保存后回到微信发送": "Save, then return to WeChat",
+  "网页生成结果后需要先保存到设备，再回到微信选择文件或视频。轻影不会替你自动发送。若手机浏览器处理中断，保持页面在前台；较大的文件可改用 Mac 版，原文件会保留。": "Save the generated file to your device, then select it in WeChat as a file or video. LightVid does not send it for you. Keep the browser in the foreground if processing stops on your phone. For larger files, use the Mac app. The original is preserved."
 }
