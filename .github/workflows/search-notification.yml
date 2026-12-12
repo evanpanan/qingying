@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   notify:
-    if: github.event_name == 'workflow_dispatch' || (github.event.context == 'Vercel' && github.event.state == 'success')
+    if: github.event_name == 'workflow_dispatch' || ((github.event.context == 'Vercel' || github.event.context == 'Vercel – qingying') && github.event.state == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

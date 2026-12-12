@@ -12,6 +12,9 @@ test('IndexNow only accepts canonical owned pages and deduplicates URLs',()=>{
 test('Automatic notification ignores previews, old deployments, failures and unrelated commits',()=>{
  const event={context:'Vercel',state:'success',sha:'current'},files=[{filename:'video-compressor/src/seo/guides.ts'}]
  assert(isProductionWebsiteUpdate(event,'current',files))
+ assert(isProductionWebsiteUpdate({...event,context:'Vercel – qingying'},'current',files))
+ assert(!isProductionWebsiteUpdate({...event,context:'Vercel – lightvid-transcription'},'current',files))
+ assert(!isProductionWebsiteUpdate({...event,context:'Vercel – qingying-preview'},'current',files))
  assert(!isProductionWebsiteUpdate(event,'newer',files))
  assert(!isProductionWebsiteUpdate({...event,state:'pending'},'current',files))
  assert(!isProductionWebsiteUpdate({...event,context:'Other service'},'current',files))

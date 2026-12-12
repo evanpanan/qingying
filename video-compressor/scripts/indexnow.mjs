@@ -27,11 +27,11 @@ export async function submitIndexNow(config,{request=fetch,dryRun=false}={}){
 }
 
 export function isProductionWebsiteUpdate(event,mainSha,files){
- return event.context==='Vercel'&&event.state==='success'&&event.sha===mainSha&&files.some(file=>/^video-compressor\/(?:src\/|public\/|index\.html$|package(?:-lock)?\.json$|release-notes\.json$|vite\.config\.ts$|vercel\.json$|scripts\/(?:build-seo\.tsx|seo-server-entry\.tsx|indexnow))/.test(file.filename))
+ return ['Vercel','Vercel – qingying'].includes(event.context)&&event.state==='success'&&event.sha===mainSha&&files.some(file=>/^video-compressor\/(?:src\/|public\/|index\.html$|package(?:-lock)?\.json$|release-notes\.json$|vite\.config\.ts$|vercel\.json$|scripts\/(?:build-seo\.tsx|seo-server-entry\.tsx|indexnow))/.test(file.filename))
 }
 async function currentProductionEvent(request=fetch){
  const event=JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH,'utf8'))
- if(event.context!=='Vercel'||event.state!=='success')return false
+ if(!['Vercel','Vercel – qingying'].includes(event.context)||event.state!=='success')return false
  // A preview or a superseded deployment must never notify search engines.
  const headers={Accept:'application/vnd.github+json',Authorization:`Bearer ${process.env.GH_TOKEN}`}
  const get=async path=>{const response=await request('https://api.github.com/repos/evanpanan/qingying/'+path,{headers,signal:AbortSignal.timeout(30000)});if(!response.ok)throw Error('Cannot verify deployed main commit: '+response.status);return response.json()}
