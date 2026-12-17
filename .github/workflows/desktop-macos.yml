@@ -1,4 +1,4 @@
-# Release recompression from original inputs after changing settings.
+# Release recompression with localized controls and update notes.
 name: Release macOS Desktop
 on:
   workflow_dispatch:
