@@ -1,3 +1,4 @@
+import {needsCompression,compressionSettingsChanged} from '../lib/compression-retry'
 import {t} from '../i18n/core'
 import {compressionSummary} from '../lib/compression-summary'
 import FileResultActions from './FileResultActions';
@@ -24,6 +25,7 @@ interface CompressInput {
     size: number;
 }
 interface FileState extends CompressionResult {
+    completedSettings?: CompressionSettings;
     input?: CompressInput;
 }
 export default function Compressor({ active = true }: {
@@ -85,7 +87,7 @@ export default function Compressor({ active = true }: {
         setIsProcessing(true);
         const controller = new AbortController();
         abort.current = controller;
-        const pending = results.filter((r) => retryId ? r.id===retryId : r.status === 'pending' || r.status === 'error');
+        const pending = results.filter((r) => retryId ? r.id===retryId : needsCompression(r, settings));
         for (const item of pending) {
             if (controller.signal.aborted)
                 break;
@@ -97,6 +99,7 @@ export default function Compressor({ active = true }: {
                 : '';
             updateResult(item.id, {
                 status: 'processing',
+                error: undefined,
                 progress: 0,
                 outputPath: outputHint,
             });
@@ -108,6 +111,7 @@ export default function Compressor({ active = true }: {
                 }
                 updateResult(item.id, {
                     status: 'done',
+                    completedSettings: {...settings},
                     progress: 100,
                     originalSize: result.originalSize,
                     compressedSize: result.compressedSize,
@@ -124,7 +128,8 @@ export default function Compressor({ active = true }: {
         setIsProcessing(false);
         processingRef.current = false;
     }, [results, settings, updateResult]);
-    const hasPending = results.some((r) => r.status === 'pending' || r.status === 'error');
+    const hasPending = results.some(r => needsCompression(r, settings));
+    const hasChangedResults = results.some(r => r.status === 'done' && compressionSettingsChanged(r.completedSettings, settings));
     const summary = compressionSummary(results);
     return (<div className="compress-workspace min-h-screen bg-gradient-to-b from-slate-50 via-blue-50/30 to-gray-100">
       <div className="compress-workspace-inner max-w-3xl mx-auto px-5 py-8">
@@ -160,17 +165,17 @@ export default function Compressor({ active = true }: {
 
             {isProcessing && <div className="processing-controls"><TaskTiming busy={isProcessing} progress={results.find(r => r.status === 'processing')?.progress || 0}/><button className="quiet-button" onClick={() => abort.current?.abort()}>{t("停止压缩")}</button></div>}
             {/* Action bar */}
-            <div className="compress-actions sticky bottom-4 z-20 bg-white/90 backdrop-blur rounded-2xl border border-gray-100 shadow-lg p-4 flex items-center justify-between gap-3 mt-5">
+            <div className="compress-actions sticky bottom-4 z-20 bg-white/90 backdrop-blur rounded-2xl border border-gray-100 shadow-lg p-4 flex flex-wrap items-center justify-between gap-3 mt-5">
               <div className="text-sm">
                 <span className="text-gray-500">{t("共")}<span className="font-semibold text-gray-700 tabular-nums">{results.length}</span>{t("个文件")}</span>
                 {summary.compressed > 0 && (<span className={`ml-3 inline-flex items-center gap-1 ${summary.saved>=0?'text-green-600':'text-amber-700'} font-semibold tabular-nums`}>
                     <CheckCircle2 className="w-4 h-4"/>{t(summary.saved>=0?"已节省":"体积增加")}{formatBytes(Math.abs(summary.saved))}
                   </span>)}
               </div>
-              <button type="button" onClick={()=>void startCompression()} disabled={!hasPending || isProcessing} className="inline-flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium rounded-xl hover:shadow-lg hover:shadow-blue-500/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+              <button type="button" onClick={()=>void startCompression()} disabled={!hasPending || isProcessing} className="shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium rounded-xl hover:shadow-lg hover:shadow-blue-500/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
                 {isProcessing ? (<>
                     <span className="signal-bars"><i /><i /><i /></span>{t("压缩中…")}</>) : (<>
-                    <Play className="w-4 h-4"/>{t("开始压缩")}</>)}
+                    <Play className="w-4 h-4"/>{t(hasChangedResults ? "重新压缩" : "开始压缩")}</>)}
               </button>
             </div>
 

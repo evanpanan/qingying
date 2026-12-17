@@ -1274,5 +1274,6 @@
   "检查字幕和声音，再保存": "Check captions and sound before saving",
   "播放结果，检查小字、人物、运动画面和声音。只有体积和画质都满足需要时，才保存这份副本。压缩通常会损失细节，不能保证固定比例或完全无损。": "Play the result and check small text, faces, motion and sound. Save the copy when its size and quality suit your needs. Compression usually loses detail; a fixed reduction or completely lossless result is not guaranteed.",
   "保存后回到微信发送": "Save, then return to WeChat",
-  "网页生成结果后需要先保存到设备，再回到微信选择文件或视频。轻影不会替你自动发送。若手机浏览器处理中断，保持页面在前台；较大的文件可改用 Mac 版，原文件会保留。": "Save the generated file to your device, then select it in WeChat as a file or video. LightVid does not send it for you. Keep the browser in the foreground if processing stops on your phone. For larger files, use the Mac app. The original is preserved."
+  "网页生成结果后需要先保存到设备，再回到微信选择文件或视频。轻影不会替你自动发送。若手机浏览器处理中断，保持页面在前台；较大的文件可改用 Mac 版，原文件会保留。": "Save the generated file to your device, then select it in WeChat as a file or video. LightVid does not send it for you. Keep the browser in the foreground if processing stops on your phone. For larger files, use the Mac app. The original is preserved.",
+  "重新压缩": "Compress again"
 }
