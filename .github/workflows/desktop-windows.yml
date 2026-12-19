@@ -10,6 +10,8 @@ on:
       - video-compressor/src/studio-polish.css
       - video-compressor/index.html
       - video-compressor/package*.json
+      - video-compressor/scripts/download-windows-ffmpeg.mjs
+      - video-compressor/scripts/windows-ffmpeg.lock.json
       - video-compressor/scripts/ytdlp_entry.py
       - video-compressor/lightvid_engine.py
       - video-compressor/requirements.txt
@@ -38,10 +40,17 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force src-tauri/binaries | Out-Null
-          Invoke-WebRequest https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip -OutFile "$env:RUNNER_TEMP/ffmpeg.zip"
-          Expand-Archive "$env:RUNNER_TEMP/ffmpeg.zip" "$env:RUNNER_TEMP/ffmpeg"
-          $ffmpeg = Get-ChildItem "$env:RUNNER_TEMP/ffmpeg" -Filter ffmpeg.exe -Recurse | Select-Object -First 1
-          Copy-Item $ffmpeg.FullName src-tauri/binaries/ffmpeg-x86_64-pc-windows-msvc.exe
+          node scripts/download-windows-ffmpeg.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Verified FFmpeg download failed' }
+          $pin = Get-Content scripts/windows-ffmpeg.lock.json -Raw | ConvertFrom-Json
+          $unpack = "$env:RUNNER_TEMP/ffmpeg"
+          if (Test-Path $unpack) { Remove-Item $unpack -Recurse -Force -ErrorAction Stop }
+          Expand-Archive "$env:RUNNER_TEMP/ffmpeg.zip" $unpack -ErrorAction Stop
+          $engines = @(Get-ChildItem $unpack -Filter ffmpeg.exe -Recurse)
+          if ($engines.Count -ne 1) { throw 'Expected exactly one ffmpeg.exe' }
+          $version = & $engines[0].FullName -version
+          if ($LASTEXITCODE -ne 0 -or $version[0] -notmatch ('^ffmpeg version ' + [regex]::Escape($pin.version) + '(?:[-\s])')) { throw 'Unexpected FFmpeg version' }
+          Copy-Item $engines[0].FullName src-tauri/binaries/ffmpeg-x86_64-pc-windows-msvc.exe -ErrorAction Stop
           python -m pip install -r requirements.txt pyinstaller
           python -m PyInstaller --onefile --paths . --collect-all yt_dlp --collect-all yt_dlp_ejs --name yt-dlp-x86_64-pc-windows-msvc --distpath src-tauri/binaries --workpath "$env:RUNNER_TEMP/lightvid-engine" --specpath "$env:RUNNER_TEMP" scripts/ytdlp_entry.py
           Copy-Item (Get-Command node).Source src-tauri/binaries/node-x86_64-pc-windows-msvc.exe
