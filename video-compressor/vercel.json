@@ -959,79 +959,268 @@
       "permanent": true
     },
     {
-      "source": "/",
+      "source": "/ai-studio",
       "has": [
         {
-          "type": "cookie",
-          "key": "lightvid-language",
-          "value": "ja"
+          "type": "host",
+          "value": "lightvid.app"
         }
       ],
-      "destination": "/ja",
-      "permanent": false
+      "destination": "https://www.lightvid.app/ai-studio",
+      "permanent": true
     },
     {
-      "source": "/",
+      "source": "/ai-studio",
       "has": [
         {
-          "type": "header",
-          "key": "accept-language",
-          "value": "^[jJ][aA](?:[-,;].*)?$"
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
         }
       ],
-      "missing": [
-        {
-          "type": "cookie",
-          "key": "lightvid-language"
-        }
-      ],
-      "destination": "/ja",
-      "permanent": false
+      "destination": "https://www.lightvid.app/ai-studio",
+      "permanent": true
     },
     {
-      "source": "/",
+      "source": "/en/ai-studio",
       "has": [
         {
-          "type": "cookie",
-          "key": "lightvid-language",
-          "value": "en"
+          "type": "host",
+          "value": "lightvid.app"
         }
       ],
-      "destination": "/en",
-      "permanent": false
+      "destination": "https://www.lightvid.app/en/ai-studio",
+      "permanent": true
     },
     {
-      "source": "/",
+      "source": "/en/ai-studio",
       "has": [
         {
-          "type": "header",
-          "key": "accept-language",
-          "value": "^((?!(?:[zZ][hH]|[jJ][aA])(?:-|,|;|$))[A-Za-z]{2,3})(?:[-,;].*)?$"
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
         }
       ],
-      "missing": [
-        {
-          "type": "cookie",
-          "key": "lightvid-language"
-        }
-      ],
-      "destination": "/en",
-      "permanent": false
-    }
-  ],
-  "headers": [
+      "destination": "https://www.lightvid.app/en/ai-studio",
+      "permanent": true
+    },
     {
-      "source": "/",
-      "headers": [
+      "source": "/en/guides/ai-video-clips",
+      "has": [
         {
-          "key": "Vary",
-          "value": "Accept-Language, Cookie"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "private, no-store"
+          "type": "host",
+          "value": "lightvid.app"
         }
-      ]
+      ],
+      "destination": "https://www.lightvid.app/en/guides/ai-video-clips",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/ai-video-clips",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/ai-video-clips",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/compress-video-for-wechat",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/compress-video-for-wechat",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/compress-video-for-wechat",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/compress-video-for-wechat",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/video-translation",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/video-translation",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/video-translation",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/video-translation",
+      "permanent": true
+    },
+    {
+      "source": "/guides/ai-video-clips",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/ai-video-clips",
+      "permanent": true
+    },
+    {
+      "source": "/guides/ai-video-clips",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/ai-video-clips",
+      "permanent": true
+    },
+    {
+      "source": "/guides/compress-video-for-wechat",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/compress-video-for-wechat",
+      "permanent": true
+    },
+    {
+      "source": "/guides/compress-video-for-wechat",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/compress-video-for-wechat",
+      "permanent": true
+    },
+    {
+      "source": "/guides/video-translation",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/video-translation",
+      "permanent": true
+    },
+    {
+      "source": "/guides/video-translation",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/video-translation",
+      "permanent": true
+    },
+    {
+      "source": "/ja/ai-studio",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/ai-studio",
+      "permanent": true
+    },
+    {
+      "source": "/ja/ai-studio",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/ai-studio",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/ai-video-clips",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/ai-video-clips",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/ai-video-clips",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/ai-video-clips",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/compress-video-for-wechat",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/compress-video-for-wechat",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/compress-video-for-wechat",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/compress-video-for-wechat",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/video-translation",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/video-translation",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/video-translation",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/video-translation",
+      "permanent": true
     }
   ]
 }
