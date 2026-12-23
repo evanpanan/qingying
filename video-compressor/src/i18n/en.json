@@ -1323,5 +1323,6 @@
   "删除": "Delete",
   "AI 创作新增音色工作室，可复刻授权声音、生成配音并保存为 WAV。": "AI Studio now supports authorized voice cloning, speech generation and WAV export.",
   "视频翻译可保留原音色，或使用本机保存的音色。": "Translate videos with the original voice or a saved voice.",
-  "音色模型首次使用时下载，可在文件清理中移除。需要 Apple Silicon 和 macOS 14 或更新版本。": "Voice models download on first use. Remove them in File cleanup. Requires Apple Silicon and macOS 14 or later."
+  "音色模型首次使用时下载，可在文件清理中移除。需要 Apple Silicon 和 macOS 14 或更新版本。": "Voice models download on first use. Remove them in File cleanup. Requires Apple Silicon and macOS 14 or later.",
+  "Apple Silicon · 安装包约 394 MB · v1.31.0 · 更新：": "Apple Silicon · About 394 MB · v1.31.0 · Updated:"
 }
