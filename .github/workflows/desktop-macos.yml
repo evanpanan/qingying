@@ -16,8 +16,63 @@ concurrency:
   group: macos-release
   cancel-in-progress: true
 jobs:
-  release:
+  # MLX requires Swift 6.3. Keep packaging and media regressions on the established macOS 15 image.
+  voice:
     runs-on: macos-26
+    permissions:
+      contents: read
+    timeout-minutes: 35
+    outputs:
+      sha256: ${{ steps.engine.outputs.sha256 }}
+    defaults:
+      run:
+        working-directory: video-compressor
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            video-compressor/scripts
+            video-compressor/desktop-ai/native
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Select Xcode with Swift 6.3+
+        run: |
+          node --input-type=module <<'JS'
+          import {readdirSync,appendFileSync} from 'node:fs';
+          import {spawnSync} from 'node:child_process';
+          const options=readdirSync('/Applications').filter(x=>/^Xcode.*\.app$/.test(x)).sort((a,b)=>b.localeCompare(a,undefined,{numeric:true}));
+          let found=false;
+          for(const name of options){
+            const path=`/Applications/${name}/Contents/Developer`
+            const sdk=spawnSync('xcrun',['--sdk','macosx','--show-sdk-version'],{encoding:'utf8',env:{...process.env,DEVELOPER_DIR:path}})
+            const swift=spawnSync('xcrun',['swift','--version'],{encoding:'utf8',env:{...process.env,DEVELOPER_DIR:path}})
+            const version=swift.stdout?.match(/Swift version (\d+)\.(\d+)/)
+            if(sdk.status===0&&parseInt(sdk.stdout)>=26&&version&&(Number(version[1])>6||Number(version[1])===6&&Number(version[2])>=3)){appendFileSync(process.env.GITHUB_ENV,`DEVELOPER_DIR=${path}\n`);console.log(`Using ${name}, SDK ${sdk.stdout.trim()}`);found=true;break}}
+          if(!found)throw Error('macOS SDK 26 and Swift 6.3 or later are required');
+          JS
+      - id: engine
+        name: Build and verify local voice engine
+        run: |
+          test "$(uname -m)" = arm64
+          node scripts/build-native-voice.mjs
+          test -s desktop-ai/native/VOICE_LICENSES.txt
+          echo "sha256=$(shasum -a 256 desktop-ai/native/lightvid-voice | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-engine-${{ steps.engine.outputs.sha256 }}
+          overwrite: true
+          path: |
+            video-compressor/desktop-ai/native/lightvid-voice
+            video-compressor/desktop-ai/native/VOICE_LICENSES.txt
+          if-no-files-found: error
+          retention-days: 1
+  release:
+    needs: voice
+    runs-on: macos-15
+    env:
+      LIGHTVID_VOICE_SHA256: ${{ needs.voice.outputs.sha256 }}
     timeout-minutes: 45
     defaults:
       run:
@@ -59,20 +114,15 @@ jobs:
           src-tauri/binaries/node-aarch64-apple-darwin --version
           src-tauri/binaries/yt-dlp-aarch64-apple-darwin --lightvid-info
       - run: npm ci
-      - name: Select Xcode for native AI and Swift 6.3+
+      - name: Select macOS SDK for native AI enhancement
         run: |
           node --input-type=module <<'JS'
           import {readdirSync,appendFileSync} from 'node:fs';
           import {spawnSync} from 'node:child_process';
           const options=readdirSync('/Applications').filter(x=>/^Xcode.*\.app$/.test(x)).sort((a,b)=>b.localeCompare(a,undefined,{numeric:true}));
           let found=false;
-          for(const name of options){
-            const path=`/Applications/${name}/Contents/Developer`
-            const sdk=spawnSync('xcrun',['--sdk','macosx','--show-sdk-version'],{encoding:'utf8',env:{...process.env,DEVELOPER_DIR:path}})
-            const swift=spawnSync('xcrun',['swift','--version'],{encoding:'utf8',env:{...process.env,DEVELOPER_DIR:path}})
-            const version=swift.stdout?.match(/Swift version (\d+)\.(\d+)/)
-            if(sdk.status===0&&parseInt(sdk.stdout)>=26&&version&&(Number(version[1])>6||Number(version[1])===6&&Number(version[2])>=3)){appendFileSync(process.env.GITHUB_ENV,`DEVELOPER_DIR=${path}\n`);console.log(`Using ${name}, SDK ${sdk.stdout.trim()}`);found=true;break}}
-          if(!found)throw Error('macOS SDK 26 and Swift 6.3 or later are required');
+          for(const name of options){const path=`/Applications/${name}/Contents/Developer`;const sdk=spawnSync('xcrun',['--sdk','macosx','--show-sdk-version'],{encoding:'utf8',env:{...process.env,DEVELOPER_DIR:path}});if(sdk.status===0&&parseInt(sdk.stdout)>=26){appendFileSync(process.env.GITHUB_ENV,`DEVELOPER_DIR=${path}\n`);console.log(`Using ${name}, SDK ${sdk.stdout.trim()}`);found=true;break}}
+          if(!found)throw Error('Xcode 26 SDK is required for native AI enhancement');
           JS
       - uses: actions/setup-python@v5
         with:
@@ -89,8 +139,18 @@ jobs:
           python -m venv "$RUNNER_TEMP/lightvid-model-build"
           "$RUNNER_TEMP/lightvid-model-build/bin/pip" install torch==2.15.0 coremltools==9.0 onnx==1.23.2
           echo "LIGHTVID_MODEL_BUILD_PYTHON=$RUNNER_TEMP/lightvid-model-build/bin/python" >> "$GITHUB_ENV"
-      - name: Reuse native voice build between preparation and packaging
-        run: echo "LIGHTVID_VOICE_BUILD=$RUNNER_TEMP/voice-build" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with:
+          name: voice-engine-${{ needs.voice.outputs.sha256 }}
+          path: video-compressor/desktop-ai/native
+      - name: Verify signed helper and macOS compatibility
+        run: |
+          test -n "$LIGHTVID_VOICE_SHA256"
+          cd desktop-ai/native
+          echo "$LIGHTVID_VOICE_SHA256  lightvid-voice" | shasum -a 256 -c -
+          chmod +x lightvid-voice
+          codesign --verify --strict lightvid-voice
+          test "$(./lightvid-voice /dev/null 2>&1 || true)" = 'Voice generation failed'
       - name: Prepare bundled offline AI
         run: |
           cmake --version
