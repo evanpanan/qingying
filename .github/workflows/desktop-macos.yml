@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   release:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     defaults:
       run:
@@ -59,15 +59,20 @@ jobs:
           src-tauri/binaries/node-aarch64-apple-darwin --version
           src-tauri/binaries/yt-dlp-aarch64-apple-darwin --lightvid-info
       - run: npm ci
-      - name: Select macOS SDK for native AI enhancement
+      - name: Select Xcode for native AI and Swift 6.3+
         run: |
           node --input-type=module <<'JS'
           import {readdirSync,appendFileSync} from 'node:fs';
           import {spawnSync} from 'node:child_process';
           const options=readdirSync('/Applications').filter(x=>/^Xcode.*\.app$/.test(x)).sort((a,b)=>b.localeCompare(a,undefined,{numeric:true}));
           let found=false;
-          for(const name of options){const path=`/Applications/${name}/Contents/Developer`;const sdk=spawnSync('xcrun',['--sdk','macosx','--show-sdk-version'],{encoding:'utf8',env:{...process.env,DEVELOPER_DIR:path}});if(sdk.status===0&&parseInt(sdk.stdout)>=26){appendFileSync(process.env.GITHUB_ENV,`DEVELOPER_DIR=${path}\n`);console.log(`Using ${name}, SDK ${sdk.stdout.trim()}`);found=true;break}}
-          if(!found)throw Error('Xcode 26 SDK is required for native AI enhancement');
+          for(const name of options){
+            const path=`/Applications/${name}/Contents/Developer`
+            const sdk=spawnSync('xcrun',['--sdk','macosx','--show-sdk-version'],{encoding:'utf8',env:{...process.env,DEVELOPER_DIR:path}})
+            const swift=spawnSync('xcrun',['swift','--version'],{encoding:'utf8',env:{...process.env,DEVELOPER_DIR:path}})
+            const version=swift.stdout?.match(/Swift version (\d+)\.(\d+)/)
+            if(sdk.status===0&&parseInt(sdk.stdout)>=26&&version&&(Number(version[1])>6||Number(version[1])===6&&Number(version[2])>=3)){appendFileSync(process.env.GITHUB_ENV,`DEVELOPER_DIR=${path}\n`);console.log(`Using ${name}, SDK ${sdk.stdout.trim()}`);found=true;break}}
+          if(!found)throw Error('macOS SDK 26 and Swift 6.3 or later are required');
           JS
       - uses: actions/setup-python@v5
         with:
