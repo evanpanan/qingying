@@ -13,6 +13,14 @@
 - Windows 和 Intel Mac 安装包尚未验证发布；不要将构建配置等同于平台已支持。
 - 网站使用真实页面预渲染、canonical / hreflang 和站点地图；搜索收录与流量须以搜索平台数据为准。
 
+## Mac 本地音色（1.31.0 候选版本）
+
+Apple Silicon 和 macOS 14 起可用。AI 创作中的音色工作室支持授权样本复刻、三种原创音色和 WAV 导出。视频翻译默认配音不变，可选保留原音色。仅勾选保存后，才将参考录音片段或生成的样本及文字存入本机音色库。只使用本人或明确获授权的声音。
+
+- 首次下载复刻模型和组件约 1.76 GB，原创音色约 2.36 GB。已有另一模型时复用相同资源。识别与翻译使用原有独立模型缓存，首次使用另需下载。
+- 模型在应用数据目录的 `voice-models/{clone,design}`，样本在 `voice-models/samples`。文件清理按模型独占空间提示可释放大小，删除模型保留样本，删除样本请使用音色工作室。
+- Mac 构建需 Swift 6.3+，通过 `node scripts/build-native-voice.mjs` 编译固定版本的本地引擎。模型不随包发布。下载清单在 `desktop-ai/voice-models.json`，MLX Metal 组件版本需与 Swift 包内 MLX 对齐。使用 `node --import tsx --test tests/local-voice.test.ts` 做离线回归。
+
 ## Web 开发
 
 需要 Node.js 22.12+、npm、Python 3.10+。以下命令在本目录执行：

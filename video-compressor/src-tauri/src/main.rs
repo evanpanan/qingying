@@ -7,6 +7,7 @@ mod library;
 mod media_output;
 mod managed_files;
 mod storage;
+mod voice;
 mod output_file;
 mod repair;
 mod transcript_link;
@@ -862,6 +863,8 @@ pub fn run() {
             repair::repair_upload,
             repair::enhancement_support,
             repair::repair_run,
+            voice::voice_request,
+            voice::voice_save,
             repair::repair_cancel,
             repair::media_cancel_all,
             repair::repair_preview,

@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url'
 import {translateSpeech,wav,subtitles} from './translation-core.mjs'
 import {tempoFilter,compositeFilter,captionLayout} from './translation-render.mjs'
 import {prepareTranslationModels} from './translation-cache.mjs'
+import {prepareVoice,synthesize} from './voice.mjs'
 import {runRepair,launch} from './repair.mjs'
 function emit(progress,text,meta={}){process.stdout.write(JSON.stringify({progress,text,...meta})+'\n')}
 async function run(ffmpeg,args){const task=launch(ffmpeg,args);task.child.stdin.end();task.child.stdout.resume();await task.done}
@@ -14,7 +15,17 @@ export function translationSegments(start,end,seconds=60){if(!Number.isFinite(st
 function listEntry(path,duration){return `file '${path.replace(/'/g,"'\\''")}'\nduration ${duration.toFixed(6)}\n`}
 async function speechSegment(spec,dir,progress){
  const duration=spec.end-spec.start;await run(spec.ffmpeg,['-ss',String(spec.start),'-i',spec.input,'-t',String(duration),'-vn','-ar','16000','-ac','1','-f','f32le',join(dir,'speech.raw')]);const buffer=await readFile(join(dir,'speech.raw')),samples=new Float32Array(buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.byteLength))
- const result=await translateSpeech(samples,duration,{node:true,cacheDir:spec.cacheDir,voice:spec.voice||'af_heart',dub:spec.dub,allowEmpty:true,progress})
+ const result=await translateSpeech(samples,duration,{node:true,cacheDir:spec.cacheDir,voice:spec.localVoice?'af_heart':spec.voice||'af_heart',dub:spec.dub&&!spec.localVoice,allowEmpty:true,progress})
+ if(spec.localVoice&&result.rows.length){
+  await synthesize(spec.localVoice,result.rows.map(r=>r.text),dir,'English',progress)
+  for(let i=0;i<result.rows.length;i++){
+   const audio=join(dir,'speech-'+i+'.wav'),pcm=join(dir,'voice-'+i+'.raw')
+   await run(spec.ffmpeg,['-i',audio,'-ar','24000','-ac','1','-f','f32le',pcm])
+   const raw=await readFile(pcm)
+   result.audio.push({rate:24000,samples:new Float32Array(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength))})
+   await rm(audio);await rm(pcm)
+  }
+ }
  if(spec.dub){const mixed=new Float32Array(Math.ceil(duration*24000));for(let i=0;i<result.rows.length;i++){const row=result.rows[i],audio=result.audio[i],slot=Math.max(.05,row.end-row.start);progress(`对齐英文配音 ${i+1}/${result.rows.length}`);await writeFile(join(dir,'voice.wav'),wav(audio.samples,audio.rate));await run(spec.ffmpeg,['-i',join(dir,'voice.wav'),'-af',tempoFilter(audio.samples.length/audio.rate/slot),'-t',String(slot),'-ar','24000','-ac','1','-f','f32le',join(dir,'voice.raw')]);const raw=await readFile(join(dir,'voice.raw')),fit=new Float32Array(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength)),offset=Math.round(row.start*24000);mixed.set(fit.subarray(0,Math.max(0,Math.min(fit.length,mixed.length-offset))),offset)}await writeFile(join(dir,'english.wav'),wav(mixed))}
  return result.rows
 }
@@ -33,7 +44,10 @@ export async function translateNative(input){
  const dir=dirname(spec.output),work=join(dir,'translation-parts');await rm(work,{recursive:true,force:true});await mkdir(work,{recursive:true});await mkdir(spec.cacheDir,{recursive:true})
  let videoSource=spec.input,videoBase=spec.start
  try{
-  await prepareTranslationModels(spec.cacheDir,text=>emit(2,text),{dub:spec.dub})
+  if(spec.dub&&spec.voice&&!['af_heart','am_michael'].includes(spec.voice)){
+   spec.localVoice=await prepareVoice(spec,work,text=>emit(1,text))
+  }
+  await prepareTranslationModels(spec.cacheDir,text=>emit(2,text),{dub:spec.dub&&!spec.localVoice})
   if(spec.removeRegions&&spec.repairMethod==='ai'){videoSource=join(work,'cleaned.mp4');videoBase=0;await runRepair({...spec,mode:'ai',preview:false,preserveSubtitles:!spec.subtitles,output:videoSource},(p,text,meta)=>emit(Math.round(p*.35),text,meta))}
   let allRows=[],videoEntries='',audioEntries=''
   for(let index=0;index<parts.length;index++){

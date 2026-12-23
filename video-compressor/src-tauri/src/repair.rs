@@ -146,6 +146,8 @@ pub struct RepairSpec {
     pub preview: bool,
     #[serde(default)]
     pub voice: String,
+    #[serde(default,rename="voiceConsent")]
+    pub voice_consent: bool,
     #[serde(default, rename = "removeRegions")]
     pub remove_regions: bool,
     #[serde(default, rename = "repairMethod")]
@@ -233,7 +235,9 @@ fn valid(spec: &RepairSpec) -> bool {
                 && spec.end.is_finite()
                 && spec.start >= 0.0
                 && spec.end > spec.start
-                && ["af_heart", "am_michael"].contains(&spec.voice.as_str())
+                && (["af_heart", "am_michael"].contains(&spec.voice.as_str())
+                    || (super::voice::custom(&spec.voice) && spec.dub && !spec.subtitles
+                    && (spec.voice!="original" || spec.voice_consent)))
                 && ["quick", "ai"].contains(&spec.repair_method.as_str())
                 && (spec.subtitles || spec.dub)))
         && (spec.mode != "transcribe"
@@ -272,21 +276,7 @@ pub fn repair_upload(app: tauri::AppHandle, job: String, bytes: Vec<u8>) -> Resu
         .map_err(|e| e.to_string())?;
     file.write_all(&bytes).map_err(|e| e.to_string())
 }
-#[tauri::command]
-pub async fn repair_run(
-    app: tauri::AppHandle,
-    job: String,
-    spec: RepairSpec,
-) -> Result<String, String> {
-    if !valid(&spec) {
-        return Err("修补参数无效".into());
-    }
-    tauri::async_runtime::spawn_blocking(move || {
-        let dir = job_dir(&app, &job)?;
-        let input = dir.join("source");
-        if !input.is_file() {
-            return Err("请先选择视频".into());
-        }
+pub(crate) fn run_worker(app:&tauri::AppHandle,job:&String,dir:&std::path::Path,script:&str,mut value:serde_json::Value)->Result<serde_json::Value,String>{
         let resource = app
             .path()
             .resource_dir()
@@ -307,16 +297,7 @@ pub async fn repair_run(
         } else {
             which::which("node").map_err(|_| "未找到内置 AI 运行引擎，请重新安装")?
         };
-        let output = if spec.mode == "transcribe" {
-            "transcript.json"
-        } else if spec.preview {
-            "preview.png"
-        } else {
-            "result.mp4"
-        };
-        let mut value = serde_json::to_value(&spec).map_err(|e| e.to_string())?;
-        value["input"] = input.to_string_lossy().to_string().into();
-        value["output"] = dir.join(output).to_string_lossy().to_string().into();
+        value["voiceRoot"]=app.path().app_data_dir().map_err(|e|e.to_string())?.join("voice-models").to_string_lossy().to_string().into();
         value["ffmpeg"] = ffmpeg.to_string_lossy().to_string().into();
         value["cacheDir"] = app
             .path()
@@ -333,19 +314,11 @@ pub async fn repair_run(
         .map_err(|e| e.to_string())?;
         let state = app.state::<Jobs>();
         let mut running = state.0.lock().map_err(|_| "任务状态异常")?;
-        if running.contains_key(&job) {
+        if running.contains_key(job) {
             return Err("此视频正在处理中".into());
         }
         let mut child = super::media_command(node)
-            .arg(runtime.join(if spec.mode == "transcribe" {
-                "transcribe.mjs"
-            } else if spec.mode == "clip" {
-                "clip.mjs"
-            } else if spec.mode == "translate" {
-                "translate.mjs"
-            } else {
-                "repair.mjs"
-            }))
+            .arg(runtime.join(script))
             .arg(dir.join("spec.json"))
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -369,16 +342,18 @@ pub async fn repair_run(
             }
             String::from_utf8_lossy(&tail).into_owned()
         });
+        let mut response = serde_json::Value::Null;
         if let Some(stdout) = child.stdout.take() {
             for line in BufReader::new(stdout).lines().map_while(Result::ok) {
                 if let Ok(mut data) = serde_json::from_str::<serde_json::Value>(&line) {
+                    if let Some(result)=data.get("result"){response=result.clone();continue;}
                     data["job"] = job.clone().into();
                     let _ = app.emit("repair-progress", data);
                 }
             }
         }
         let result = child.wait().map_err(|e| e.to_string());
-        let _ = state.0.lock().map(|mut jobs| jobs.remove(&job));
+        let _ = state.0.lock().map(|mut jobs| jobs.remove(job));
         let error = errors.join().unwrap_or_default();
         if !result?.success() {
             return Err(if error.is_empty() {
@@ -387,6 +362,45 @@ pub async fn repair_run(
                 error.chars().take(1000).collect()
             });
         }
+        Ok(response)
+}
+#[tauri::command]
+pub async fn repair_run(
+    app: tauri::AppHandle,
+    job: String,
+    spec: RepairSpec,
+) -> Result<String, String> {
+    if !valid(&spec) {
+        return Err("修补参数无效".into());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = job_dir(&app, &job)?;
+        let input = dir.join("source");
+        if !input.is_file() {
+            return Err("请先选择视频".into());
+        }
+        let custom = spec.mode=="translate" && super::voice::custom(&spec.voice);
+        let _guard = if custom {Some(super::voice::lock()?)} else {None};
+        let output = if spec.mode == "transcribe" {
+            "transcript.json"
+        } else if spec.preview {
+            "preview.png"
+        } else {
+            "result.mp4"
+        };
+        let mut value = serde_json::to_value(&spec).map_err(|e| e.to_string())?;
+        value["input"] = input.to_string_lossy().to_string().into();
+        value["output"] = dir.join(output).to_string_lossy().to_string().into();
+        let script = if spec.mode == "transcribe" {
+                "transcribe.mjs"
+            } else if spec.mode == "clip" {
+                "clip.mjs"
+            } else if spec.mode == "translate" {
+                "translate.mjs"
+            } else {
+                "repair.mjs"
+            };
+        run_worker(&app,&job,&dir,script,value)?;
         if !dir.join(output).is_file() {
             return Err("未生成修复结果".into());
         }
@@ -548,6 +562,7 @@ mod tests {
             time: 0.0,
             preview: false,
             voice: "af_heart".into(),
+            voice_consent:false,
             remove_regions: false,
             repair_method: "quick".into(),
             subtitles: true,

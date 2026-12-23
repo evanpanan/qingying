@@ -116,3 +116,14 @@ SOFTWARE.
 ## Native speech recognition
 
 whisper.cpp / ggml (MIT), https://github.com/ggml-org/whisper.cpp , pinned revision 96ec4d9823e9d0211944172da35f9f29134af990. The full license is shipped as desktop-ai/native/WHISPER_LICENSE. Native transcription uses OpenAI Whisper small quantized as ggml-small-q5_1.bin (MIT), https://huggingface.co/ggerganov/whisper.cpp ; SHA-256 ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb. Weights are downloaded and validated at first use, then kept in the local speech cache.
+
+## Local voice synthesis (Apple Silicon)
+
+The optional voice workflow uses MLX Audio Swift, MLX Swift, MLX and MLX-C.
+Their licenses and those of the Swift package dependencies are included in
+`desktop-ai/native/VOICE_LICENSES.txt` in the Mac application.
+The MLX Metal library is extracted from Apple's version-pinned mlx-metal wheel.
+Qwen3-TTS model weights are downloaded separately at first use, under Apache-2.0:
+- https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-0.6B-Base-4bit
+- https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit
+- https://www.apache.org/licenses/LICENSE-2.0

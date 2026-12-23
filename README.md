@@ -31,6 +31,8 @@
 
 桌面“文件清理”支持安装包、下载视频和处理结果的搜索、筛选与批量移到废纸篓。旧版未记录位置的文件可手动添加，详见[文件管理](video-compressor/docs/FILE-MANAGEMENT.md)。
 
+1.31.0 候选版本在 Mac 的「AI 创作」中加入音色工作室，可用本人或授权样本复刻音色、生成 WAV，并为中文视频生成保留音色的英文配音。需 Apple Silicon 和 macOS 14 或更新版本。模型按需下载，文件清理可单独移除，个人样本由用户选择是否保存到本机。
+
 当前已验证桌面发行版为 **1.30.4**。安装包及更新记录以 [GitHub Releases](https://github.com/evanpanan/qingying/releases) 为准；源码中的候选版本不代表已经发布。
 
 应用内更新校验独立更新签名，安装需用户确认。当前 macOS 应用使用临时签名，尚未通过 Apple 公证；Windows 与 Intel Mac 安装包尚未验证发布。

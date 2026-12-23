@@ -36,3 +36,7 @@ __pycache__/
 
 /desktop-ai/native/lightvid-whisper
 /desktop-ai/native/lightvid-whisper.json
+/desktop-ai/native/lightvid-voice
+/scripts/voice-engine/.build/
+/scripts/voice-engine/.swiftpm/
+/desktop-ai/native/VOICE_LICENSES.txt
