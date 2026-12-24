@@ -9,6 +9,7 @@ const valid={enabled:true,token:'phc_test',host:'https://eu.i.posthog.com'}
 for(const native of [false,true])test(`${native?'Mac':'web'} production send recovers after timeout with unchanged fields and no old events`,async t=>{
  let clock=0,requests=0
  const captures:Record<string,any>[]=[]
+ let rejectPost=false
  const store=new Map<string,string>()
  t.mock.method(performance,'now',()=>clock)
  Object.defineProperty(globalThis,'window',{configurable:true,value:new EventTarget()})
@@ -22,7 +23,13 @@ for(const native of [false,true])test(`${native?'Mac':'web'} production send rec
    return Response.json(valid)
   }
   assert.equal(url,valid.host+'/i/v0/e/')
-  assert.equal(options.method,'POST');captures.push(JSON.parse(options.body));return new Response('')
+  assert.equal(options.method,'POST')
+  assert.equal(options.credentials,'omit')
+  assert.equal(options.referrerPolicy,'no-referrer')
+  assert.equal(options.keepalive,true)
+  captures.push(JSON.parse(options.body))
+  if(rejectPost)throw new TypeError('offline')
+  return new Response('')
  })
  // Run the unchanged production sender, substituting only build-time imports/env.
  let source=readFileSync(new URL('../src/lib/product-analytics.ts',import.meta.url),'utf8')
@@ -42,7 +49,37 @@ for(const native of [false,true])test(`${native?'Mac':'web'} production send rec
  assert.deepEqual(captures[1].properties,{...captures[0].properties,outcome:'成功',duration_ms:0})
  assert.equal(captures[0].api_key,valid.token)
  assert.deepEqual(Object.keys(captures[0]).sort(),['api_key','distinct_id','event','properties','timestamp'])
+ // Config recovery never queues a failed event POST for a later operation.
+ rejectPost=true
+ const done=app.beginFeature('compress')
+ done('failed');done('success');await flush()
+ rejectPost=false;clock+=300_000
+ app.beginFeature('convert')('cancelled');await flush()
+ assert.deepEqual(captures.slice(2).map(x=>[x.properties.feature,x.properties.outcome]),[
+  ['视频压缩',undefined],['视频压缩','失败'],['格式转换',undefined],['格式转换','取消'],
+ ])
+ assert.equal(requests,2)
+ if(!native){
+  let click:((event:unknown)=>void)|undefined
+  Object.defineProperty(globalThis,'document',{configurable:true,value:{
+   addEventListener:(type:string,listener:typeof click)=>{assert.equal(type,'click');click=listener},
+   removeEventListener:(_:string,listener:typeof click)=>{assert.equal(click,listener);click=undefined}
+  }})
+  t.after(()=>{Reflect.deleteProperty(globalThis,'document')})
+  const stop=app.observeDesktopDownloadClicks()
+  const base='https://github.com/evanpanan/qingying/releases/download/v1.31.0/'
+  const fire=(href:string,isTrusted=true)=>click?.({isTrusted,target:{closest:()=>({href})}})
+  const pkg=base+'LightVid_1.31.0_aarch64.pkg'
+  fire(pkg,false);fire(pkg.replace('github.com','example.org'));fire(base+'latest.json')
+  fire(pkg+'?ignored=private');fire(base+'_1.31.0_aarch64.dmg');await flush()
+  stop();fire(pkg);await flush()
+  const {feature:_,...common}=captures[0].properties
+  assert.deepEqual(captures.slice(6).map(x=>[x.event,x.properties]),[
+   ['桌面版下载点击',{...common,format:'pkg'}],['桌面版下载点击',{...common,format:'dmg'}],
+  ])
+ }
+ const previous=captures.length
  app.setUsageEnabled(false)
  app.beginFeature('download_audio')('success');await flush()
- assert.equal(requests,2);assert.equal(captures.length,2)
+ assert.equal(requests,2);assert.equal(captures.length,previous)
 })

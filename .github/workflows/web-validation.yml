@@ -33,3 +33,11 @@ jobs:
       - name: Speech API, decoding, cancellation, subtitles and production ESM imports
         working-directory: video-compressor
         run: node --import tsx --test tests/cloud-transcript.test.ts tests/audio-samples.test.ts tests/transcript-source.test.ts tests/transcribe-api.test.ts tests/deepseek-asr.test.ts tests/server-esm.test.ts tests/transcript-policy.test.ts tests/prerender-contract.test.ts tests/transcript-workspace.test.ts tests/workspace-session.test.ts
+      - name: Analytics delivery (mock requests only) and localized routes
+        working-directory: video-compressor
+        run: node --import tsx --test tests/analytics-*.test.ts tests/usage-events.test.ts tests/locale-routing.test.ts tests/seo.test.ts tests/creation-seo.test.ts
+      - name: Check published HTML and sitemap contracts against the production build
+        working-directory: video-compressor
+        run: |
+          npm run build
+          node --import tsx --test scripts/check-seo-output.test.ts

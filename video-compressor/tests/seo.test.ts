@@ -55,8 +55,8 @@ test('客户端从指南切换工具并切换语言时更新同一套元数据�
   getElementById(id:string){return nodes.find(n=>n.id===id)},
   querySelector(selector:string){const tag=/^[a-z]+/.exec(selector)?.[0],attrs=[...selector.matchAll(/\[([^=\]]+)="?([^"\]]+)"?\]/g)];return nodes.find(n=>n.tag===tag&&attrs.every(([,key,value])=>n[key]===value))}}
  Object.defineProperty(globalThis,'document',{value:document,configurable:true})
- try{for(const locale of ['en','zh','en'] as const){setRenderLocale(locale);for(const route of [guides[0],seoRoutes[4],seoRoutes[3]]){
-  updateMetadata({...route,path:route.path+'?source=test#result'})
+ try{for(const locale of ['en','zh','ja','en'] as const){setRenderLocale(locale);for(const route of [guides[0],seoRoutes[4],seoRoutes[3],routeForPath('/ai-studio')!]){
+  updateMetadata({...route,path:route.path+'?mode=clip#result'})
   const page=localizedSearchPage(route),canonical=nodes.filter(n=>n.rel==='canonical')
   assert.equal(canonical.length,1);assert.equal(canonical[0].href,SITE_URL+page.path);assert.equal(document.title,page.title)
   assert.equal(nodes.filter(n=>n.id==='page-schema').length,1)
