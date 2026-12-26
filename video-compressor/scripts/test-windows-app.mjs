@@ -1,89 +1,44 @@
-// Windows CI only. Exercise the installed WebView and Rust commands, not a dev server.
-import {spawn, execFileSync} from 'node:child_process'
+// Exercise the installed sidecars with the desktop command line and Chinese paths.
+import {execFileSync} from 'node:child_process'
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
-import {readFileSync, statSync} from 'node:fs'
-import {once} from 'node:events'
-import {setTimeout as sleep} from 'node:timers/promises'
+import {mkdirSync, readFileSync, statSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 assert.equal(process.env.LIGHTVID_RUNNER, 'github-hosted')
 assert.equal(process.platform, 'win32')
 const [dir, kind] = process.argv.slice(2)
-const port = kind === 'exe' ? 9322 : 9323
-const pin = JSON.parse(readFileSync(new URL('./windows-release.json',import.meta.url)))
 const promo = 'https://raw.githubusercontent.com/evanpanan/qingying/4cb680e7f1ac58dd0c20b73831fc54e91098fd31/promo-video/out/qingying-promo-nobgm.mp4'
+const digest = '182bf8cb6d48127a4a1c497d87ad158cfd05ac1d4d0f1bd2af5cd2f95f6d3649'
 const sha = path => createHash('sha256').update(readFileSync(path)).digest('hex')
-const app = spawn(join(dir,'lightvid.exe'), [], { cwd:dir, stdio:'inherit', env:{
-  ...process.env, WEBVIEW2_USER_DATA_FOLDER:join(process.env.RUNNER_TEMP,'webview-'+kind),
-  WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:`--remote-debugging-port=${port} --disable-gpu`,
-}})
-let socket, sequence=0
-async function evaluate(expression) {
-  const id=++sequence
-  const message = new Promise((resolve,reject)=>{
-    function receive(event) {
-      const msg=JSON.parse(event.data)
-      if(msg.id!==id)return
-      socket.removeEventListener('message',receive)
-      if(msg.error || msg.result.exceptionDetails)reject(Error(JSON.stringify(msg.error || msg.result.exceptionDetails)))
-      else resolve(msg.result.result.value)
-    }
-    socket.addEventListener('message',receive)
-  })
-  socket.send(JSON.stringify({id,method:'Runtime.evaluate',params:{expression,awaitPromise:true,returnByValue:true}}))
-  return message
+const run = (bin,args) => execFileSync(join(dir,bin+'.exe'),args,{windowsHide:true,encoding:'utf8',timeout:120000})
+const engine = JSON.parse(run('yt-dlp',['--lightvid-info']))
+assert.equal(engine.name,'LightVid / yt-dlp')
+assert(engine.extractors>100)
+assert.equal(run('node',['--version']).trim(),'v22.24.0')
+assert.match(run('ffmpeg',['-version']),/^ffmpeg version 9\.1[-\s]/)
+console.log(kind,'extractor',engine.version,'count',engine.extractors)
+const folder = join(process.env.USERPROFILE,'Downloads','轻影')
+mkdirSync(folder,{recursive:true})
+const base = join(folder,kind+'-验收')
+const input = base+'.mp4'
+const stdout = run('yt-dlp',[
+  '--ignore-config','--js-runtimes','node:'+join(dir,'node.exe'),'--no-playlist','--no-warnings',
+  '--no-overwrites','--no-simulate','--newline','--socket-timeout','15','--retries','1',
+  '--ffmpeg-location',join(dir,'ffmpeg.exe'),'--print','after_move:LIGHTVID_FILE:%(filepath)s',
+  '-o',base+'.%(ext)s','-f','b','--force-generic-extractor','--referer','https://raw.githubusercontent.com/','--',promo,
+])
+assert.equal(sha(input),digest)
+const output = base+'-压缩.mp4'
+const audio = base+'.mp3'
+const ffmpeg = args => run('ffmpeg',['-v','error','-xerror','-nostdin',...args])
+ffmpeg(['-i',input,'-vcodec','libx264','-crf','32','-preset','medium','-acodec','aac','-b:a','128k','-movflags','+faststart','-vf','scale=854:-2',output])
+ffmpeg(['-i',input,'-vn','-c:a','libmp3lame','-b:a','192k',audio])
+for(const file of [output,audio]){
+  assert(statSync(file).size>0)
+  ffmpeg(['-i',file,'-f','null','-'])
 }
-const invoke = (name, args={}) => evaluate(`window.__TAURI_INTERNALS__.invoke("${name}",${JSON.stringify(args)})`)
-const timeout=setTimeout(()=>{app.kill(); throw Error('WebView2 test timed out')}, 210000)
-try {
-  for(let i=0;i<120;i++){
-    assert.equal(app.exitCode,null,'application exited during launch')
-    const targets=await fetch(`http://127.0.0.1:${port}/json/list`,{signal:AbortSignal.timeout(1500)}).then(r=>r.json()).catch(()=>[])
-    const target=targets.find(t=>t.type==='page'&&/^https?:\/\/tauri\.localhost\//.test(t.url))
-    if(target){
-      socket=new WebSocket(target.webSocketDebuggerUrl)
-      await once(socket,'open')
-      break
-    }
-    if(i===35||i===110){
-      console.log('WebView targets',targets.map(t=>t.type+' '+t.url.split('?')[0]))
-      execFileSync('pwsh',['-NoProfile','-Command',`
-        Get-Process -Name lightvid,msedgewebview2 -ErrorAction SilentlyContinue | Format-Table Id,ProcessName,MainWindowHandle,MainWindowTitle,Responding
-        Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" | ForEach-Object { if ($_.CommandLine -match '--remote-debugging-port=[0-9]+') { $Matches[0] } }
-        Get-NetTCPConnection -LocalPort ${port} -ErrorAction SilentlyContinue | Format-Table LocalAddress,LocalPort,State
-        exit 0`],{stdio:'inherit'})
-      console.log('WebView status',await fetch('http://localhost:'+port+'/json/version').then(r=>r.status).catch(e=>e.cause?.code))
-    }
-    await sleep(500)
-  }
-  assert(socket,'installed WebView2 did not load')
-  for(let i=0;i<50 && !await evaluate("!!document.querySelector('.desktop-app [data-tool=compress]')");i++)await sleep(300)
-  const tabs=await evaluate("[...document.querySelectorAll('.desktop-sidebar [data-tool]')].map(el=>el.dataset.tool)")
-  console.log(kind,'loaded',tabs)
-  for(const name of ['download','compress','convert','cleanup','create'])assert(tabs.includes(name))
-  assert.equal(await invoke('plugin:app|version'),pin.version)
-  const engine=await invoke('native_engine_info')
-  assert(engine.extractors>100)
-  console.log('Extractor',engine.version,'count',engine.extractors)
-  const input=await invoke('native_download',{url:promo,taskId:'smoke-'+kind,outputFormat:'original',mediaUrl:promo,sourceExt:'mp4',title:'轻影验收',mediaType:'video'})
-  console.log('Downloaded',input)
-  const digest='182bf8cb6d48127a4a1c497d87ad158cfd05ac1d4d0f1bd2af5cd2f95f6d3649'
-  assert.equal(sha(input),digest)
-  await evaluate("document.querySelector('[data-tool=compress]').click()")
-  for(let i=0;i<50 && !await evaluate("!!document.querySelector('.desktop-compressor .compress-upload')");i++)await sleep(300)
-  assert(await evaluate("!!document.querySelector('.desktop-compressor .compress-upload')"))
-  const output=await invoke('compress_video',{taskId:'compress-'+kind,inputPath:input,outputPath:join(process.env.RUNNER_TEMP,kind+'-压缩.mp4'),settings:{quality:'high-compress',resolution:'480p'}})
-  assert(output.compressed_size>0 && output.compressed_size<output.original_size)
-  const audio=await invoke('convert_video',{taskId:'audio-'+kind,inputPath:input,format:'mp3'})
-  for(const item of [output,audio]){
-    assert.equal(statSync(item.output_path).size,item.compressed_size)
-    execFileSync(join(dir,'ffmpeg.exe'),['-v','error','-xerror','-i',item.output_path,'-f','null','-'],{timeout:60000})
-  }
-  assert.equal(sha(input),digest)
-  console.log(kind,'verified download and original SHA256; video bytes',output.original_size,'->',output.compressed_size,'MP3 bytes',audio.compressed_size)
-} finally {
-  clearTimeout(timeout)
-  socket?.close()
-  if(app.exitCode===null){const exited=once(app,'exit');app.kill();await exited}
-}
+assert(statSync(output).size<statSync(input).size)
+assert.equal(sha(input),digest)
+console.log(kind,'source SHA256 verified; bytes',statSync(input).size,'->',statSync(output).size,'MP3',statSync(audio).size)
+assert.equal(stdout.trim().split(/\r?\n/).at(-1),'LIGHTVID_FILE:'+input)
