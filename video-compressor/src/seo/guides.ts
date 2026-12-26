@@ -1,4 +1,4 @@
-export const guideIndex={"path":"/guides","title":"视频处理指南｜AI 创作、下载、转换与压缩 - 轻影","description":"按场景使用轻影：视频翻译、智能切片、保存视频、提取文案、格式转换与压缩。提供网页和 Mac 的步骤、限制与隐私说明。"}
+export const guideIndex={"path":"/guides","title":"视频处理指南｜AI 创作、下载、转换与压缩 - 轻影","description":"轻影网页版与 Mac 使用指南，涵盖视频翻译、智能切片、音色复刻、下载、转文字、转换和压缩。"}
 export const guides=[
  {path:'/guides/save-video-on-phone',title:'手机如何保存视频到相册？iPhone 与安卓操作指南 - 轻影',description:'用轻影解析视频链接，在手机浏览器准备视频，再通过系统分享菜单保存。了解 iPhone、安卓的相册与文件下载区别，以及找不到保存选项时怎么办。',heading:'手机保存视频：相册和下载文件有什么不同？',summary:'从分享链接开始，完成视频准备，再选择手机提供的保存方式。',tool:'/video-downloader',action:'打开视频下载',updatedAt:'2026-11-30',sections:[
  {heading:'先解析，再准备视频',paragraphs:['复制公开作品的分享链接，或整段分享文案，粘贴到轻影的视频下载工具中，点击“解析链接”。找到作品后，点击“准备视频并保存”。','视频需要先下载到浏览器的临时空间。较长的视频或较慢的网络会增加等待时间；准备完成后，再点击保存按钮。这个步骤不是已经存入相册。']},
@@ -143,24 +143,30 @@ export const guides=[
 {
   "path": "/guides/video-translation",
   "title": "视频怎么翻译成英文？AI 英文配音指南 - 轻影",
-  "description": "用轻影 AI 创作将中文视频生成英文配音，无需准备文案或编辑时间轴。不额外加字幕，了解网页时长限制、原字幕和背景音乐的处理方式。",
+  "description": "将中文视频翻译成英文配音，无需准备英文稿。了解 Mac 版如何保留原音色，以及网页时长、字幕和背景音乐的限制。",
   "heading": "中文视频怎么生成英文配音？",
   "summary": "选视频、生成英文配音、预览保存，不额外叠加字幕。",
   "tool": "/ai-studio",
   "actionPath": "/ai-studio?mode=language",
   "action": "视频翻译",
-  "updatedAt": "2026-12-06",
+  "updatedAt": "2026-12-26",
   "sections": [
     {
       "heading": "现在支持什么语言？",
       "paragraphs": [
-        "视频翻译当前支持中文转英文配音。它会根据原视频语音完成识别、翻译和配音，无需自己准备英文稿；暂不提供其他目标语言、人声克隆或口型同步。"
+        "目前支持中文转英文配音，无需准备英文稿。暂不支持口型同步。"
       ]
     },
     {
       "heading": "怎么生成英文视频？",
       "paragraphs": [
         "打开 AI 创作，选择本地视频，或从下载结果点击“视频翻译”。点击“生成英文视频”，完成后预览并保存成片。切换到其他工具后任务仍继续，返回 AI 创作即可查看。"
+      ]
+    },
+    {
+      "heading": "能保留说话人的音色吗？",
+      "paragraphs": [
+        "在 Apple Silicon Mac（macOS 14 及以上）上选择“保留原音色”并确认授权，或选用已保存的音色。网页版使用默认英文配音。"
       ]
     },
     {
@@ -178,8 +184,50 @@ export const guides=[
   ],
   "related": [
     "/guides/ai-video-clips",
-    "/guides/video-to-text",
+    "/guides/voice-cloning",
     "/guides/remove-video-subtitles"
+  ]
+},
+{
+  "path": "/guides/voice-cloning",
+  "title": "Mac 音色复刻与文字转语音｜生成 WAV 配音 - 轻影",
+  "description": "在轻影 Mac 版从音频或视频复刻本人或已获授权的声音，也可选用三种原创音色。输入文字生成配音，试听后保存 WAV，了解模型下载与本机样本管理。",
+  "heading": "如何在 Mac 上用自己的声音配音？",
+  "summary": "用本人或已获授权的声音朗读文字，试听后保存为 WAV。",
+  "tool": "/ai-studio",
+  "actionPath": "/#desktop",
+  "action": "获取 Mac 版",
+  "updatedAt": "2026-12-26",
+  "sections": [
+    {
+      "heading": "网页版能复刻声音吗？",
+      "paragraphs": [
+        "音色工作室仅限 Apple Silicon Mac，需 macOS 14 及以上。首次使用时下载模型，音色复刻约 1.76 GB，原创音色约 2.36 GB。"
+      ]
+    },
+    {
+      "heading": "怎样从视频或录音提取音色？",
+      "paragraphs": [
+        "在「AI 创作」打开「音色工作室」，选择「从音视频提取」。选取文件并确认授权后，可用示例试听。没有录音时，可选三种原创音色。"
+      ]
+    },
+    {
+      "heading": "怎样把文字转成 WAV 配音？",
+      "paragraphs": [
+        "输入最多 300 字，点击「生成配音」。试听后点击「WAV」保存。"
+      ]
+    },
+    {
+      "heading": "下次还能用同一个音色吗？",
+      "paragraphs": [
+        "勾选保存后，样本和对应文字会存入本机「我的音色」，也可用于视频翻译。清理模型不会删除样本，请在音色工作室单独删除。"
+      ]
+    }
+  ],
+  "related": [
+    "/guides/video-translation",
+    "/guides/video-to-mp3",
+    "/guides/video-to-text"
   ]
 },
 {

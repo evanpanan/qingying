@@ -1221,6 +1221,72 @@
       ],
       "destination": "https://www.lightvid.app/ja/guides/video-translation",
       "permanent": true
+    },
+    {
+      "source": "/en/guides/voice-cloning",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/voice-cloning",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/voice-cloning",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/voice-cloning",
+      "permanent": true
+    },
+    {
+      "source": "/guides/voice-cloning",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/voice-cloning",
+      "permanent": true
+    },
+    {
+      "source": "/guides/voice-cloning",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/voice-cloning",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/voice-cloning",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/voice-cloning",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/voice-cloning",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/voice-cloning",
+      "permanent": true
     }
   ]
 }

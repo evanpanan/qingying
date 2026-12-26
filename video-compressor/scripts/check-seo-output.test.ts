@@ -49,3 +49,21 @@ test('实际构建的全部路由：中英日正文、唯一元数据、双向�
  assert.deepEqual(read('urls-zh.txt').trim().split('\n').sort(),chinese)
  assert.deepEqual(read('robots.txt').match(/^Sitemap: .*$/gm),['Sitemap: '+SITE_URL+'/sitemap.xml'])
 })
+
+test('published localized AI facts and guide links match llms.txt',async()=>{
+ const {llmsIndex}=await import('../src/seo/llms')
+ const {creationFacts}=await import('../src/seo/creation-content')
+ try{for(const locale of locales){
+  setRenderLocale(locale)
+  const root=localizedPath('/').slice(1)
+  assert.equal(read((root?root+'/':'')+'llms.txt'),llmsIndex())
+  const html=(path:string)=>read(localizedPath(path).slice(1)+'/index.html')
+  const studio=html('/ai-studio').split('</head>').at(-1)!
+  for(const fact of creationFacts)assert(studio.includes('<dd>'+escape(t(fact.value))+'</dd>'))
+  const path='/guides/voice-cloning'
+  for(const source of [studio,html('/guides'),html('/guides/video-translation')]){
+   assert(source.includes('href="'+localizedPath(path)+'"'))
+  }
+  assert(html(path).includes('href="'+localizedPath('/#desktop')+'"'))
+ }}finally{setRenderLocale('zh')}
+})
