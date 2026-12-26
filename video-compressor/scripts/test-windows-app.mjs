@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process'
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {mkdirSync, readFileSync, statSync} from 'node:fs'
+import {setTimeout as sleep} from 'node:timers/promises'
 import assert from 'node:assert/strict'
 
 assert.equal(process.env.LIGHTVID_RUNNER, 'github-hosted')
@@ -22,12 +23,23 @@ const folder = join(process.env.USERPROFILE,'Downloads','轻影')
 mkdirSync(folder,{recursive:true})
 const base = join(folder,kind+'-验收')
 const input = base+'.mp4'
-const stdout = run('yt-dlp',[
+const download = () => run('yt-dlp',[
   '--ignore-config','--js-runtimes','node:'+join(dir,'node.exe'),'--no-playlist','--no-warnings',
   '--no-overwrites','--no-simulate','--newline','--socket-timeout','15','--retries','1',
   '--ffmpeg-location',join(dir,'ffmpeg.exe'),'--print','after_move:LIGHTVID_FILE:%(filepath)s',
   '-o',base+'.%(ext)s','-f','b','--force-generic-extractor','--referer','https://raw.githubusercontent.com/','--',promo,
 ])
+let stdout
+for(let attempt=0; ; attempt++){
+  try {
+    stdout = download()
+    break
+  } catch(error) {
+    if(attempt >= 2 || !/HTTP Error (429|50[0234])\b/.test(error.stderr))throw error
+    console.log('Temporary fixture host failure, retrying')
+    await sleep(3000 * 2**attempt)
+  }
+}
 assert.equal(sha(input),digest)
 const output = base+'-压缩.mp4'
 const audio = base+'.mp3'
