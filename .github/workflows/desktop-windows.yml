@@ -12,6 +12,7 @@ on:
       - video-compressor/package*.json
       - video-compressor/scripts/prepare-windows-node.mjs
       - video-compressor/tests/windows-*.test.ts
+      - video-compressor/tests/desktop-web-download.test.ts
       - video-compressor/scripts/download-windows-ffmpeg.mjs
       - video-compressor/scripts/windows-ffmpeg.lock.json
       - video-compressor/scripts/ytdlp_entry.py

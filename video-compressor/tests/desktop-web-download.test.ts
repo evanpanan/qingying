@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { download, extract, publicLink, saveMedia, selectMedia } from '../src-tauri/helpers/web-download.mjs'
@@ -19,7 +19,7 @@ test('desktop website fallback preserves the selected media without parsing the 
     assert.equal(new URL(calls[0]).origin, 'https://www.lightvid.app')
     assert.equal(new URL(calls[0]).searchParams.get('url'), 'https://video.twimg.com/selected.mp4')
     assert.match(path, /视频下载\.mp4$/)
-    assert.deepEqual(await readdir(directory), [path.split('/').at(-1)])
+    assert.deepEqual(await readdir(directory), [basename(path)])
   } finally { await rm(directory, { recursive:true, force:true }) }
 })
 
@@ -42,7 +42,7 @@ test('expired media refreshes once through the same website parser and keeps ima
     assert.equal(calls.length,3)
     assert.equal(await readFile(path,'utf8'),'image')
     assert.match(path, /_2\.webp$/)
-    assert.equal(path.startsWith(directory+'/'), true)
+    assert.equal(dirname(path), directory)
   } finally { await rm(directory, {recursive:true,force:true}) }
 })
 
@@ -90,17 +90,22 @@ test('range retry discards interrupted bytes and rejects a changed file identity
   } finally { await rm(directory,{recursive:true,force:true}) }
 })
 
-test('stopping a desktop transfer removes temporary files without retrying', async () => {
+test('graceful desktop cancellation removes temporary files without retrying', {timeout: 15000}, async () => {
   const directory = await mkdtemp(join(tmpdir(), 'lightvid-download-stop-'))
   const helper = new URL('../src-tauri/helpers/web-download.mjs', import.meta.url).href
   const script = `import {download} from ${JSON.stringify(helper)};
     setInterval(()=>{},1000);
+    if (process.platform === 'win32') process.once('message', () => process.emit('SIGTERM'));
     await download(${JSON.stringify({url:'https://x.com/user/status/1',taskId:'cancelled',directory,mediaUrl:'https://media.example.com/a.mp4',sourceExt:'mp4',outputFormat:'original'})},async()=>new Response(new ReadableStream({start(c){c.enqueue(new Uint8Array([1,2]));console.log('READY')}})),()=>{});`
-  const child=spawn(process.execPath,['--input-type=module','-e',script],{stdio:['ignore','pipe','pipe']})
+  const child=spawn(process.execPath,['--input-type=module','-e',script],{stdio:['ignore','pipe','pipe','ipc']})
   try {
     await once(child.stdout,'data')
     const exited=once(child,'exit')
-    child.kill('SIGTERM')
+    // Windows child.kill() forcibly terminates the child without running JS handlers.
+    // Ask the live child to dispatch the same event after it created the partial file.
+    assert.deepEqual(await readdir(directory), ['cancelled-source.part'])
+    if (process.platform === 'win32') child.send('stop')
+    else child.kill('SIGTERM')
     const [code]=await exited
     assert.equal(code,130)
     assert.deepEqual(await readdir(directory),[])
