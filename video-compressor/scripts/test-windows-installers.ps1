@@ -6,7 +6,9 @@ if (!$IsWindows -or $env:LIGHTVID_RUNNER -ne 'github-hosted' -or $env:GITHUB_ACT
 $pin = Get-Content "$PSScriptRoot/windows-release.json" -Raw | ConvertFrom-Json
 $dir = Join-Path $env:RUNNER_TEMP 'LightVidPackages'
 Expand-Archive installers.zip $dir
+$failures = @()
 foreach ($kind in 'exe','msi') {
+  try {
   $files = @(Get-ChildItem $dir -File -Recurse -Filter "*.$kind")
   if ($files.Count -ne 1 -or !$files[0].Name.Contains("_$($pin.version)_x64")) { throw "Unexpected $kind package" }
   $package = $files[0].FullName
@@ -38,10 +40,20 @@ foreach ($kind in 'exe','msi') {
       $remove = Start-Process msiexec.exe -ArgumentList "/x `"$package`" /qn /norestart" -PassThru
     }
     if (!$remove.WaitForExit(120000) -or $remove.ExitCode -ne 0) { throw "$kind uninstall failed" }
-    for ($i=0; $i -lt 60 -and (Test-Path "$target/lightvid.exe"); $i++) { Start-Sleep -Milliseconds 500 }
+    # NSIS starts a temporary uninstaller and the original process exits early.
+    for ($i=0; $i -lt 120; $i++) {
+      $remaining = @('lightvid.exe','node.exe','yt-dlp.exe','ffmpeg.exe' | Where-Object { Test-Path "$target/$_" })
+      if (!$remaining.Count) { break }
+      Start-Sleep -Milliseconds 500
+    }
     foreach ($binary in 'lightvid.exe','node.exe','yt-dlp.exe','ffmpeg.exe') {
       if (Test-Path "$target/$binary") { throw "$kind uninstall left $binary" }
     }
     Write-Host "$kind uninstalled"
   }
+  } catch {
+    Write-Host "$kind failed: $_"
+    $failures += $kind
+  }
 }
+if ($failures.Count) { throw "Installer validation failed: $failures" }

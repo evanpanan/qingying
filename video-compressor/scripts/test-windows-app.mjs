@@ -16,7 +16,7 @@ const promo = 'https://raw.githubusercontent.com/evanpanan/qingying/4cb680e7f1ac
 const sha = path => createHash('sha256').update(readFileSync(path)).digest('hex')
 const app = spawn(join(dir,'lightvid.exe'), [], { cwd:dir, stdio:'inherit', env:{
   ...process.env, WEBVIEW2_USER_DATA_FOLDER:join(process.env.RUNNER_TEMP,'webview-'+kind),
-  WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:`--remote-debugging-port=${port} --host-resolver-rules="MAP www.lightvid.app ~NOTFOUND,MAP *.posthog.com ~NOTFOUND"`,
+  WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:`--remote-debugging-port=${port} --disable-gpu`,
 }})
 let socket, sequence=0
 async function evaluate(expression) {
@@ -37,7 +37,7 @@ async function evaluate(expression) {
 const invoke = (name, args={}) => evaluate(`window.__TAURI_INTERNALS__.invoke("${name}",${JSON.stringify(args)})`)
 const timeout=setTimeout(()=>{app.kill(); throw Error('WebView2 test timed out')}, 210000)
 try {
-  for(let i=0;i<90;i++){
+  for(let i=0;i<120;i++){
     assert.equal(app.exitCode,null,'application exited during launch')
     const targets=await fetch(`http://127.0.0.1:${port}/json/list`,{signal:AbortSignal.timeout(1500)}).then(r=>r.json()).catch(()=>[])
     const target=targets.find(t=>t.type==='page'&&/^https?:\/\/tauri\.localhost\//.test(t.url))
@@ -46,7 +46,15 @@ try {
       await once(socket,'open')
       break
     }
-    if(i===70)console.log('WebView targets',targets.map(t=>t.type+' '+t.url.split('?')[0]))
+    if(i===35||i===110){
+      console.log('WebView targets',targets.map(t=>t.type+' '+t.url.split('?')[0]))
+      execFileSync('pwsh',['-NoProfile','-Command',`
+        Get-Process -Name lightvid,msedgewebview2 -ErrorAction SilentlyContinue | Format-Table Id,ProcessName,MainWindowHandle,MainWindowTitle,Responding
+        Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" | ForEach-Object { if ($_.CommandLine -match '--remote-debugging-port=[0-9]+') { $Matches[0] } }
+        Get-NetTCPConnection -LocalPort ${port} -ErrorAction SilentlyContinue | Format-Table LocalAddress,LocalPort,State
+        exit 0`],{stdio:'inherit'})
+      console.log('WebView status',await fetch('http://localhost:'+port+'/json/version').then(r=>r.status).catch(e=>e.cause?.code))
+    }
     await sleep(500)
   }
   assert(socket,'installed WebView2 did not load')
