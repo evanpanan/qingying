@@ -50,3 +50,54 @@ jobs:
           LIGHTVID_RUNNER: ${{ runner.environment }}
         shell: pwsh
         run: ./video-compressor/scripts/test-windows-installers.ps1 -Kind ${{ matrix.installer }}
+  publish:
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release(windows): ')
+    needs: acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: video-compressor/scripts/windows-release.json
+          sparse-checkout-cone-mode: false
+      - name: Attach only approved installers to the matching published version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pin=video-compressor/scripts/windows-release.json
+          v=$(jq -er .version "$pin")
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          gh release view "v$v" --json isDraft,isPrerelease | jq -e '.isDraft == false and .isPrerelease == false'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$(jq -er .artifact "$pin")/zip" > installers.zip
+          echo "$(jq -er .archiveSha256 "$pin")  installers.zip" | sha256sum -c -
+          python3 - "$v" <<'PYTHON'
+          import shutil, sys, zipfile
+          with zipfile.ZipFile('installers.zip') as z:
+              for ext, suffix in [('exe', '-setup.exe'), ('msi', '.msi')]:
+                  entry, = [p for p in z.namelist() if p.endswith('.'+ext)]
+                  with z.open(entry) as src, open('LightVid_'+sys.argv[1]+'_x64'+suffix, 'xb') as out:
+                      shutil.copyfileobj(src,out)
+          PYTHON
+          files=()
+          assets=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$v")
+          for name in "LightVid_${v}_x64-setup.exe" "LightVid_${v}_x64.msi"; do
+            digest=$(jq -er --arg ext "${name##*.}" '.approved[$ext]' "$pin")
+            echo "$digest  $name" | sha256sum -c -
+            if jq -e --arg name "$name" 'any(.assets[]; .name==$name)' <<< "$assets"; then
+              jq -e --arg name "$name" --arg digest "sha256:$digest" 'any(.assets[]; .name==$name and .state=="uploaded" and .digest==$digest)' <<< "$assets"
+            else
+              files+=("$name")
+            fi
+          done
+          if (( ${#files[@]} )); then gh release upload "v$v" "${files[@]}"; fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$v" | jq -e --slurpfile pin "$pin" '
+            .assets | map(select(.state=="uploaded")) | map({key:.name,value:.digest}) | from_entries |
+            .["LightVid_"+$pin[0].version+"_x64-setup.exe"] == ("sha256:"+$pin[0].approved.exe) and
+            .["LightVid_"+$pin[0].version+"_x64.msi"] == ("sha256:"+$pin[0].approved.msi)'
