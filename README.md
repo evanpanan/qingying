@@ -38,7 +38,11 @@
 
 当前已验证桌面发行版为 **1.31.0**。安装包及更新记录以 [GitHub Releases](https://github.com/evanpanan/qingying/releases) 为准；源码中的候选版本不代表已经发布。
 
-应用内更新校验独立更新签名，安装需用户确认。当前 macOS 应用使用临时签名，尚未通过 Apple 公证；Windows 与 Intel Mac 安装包尚未验证发布。
+Windows x64 **1.31.0** · [EXE 安装包](https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_x64-setup.exe) · [MSI 安装包](https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_x64.msi)
+
+Windows 任选一种安装包即可。当前版本没有 Authenticode 签名，系统可能显示“未知发布者”。请从上方官方链接下载，更新需手动安装。音色工作室仅支持 Apple Silicon Mac。
+
+macOS 应用内更新校验独立更新签名，安装需用户确认。应用使用临时签名，尚未通过 Apple 公证。Intel Mac 暂无已验证安装包。
 
 平台覆盖不代表每条视频都可下载。登录、地区、风控、链接失效及 DRM 等条件仍会限制使用。仅下载自有或获授权内容；压缩和修补不保证无损或固定效果。
 

@@ -71,11 +71,14 @@ for(const native of [false,true])test(`${native?'Mac':'web'} production send rec
   const fire=(href:string,isTrusted=true)=>click?.({isTrusted,target:{closest:()=>({href})}})
   const pkg=base+'LightVid_1.31.0_aarch64.pkg'
   fire(pkg,false);fire(pkg.replace('github.com','example.org'));fire(base+'latest.json')
-  fire(pkg+'?ignored=private');fire(base+'_1.31.0_aarch64.dmg');await flush()
+  fire(pkg+'?ignored=private');fire(base+'_1.31.0_aarch64.dmg')
+  fire(base+'LightVid_1.31.0_x64-setup.exe');fire(base+'LightVid_1.31.0_x64.msi')
+  fire(base+'LightVid_1.30.0_x64.msi');fire(base+'unknown.exe');await flush()
   stop();fire(pkg);await flush()
   const {feature:_,...common}=captures[0].properties
   assert.deepEqual(captures.slice(6).map(x=>[x.event,x.properties]),[
    ['桌面版下载点击',{...common,format:'pkg'}],['桌面版下载点击',{...common,format:'dmg'}],
+   ['桌面版下载点击',{...common,format:'exe'}],['桌面版下载点击',{...common,format:'msi'}],
   ])
  }
  const previous=captures.length

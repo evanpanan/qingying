@@ -1354,5 +1354,12 @@
   "5 MB 以内，先试 720p 标准": "Under 5 MB: start with 720p at Standard",
   "720p 搭配「标准」实测 3.28 MB。仍超限时可试 480p 和「高压缩」，同一测试片为 1.02 MB，细节损失更多。": "At 720p, Standard produced 3.28 MB. If your file is still too large, try 480p at High compression. Our clip dropped to 1.02 MB with less detail.",
   "为什么我的结果不同？": "Why is my file a different size?",
-  "这里用轻影网页版压缩了 30 秒的合成测试片（1080p、24 帧/秒、含音轨）。时长、运动和画面细节都会影响体积。超限时换设置，点「重新压缩」即可从原片再试。": "We used LightVid in a browser with a synthetic 30-second 1080p clip at 24 fps with audio. Duration, motion and detail all affect size. Change the settings and select Compress again to retry from the original."
+  "这里用轻影网页版压缩了 30 秒的合成测试片（1080p、24 帧/秒、含音轨）。时长、运动和画面细节都会影响体积。超限时换设置，点「重新压缩」即可从原片再试。": "We used LightVid in a browser with a synthetic 30-second 1080p clip at 24 fps with audio. Duration, motion and detail all affect size. Change the settings and select Compress again to retry from the original.",
+  "下载 DMG": "Download DMG",
+  "下载 MSI": "Download MSI",
+  "下载 Windows 安装版": "Download for Windows",
+  "Mac 版更新": "What’s new on Mac",
+  "桌面版适合大文件处理，支持 Windows x64 和 Apple Silicon Mac。网页语音与高清任务限 60 秒、200 MB。": "Desktop handles larger files on Windows x64 and Apple Silicon Macs. Web speech and enhancement tasks are limited to 60 seconds and 200 MB.",
+  "轻影支持免费视频下载、视频转文字、压缩、格式转换、英文配音和智能切片。支持网页版、Windows x64 和 Apple Silicon Mac。Mac 版还可在本机复刻授权音色并导出 WAV。": "LightVid offers free video downloads, transcription, compression, conversion, English dubbing and highlight clips on the web, Windows x64 and Apple Silicon Macs. Clone authorized voices and export WAV on Mac.",
+  "需要处理大文件时，下载 Windows 或 Mac 桌面版。": "For larger files, download LightVid for Windows or Mac."
 }

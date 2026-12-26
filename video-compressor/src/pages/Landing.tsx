@@ -1,6 +1,6 @@
 import {t,uiLabel,localizedPath} from '../i18n/core'
 import { useCallback, useState } from 'react';
-import { ArrowDown, ArrowUpRight, Monitor, X, Search, CodeXml } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, X, Search, CodeXml } from 'lucide-react';
 import DesktopTour from '../components/DesktopTour';
 import DownloadTool from '../components/DownloadTool';
 import ExperienceGallery from '../components/ExperienceGallery';
@@ -19,7 +19,7 @@ import { GuideCards } from '../seo/GuidePages';
 import { SeoLinks } from '../seo/SeoContent';
 const faq = [
     ['哪些网站可以下载？', '抖音、小红书、B站、YouTube 等公开作品，粘贴链接即可。'],
-    ['在线版与桌面版有什么不同？', '网页打开即用；桌面增加原生 AI 修复、大文件处理和应用内更新。网页语音与高清任务限 60 秒、200 MB。'],
+    ['在线版与桌面版有什么不同？', '桌面版适合大文件处理，支持 Windows x64 和 Apple Silicon Mac。网页语音与高清任务限 60 秒、200 MB。'],
     ['能同时下载多个视频吗？', '同时下载两个，其余自动排队。'],
     ['能转换成哪些格式？', 'MP4、MOV、MKV、WebM 和 MP3，原文件始终保留。'],
     ['能从链接提取文案吗？', '可以，在链接输入处点击“提取文案”，无需先保存视频。'],
@@ -58,7 +58,20 @@ export default function Landing({ onNavigate, compact = false, intent = 'downloa
       {!filtered.length && <p className="muted-note">{t("直接粘贴链接试试。")}</p>}
     </section>
     <NeedsGallery onNavigate={onNavigate}/>
-    {!isTauri() && <section className="desktop-section" id="desktop"><div><h2>{t("更大的文件，")}<br /><em>{t("更从容地处理。")}</em></h2><a className="primary-button" href="https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_aarch64.pkg" download><Monitor size={18}/>{t("下载 macOS 安装版")}<ArrowDown size={17}/></a><a className="desktop-dmg-alternative" href="https://github.com/evanpanan/qingying/releases/download/v1.31.0/_1.31.0_aarch64.dmg" download>{t("使用 DMG 拖拽安装 ↗")}</a><p className="muted-note">{t("Apple Silicon · 安装包约 394 MB · v1.31.0 · 更新：")}<time dateTime="2026-12-24">2026-12-24</time></p><section className="release-summary"><h3>{t("本次更新")}</h3><ol>{release.items.map(item => <li key={item}>{uiLabel(item)}</li>)}</ol></section><a className="desktop-help-link" href="https://github.com/evanpanan/qingying#readme" target="_blank" rel="noopener noreferrer">{t("安装帮助")} ↗</a></div><DesktopTour /></section>}
+    {!isTauri() && <section className="desktop-section" id="desktop"><div><h2>{t("更大的文件，")}<br /><em>{t("更从容地处理。")}</em></h2>
+      <div className="platform-installers">
+        <div>
+          <a className="primary-button" href="https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_aarch64.pkg" download aria-label={t("下载 macOS 安装版")}><ArrowDown size={17}/>macOS</a>
+          <small>Apple Silicon · PKG</small>
+          <a className="installer-alt" href="https://github.com/evanpanan/qingying/releases/download/v1.31.0/_1.31.0_aarch64.dmg" download>{t("下载 DMG")}</a>
+        </div>
+        <div>
+          <a className="primary-button" href="https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_x64-setup.exe" download aria-label={t("下载 Windows 安装版")}><ArrowDown size={17}/>Windows</a>
+          <small>x64 · EXE</small>
+          <a className="installer-alt" href="https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_x64.msi" download>{t("下载 MSI")}</a>
+        </div>
+      </div>
+      <section className="release-summary"><h3>{t("Mac 版更新")} · v1.31.0 · <time dateTime="2026-12-24">2026-12-24</time></h3><ol>{release.items.map(item => <li key={item}>{uiLabel(item)}</li>)}</ol></section><a className="desktop-help-link" href="https://github.com/evanpanan/qingying#readme" target="_blank" rel="noopener noreferrer">{t("安装帮助")} ↗</a></div><DesktopTour /></section>}
     <section className="faq-section" aria-label={t("常见问题")}><div className="faq-heading"><h2>{t("常见问题")}</h2><a className="quiet-button" href={localizedPath('/guides')}>{t("使用指南")} →</a></div><div className="faq-grid">{faq.map(([question, answer]) => <article className="faq-item" key={question}><h3>{uiLabel(question)}</h3><p>{uiLabel(answer)}</p></article>)}</div></section>
     <GuideCards />
     <footer className="studio-footer" ref={footerRef} data-motion={footerActive ? 'running' : 'paused'}>

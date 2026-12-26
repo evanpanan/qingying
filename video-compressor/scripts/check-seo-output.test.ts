@@ -99,3 +99,18 @@ test('size guide, translation and transcript are linked without adding controls 
   }
  }}finally{setRenderLocale('zh')}
 })
+
+test('all localized desktop download sections link directly to both Mac and Windows installer formats',()=>{
+ const {version}=JSON.parse(readFileSync(new URL('./windows-release.json',import.meta.url),'utf8'))
+ for(const locale of locales){
+  const path=localizedPath('/',locale)
+  const html=read(path==='/'?'index.html':path.slice(1)+'/index.html')
+  const installers=html.split('id="desktop"')[1]?.split('class="release-summary"')[0]??''
+  const links=[...installers.matchAll(/href="(https:\/\/github.com\/evanpanan\/qingying\/releases\/download\/[^"]+)"/g)].map(x=>x[1])
+  assert.equal(links.length,4)
+  for(const name of ['LightVid_'+version+'_x64-setup.exe','LightVid_'+version+'_x64.msi']){
+   assert(links.includes('https://github.com/evanpanan/qingying/releases/download/v'+version+'/'+name))
+  }
+  assert(links.some(l=>l.endsWith('.dmg'))&&links.some(l=>l.endsWith('.pkg')))
+ }
+})

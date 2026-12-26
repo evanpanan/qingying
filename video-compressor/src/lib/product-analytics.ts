@@ -15,7 +15,7 @@ export function setUsageEnabled(enabled:boolean){
 const allowed=()=>typeof window!=='undefined'&&import.meta.env?.PROD&&(isTauri()||['www.lightvid.app','lightvid.app'].includes(location.hostname))&&usageEnabled()
 const analytics=createAnalyticsGate(allowed,()=>fetch('https://www.lightvid.app/api/analytics-config',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(4000)}))
 export async function initProductAnalytics(){await analytics.ready()}
-async function send(event:string,details:{feature?:Feature;outcome?:string;duration_ms?:number;format?:'pkg'|'dmg'}={}){
+async function send(event:string,details:{feature?:Feature;outcome?:string;duration_ms?:number;format?:'pkg'|'dmg'|'exe'|'msi'}={}){
  const timestamp=new Date().toISOString()
  const activeConfig=await analytics.ready()
  if(!activeConfig||!allowed())return
@@ -32,6 +32,14 @@ async function send(event:string,details:{feature?:Feature;outcome?:string;durat
 export const beginFeature=createUsageRecorder((value:UsageEvent)=>send(value.event,value))
 export async function measureFeature<T>(feature:Feature,work:()=>Promise<T>,signal?:AbortSignal):Promise<T>{const finish=beginFeature(feature);try{const result=await work();finish(signal?.aborted?'cancelled':'success');return result}catch(error){finish(signal?.aborted||error instanceof Error&&error.name==='AbortError'?'cancelled':'failed');throw error}}
 export function observeDesktopDownloadClicks(){
- const clicked=(event:MouseEvent)=>{if(!event.isTrusted)return;const link=(event.target as Element).closest?.('a[href]');if(!link)return;const url=new URL((link as HTMLAnchorElement).href);if(url.hostname!=='github.com'||!/^\/evanpanan\/qingying\/releases\/download\/v\d+\.\d+\.\d+\/(?:LightVid_\d+\.\d+\.\d+_aarch64\.pkg|_\d+\.\d+\.\d+_aarch64\.dmg)$/.test(url.pathname))return;send('桌面版下载点击',{format:url.pathname.endsWith('.pkg')?'pkg':'dmg'})}
+ const clicked=(event:MouseEvent)=>{
+  if(!event.isTrusted)return
+  const link=(event.target as Element).closest?.('a[href]') as HTMLAnchorElement|null
+  if(!link)return
+  const url=new URL(link.href)
+  if(url.origin!=='https://github.com')return
+  const match=/^\/evanpanan\/qingying\/releases\/download\/v(\d+\.\d+\.\d+)\/(?:LightVid_\1_aarch64\.pkg|_\1_aarch64\.dmg|LightVid_\1_x64-setup\.exe|LightVid_\1_x64\.msi)$/.exec(url.pathname)
+  if(match)send('桌面版下载点击',{format:url.pathname.endsWith('.pkg')?'pkg':url.pathname.endsWith('.dmg')?'dmg':url.pathname.endsWith('.exe')?'exe':'msi'})
+ }
  document.addEventListener('click',clicked);return()=>document.removeEventListener('click',clicked)
 }
