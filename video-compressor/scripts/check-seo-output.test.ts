@@ -67,3 +67,35 @@ test('published localized AI facts and guide links match llms.txt',async()=>{
   assert(html(path).includes('href="'+localizedPath('/#desktop')+'"'))
  }}finally{setRenderLocale('zh')}
 })
+
+test('size guide, translation and transcript are linked without adding controls to the tools',()=>{
+ const sizePath='/guides/compress-video-to-mb'
+ const size=guides.find(g=>g.path===sizePath)!
+ try{for(const locale of locales){
+  setRenderLocale(locale)
+  const html=(path:string)=>read(localizedPath(path).slice(1)+'/index.html')
+  const link=(from:string,to:string)=>html(from).includes('href="'+localizedPath(to)+'"')
+  const index=read((locale==='zh'?'':locale+'/')+'llms.txt')
+  for(const path of ['/guides','/guides/compress-video','/guides/compress-video-for-wechat']){
+   assert(link(path,sizePath),path)
+  }
+  for(const path of ['/video-compressor','/video-converter'])assert(!link(path,sizePath))
+  assert(link(sizePath,'/video-compressor'))
+  assert(link('/guides/video-to-text','/guides/video-translation'))
+  assert(link('/guides/remove-video-subtitles','/guides/video-translation'))
+  assert(link('/guides/video-translation','/guides/voice-cloning'))
+  assert(link('/guides/video-to-text','/guides/ai-video-clips'))
+  assert(index.includes(SITE_URL+localizedPath(size.path)+'): '+t(size.summary)))
+  for(const key of [size.heading,size.title,size.description,size.summary,...size.sections.flatMap(s=>[s.heading,...s.paragraphs])]){
+   if(locale!=='zh')assert.notEqual(t(key),key)
+   assert(html(sizePath).includes(escape(t(key))))
+  }
+  for(const path of ['/video-compressor','/video-to-text']){
+   const schema=JSON.parse(/id="page-schema">([\s\S]*?)<\/script>/.exec(html(path))![1])
+   assert.equal(schema.about['@type'],'WebApplication')
+   assert.equal(schema.about.url,SITE_URL+localizedPath(path))
+   assert.equal(schema.about.inLanguage,languageTag(locale))
+   assert(!schema.about.aggregateRating&&!schema.about.review)
+  }
+ }}finally{setRenderLocale('zh')}
+})

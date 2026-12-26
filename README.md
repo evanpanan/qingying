@@ -11,15 +11,17 @@
 | 工具 | 能做什么 |
 | --- | --- |
 | 视频下载 | 粘贴视频链接或分享文案，保存视频、音频与图集；支持 MP3、下载队列和失败重试 |
-| 提取文案 | 链接或本地视频识别人声，可编辑、复制和导出 TXT；有真实时间轴时支持 SRT |
+| [提取文案](https://www.lightvid.app/video-to-text) | 链接或本地视频识别人声，可编辑、复制和导出 TXT；有真实时间轴时支持 SRT |
 | 画面修复 | 多区域、分时修补，预览与导出；提供高清增强、字幕及配音处理 |
 | 格式转换 | MP4、MOV、MKV、WebM、MP3，支持批量处理与音频提取 |
-| AI 创作 | 视频翻译、智能切片，Mac 版支持音色复刻和配音生成 |
-| 视频压缩 | 画质与分辨率预设，更换方案可从原视频重新压缩，显示实际输出大小 |
+| [AI 创作](https://www.lightvid.app/ai-studio) | [视频翻译](https://www.lightvid.app/guides/video-translation)、[智能切片](https://www.lightvid.app/guides/ai-video-clips)，Mac 版支持[音色复刻和配音生成](https://www.lightvid.app/guides/voice-cloning) |
+| [视频压缩](https://www.lightvid.app/video-compressor) | 更换画质和分辨率后从原视频重新压缩，显示实际输出大小。[5、10、20 MB 压缩实测](https://www.lightvid.app/guides/compress-video-to-mb) |
 
 转换和压缩在设备上进行。网页文案提取优先读取同语言字幕，否则仅音频发送至 DeepSeek 云端识别；密钥保留在服务器。下载需要联网，网页解析与媒体传输可能经过轻影服务；桌面文案提取仍在本机完成。
 
 来自 CheeseCool 的视频链接可带入下载工具，确认后再解析；不会自动开始下载。
+
+[Reduce video file size online](https://www.lightvid.app/en/video-compressor) · [Chinese to English dubbing](https://www.lightvid.app/en/guides/video-translation) · [中国語動画の英語吹き替え](https://www.lightvid.app/ja/guides/video-translation)
 
 ## 网页与桌面
 

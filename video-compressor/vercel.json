@@ -1287,6 +1287,72 @@
       ],
       "destination": "https://www.lightvid.app/ja/guides/voice-cloning",
       "permanent": true
+    },
+    {
+      "source": "/en/guides/compress-video-to-mb",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/compress-video-to-mb",
+      "permanent": true
+    },
+    {
+      "source": "/en/guides/compress-video-to-mb",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/en/guides/compress-video-to-mb",
+      "permanent": true
+    },
+    {
+      "source": "/guides/compress-video-to-mb",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/compress-video-to-mb",
+      "permanent": true
+    },
+    {
+      "source": "/guides/compress-video-to-mb",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/guides/compress-video-to-mb",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/compress-video-to-mb",
+      "has": [
+        {
+          "type": "host",
+          "value": "lightvid.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/compress-video-to-mb",
+      "permanent": true
+    },
+    {
+      "source": "/ja/guides/compress-video-to-mb",
+      "has": [
+        {
+          "type": "host",
+          "value": "qingying-rosy.vercel.app"
+        }
+      ],
+      "destination": "https://www.lightvid.app/ja/guides/compress-video-to-mb",
+      "permanent": true
     }
   ]
 }

@@ -6,18 +6,18 @@ export const guides=[
  {heading:'安卓：查看分享菜单或下载目录',paragraphs:['安卓手机的浏览器和相册应用差异较大。准备好视频后，使用系统提供的保存或分享选项；如果浏览器走的是文件下载，先到“下载”或文件管理应用中查找。','下载到文件不代表相册会立刻显示。可以用本机相册或文件管理器打开视频，确认是否支持导入、移动或保存到相册。轻影网页无法静默写入手机相册。']},
  {heading:'没有保存选项，或者视频打不开',paragraphs:['可以先用系统浏览器重新打开轻影，避免内置浏览器功能受限。确认下载已经完成，并检查手机剩余空间。取消分享不会自动完成保存，可以回到轻影重新点击。','某些视频编码无法被手机相册识别。可在电脑上使用轻影转换为 MP4，再传到手机；MP4 是容器格式，实际兼容性也取决于视频和音频编码。请只保存你拥有或获授权的作品。']}
  ],related:['/guides/video-to-text','/guides/compress-video','/guides/mov-to-mp4']},
- {path:'/guides/video-to-text',title:'视频怎么提取文字？链接与本地视频转文案教程 - 轻影',description:'通过视频链接或本地文件提取口播文字，了解语言选择、TXT 与 SRT 导出，以及识别慢、没有语音和文字不准确时的处理方法。',heading:'视频怎么提取文字？从链接或本地文件开始。',summary:'提取视频里说出的内容，复制成文案，或导出带时间的字幕。',tool:'/video-to-text',action:'开始提取文案',updatedAt:'2026-11-30',sections:[
- {heading:'视频链接：不用先手动下载',paragraphs:['复制视频分享链接或完整分享文案，打开轻影的视频提取文案页面，粘贴后选择视频中实际说话的语言，点击“提取文案”。','轻影先解析作品、获取媒体内容，再识别语音。它不是直接读取分享标题，也不是把画面里出现的文字做截图识别。没有人声的视频可能无法生成文案。']},
- {heading:'本地视频：从文件开始',paragraphs:['已有视频文件时，点击工具中的“本地视频提取／最近文案”，选择文件后开始识别。无需先上传到某个视频平台，也不必为文件生成分享链接。','网页语音任务限 60 秒、200 MB。更长的视频请使用 Mac 桌面版。首次使用需要下载语音模型，后续可复用缓存；不要因为首次准备时间较长而反复重启任务。']},
- {heading:'复制文案，还是导出字幕？',paragraphs:['识别结果会逐段出现。需要一整篇口播稿时，复制文字或导出 TXT；需要保留每句话对应的时间时，导出 SRT。SRT 是字幕文件，并不会自动把字幕烧录进视频画面。','识别结果可以编辑。发布之前建议对照原视频检查人名、数字、英文缩写和专业词语，背景音乐、多人同时说话或含糊的发音都可能影响准确度。']},
+ {path:'/guides/video-to-text',title:'视频怎么提取文字？链接与本地视频转文案教程 - 轻影',description:'通过视频链接或本地文件提取口播文字，了解语言选择、TXT 与 SRT 导出，以及识别慢、没有语音和文字不准确时的处理方法。',heading:'视频怎么提取文字？从链接或本地文件开始。',summary:'提取视频里说出的内容，复制成文案，或导出带时间的字幕。',tool:'/video-to-text',action:'开始提取文案',updatedAt:'2026-12-27',sections:[
+ {heading:'视频链接：不用先手动下载',paragraphs:['复制视频分享链接或完整分享文案，打开轻影的视频提取文案页面，粘贴后选择视频中实际说话的语言，点击“提取文案”。','轻影优先读取原语言字幕，没有可用字幕时再识别语音。网页识别会将音频发送至轻影和 DeepSeek。']},
+ {heading:'本地视频：从文件开始',paragraphs:['已有视频文件时，点击工具中的“本地视频提取／最近文案”，选择文件后开始识别。无需先上传到某个视频平台，也不必为文件生成分享链接。','网页语音识别限 60 秒、200 MB。长视频可用 Mac 版在本机识别，语音模型首次使用时下载。']},
+ {heading:'复制文案，还是导出字幕？',paragraphs:['整篇文案可复制或导出 TXT。有时间戳时，可导出独立的 SRT 字幕文件。','识别结果可以编辑。发布之前建议对照原视频检查人名、数字、英文缩写和专业词语，背景音乐、多人同时说话或含糊的发音都可能影响准确度。']},
  {heading:'识别慢或失败时，先判断停在哪一步',paragraphs:['“读取视频”主要受平台访问和网络影响；“准备模型”通常发生在首次使用；“识别语音”则与视频长度和设备性能有关。桌面版适合持续处理较长视频。','如果链接无法解析，确认作品公开可访问，或使用你已有且获授权的本地文件。若识别文字不对，先检查语音语言选择；提取文案的语言选择用于识别原话，不是把中文翻译成英文。']}
- ],related:['/guides/save-video-on-phone','/guides/compress-video','/guides/remove-video-subtitles']},
+ ],related:['/guides/video-translation','/guides/ai-video-clips','/guides/remove-video-subtitles']},
  {path:'/guides/compress-video',title:'视频太大怎么压缩？画质、分辨率与格式选择指南 - 轻影',description:'视频压缩怎么选画质和分辨率？用轻影生成更小的视频副本，了解为什么压缩后体积可能变大、转换 MP4 与压缩的区别，以及如何保留原文件。',heading:'视频太大怎么压缩，同时尽量保留画质？',summary:'先用默认设置试一段，再根据分享用途调整画质和分辨率。',tool:'/video-compressor',action:'打开视频压缩',updatedAt:'2026-11-30',sections:[
  {heading:'从默认设置开始',paragraphs:['打开轻影的视频压缩工具，选择本地视频，先保留原分辨率，使用默认压缩设置生成副本。完成后比较文件大小，并观看文字、人物和运动画面。','原文件会保留，可以尝试不同设置后选择合适的一份。压缩不会保证固定缩小百分比，原视频的编码、码率、长度和画面内容都会影响结果。']},
  {heading:'画质和分辨率怎么选？',paragraphs:['画质设置决定压缩的取舍。更强的压缩通常体积更小，但细节也更容易丢失。画面中有小字、产品细节或快速运动时，先使用较温和的设置。','只需在手机上观看和分享时，可以尝试降低分辨率；需要后续剪辑或保留细节时，优先保留原分辨率。反复压缩同一份成品会继续损失细节，建议每次都从原文件开始。']},
  {heading:'为什么压缩后可能没有变小？',paragraphs:['原视频可能已经压得很小，或采用了压缩效率较高的编码。重新编码成另一种格式，即使画质没有提升，体积也可能增加。','这时不要只看设置名称，应该比较实际结果。可以尝试更强的压缩或更低的分辨率；如果画质损失已经明显，保留原文件可能更合适。轻影不会把“压缩”解释成无损恢复细节。']},
  {heading:'转换 MP4 和压缩视频是两件事',paragraphs:['转换格式主要解决播放、导入或音频提取问题；压缩主要解决文件体积问题。把 MOV 改成 MP4 不代表文件一定会变小，也不应该只修改文件扩展名。','想提高兼容性时打开格式转换工具；想减小体积时使用视频压缩。网页在你的设备中处理，适合先试用；大文件或持续批量任务可使用 Mac 桌面版，避免手机浏览器的内存和后台运行限制。']}
- ],related:['/guides/compress-video-for-wechat','/guides/save-video-on-phone','/guides/mov-to-mp4']},
+ ],related:['/guides/compress-video-to-mb','/guides/compress-video-for-wechat','/guides/mov-to-mp4']},
 {
   "path": "/guides/mov-to-mp4",
   "title": "MOV 转 MP4｜在线转换与 Mac 操作指南 - 轻影",
@@ -136,8 +136,8 @@ export const guides=[
     }
   ],
   "related": [
-    "/guides/video-to-text",
-    "/guides/mov-to-mp4"
+    "/guides/video-translation",
+    "/guides/video-to-text"
   ]
 },
 {
@@ -149,12 +149,12 @@ export const guides=[
   "tool": "/ai-studio",
   "actionPath": "/ai-studio?mode=language",
   "action": "视频翻译",
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "sections": [
     {
       "heading": "现在支持什么语言？",
       "paragraphs": [
-        "目前支持中文转英文配音，无需准备英文稿。暂不支持口型同步。"
+        "轻影把中文语音翻译成英文配音。只想保留中文原话，可用「视频提取文案」导出文字。视频翻译不做口型同步。"
       ]
     },
     {
@@ -185,7 +185,7 @@ export const guides=[
   "related": [
     "/guides/ai-video-clips",
     "/guides/voice-cloning",
-    "/guides/remove-video-subtitles"
+    "/guides/video-to-text"
   ]
 },
 {
@@ -239,12 +239,12 @@ export const guides=[
   "tool": "/ai-studio",
   "actionPath": "/ai-studio?mode=clip",
   "action": "智能切片",
-  "updatedAt": "2026-12-06",
+  "updatedAt": "2026-12-27",
   "sections": [
     {
       "heading": "智能切片会做什么？",
       "paragraphs": [
-        "智能切片根据视频语音的真实时间位置，选择最多三个互不重叠的连续片段，默认每条不超过 60 秒，并先生成第一条。它不是重新编写解说，也不要求你提出观点、选择时间点或编辑时间轴。"
+        "轻影按语音时间戳选出最多三个互不重叠的片段，先生成第一条。每条默认不超过 60 秒，保留原声，不加字幕。"
       ]
     },
     {
@@ -308,9 +308,51 @@ export const guides=[
     }
   ],
   "related": [
+    "/guides/compress-video-to-mb",
     "/guides/compress-video",
-    "/guides/mov-to-mp4",
     "/guides/save-video-on-phone"
+  ]
+},
+{
+  "path": "/guides/compress-video-to-mb",
+  "title": "怎么把视频压缩到 5 MB、10 MB 或 20 MB 以内？实测对比 - 轻影",
+  "description": "用同一段 30 秒视频实测四组压缩设置，比较原分辨率、720p 和 480p 的文件大小。按发送上限选择画质，超出时从原视频重新压缩。",
+  "heading": "视频要压到 5 MB、10 MB 或 20 MB，怎么选？",
+  "summary": "轻影按画质压缩，不能指定精确大小。以下是同一段 30 秒视频的实测结果。",
+  "tool": "/video-compressor",
+  "guideOnly": true,
+  "action": "打开视频压缩",
+  "updatedAt": "2026-12-27",
+  "sections": [
+    {
+      "heading": "20 MB 以内，先保留原分辨率",
+      "paragraphs": [
+        "在「视频压缩」中添加视频，选择「标准」和原始分辨率。测试片从 28.58 MB 压到 11.85 MB，保留了 1080p。"
+      ]
+    },
+    {
+      "heading": "10 MB 以内，试试 720p 高质量",
+      "paragraphs": [
+        "选择「高质量」和 720p，实测 6.01 MB。预览时留意字幕和小字能否看清。"
+      ]
+    },
+    {
+      "heading": "5 MB 以内，先试 720p 标准",
+      "paragraphs": [
+        "720p 搭配「标准」实测 3.28 MB。仍超限时可试 480p 和「高压缩」，同一测试片为 1.02 MB，细节损失更多。"
+      ]
+    },
+    {
+      "heading": "为什么我的结果不同？",
+      "paragraphs": [
+        "这里用轻影网页版压缩了 30 秒的合成测试片（1080p、24 帧/秒、含音轨）。时长、运动和画面细节都会影响体积。超限时换设置，点「重新压缩」即可从原片再试。"
+      ]
+    }
+  ],
+  "related": [
+    "/guides/compress-video",
+    "/guides/compress-video-for-wechat",
+    "/guides/ai-video-clips"
   ]
 }
 ] as const

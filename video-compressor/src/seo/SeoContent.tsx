@@ -11,7 +11,7 @@ export function ToolIntro({ route }: {
 export function ToolHelp({ route }: {
     route: SeoRoute;
 }) {
-    const related=guides.filter(guide => guide.tool === route.path || (route.path === '/video-converter' && guide.tool === '/video-compressor'));
+    const related=guides.filter(guide => !('guideOnly' in guide) && (guide.tool === route.path || (route.path === '/video-converter' && guide.tool === '/video-compressor')));
     return <section className="seo-help seo-tool-help" aria-label={t("使用指南")}>
         <p>{t(route.summary)}</p>
         {route.path==='/ai-studio'&&<dl className="seo-creation-facts">{creationFacts.map(f=><div key={f.label}><dt>{t(f.label)}</dt><dd>{t(f.value)}</dd></div>)}</dl>}<ol>{route.steps.map(step => <li key={step}>{t(step)}</li>)}</ol>

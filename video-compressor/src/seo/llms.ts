@@ -13,7 +13,7 @@ export function llmsIndex(){
   '## '+t('轻影功能'),
   seoRoutes.map(r=>link(r.label,r.path)+(r.path==='/'?'':': '+t(r.description))).join('\n'),
   '## '+t('使用指南'),
-  guides.map(g=>link(g.heading,g.path)).join('\n'),
+  guides.map(g=>link(g.heading,g.path)+': '+t(g.summary)).join('\n'),
   link('隐私说明','/privacy'),
  ].join('\n\n')+'\n'
 }
