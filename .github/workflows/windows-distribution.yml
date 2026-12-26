@@ -14,7 +14,11 @@ permissions:
 jobs:
   acceptance:
     runs-on: windows-latest
-    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        installer: [exe, msi]
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,8 +44,9 @@ jobs:
             (.workflow_run.id|tostring) == $run and .name == "LightVid-Windows-x64" and .expired == false'
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > installers.zip
           echo "$(jq -r .archiveSha256 "$pin")  installers.zip" | sha256sum -c -
-      - name: Install, run media checks and uninstall both packages
+      - name: Install, check WebView2 and media tools, then uninstall
+        timeout-minutes: 6
         env:
           LIGHTVID_RUNNER: ${{ runner.environment }}
         shell: pwsh
-        run: ./video-compressor/scripts/test-windows-installers.ps1
+        run: ./video-compressor/scripts/test-windows-installers.ps1 -Kind ${{ matrix.installer }}
