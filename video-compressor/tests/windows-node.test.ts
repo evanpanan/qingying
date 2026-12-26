@@ -37,3 +37,12 @@ test('Windows checks the Node license before building both installers', () => {
   assert.match(workflow, /node scripts\/prepare-windows-node\.mjs\s+if \(\$LASTEXITCODE -ne 0\)[\s\S]+tauri:build -- --bundles nsis,msi/)
   assert.doesNotMatch(workflow, /nodejs\.org\/dist\/.*LICENSE/)
 })
+
+test('Windows MSI supports the Chinese product name and both installers are required before upload', () => {
+  const config = JSON.parse(readFileSync(new URL('../src-tauri/tauri.windows.conf.json', import.meta.url), 'utf8'))
+  assert.equal(config.bundle.windows.wix.language, 'zh-CN')
+  const workflow = readFileSync(new URL('../../.github/workflows/desktop-windows.yml', import.meta.url), 'utf8')
+  const checks = workflow.split('      - uses: actions/upload-artifact@v4')[0]
+  assert(checks.includes("'nsis/*.exe', 'msi/*.msi'"))
+  assert(checks.includes('$files[0].Length -eq 0'))
+})
