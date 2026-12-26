@@ -1,0 +1,47 @@
+name: Windows installer acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/windows-distribution.yml
+      - video-compressor/scripts/windows-release.json
+      - video-compressor/scripts/test-windows-installers.ps1
+      - video-compressor/scripts/test-windows-app.mjs
+permissions:
+  contents: read
+  actions: read
+jobs:
+  acceptance:
+    runs-on: windows-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: video-compressor/scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+      - name: Check origin and download exact build
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pin=video-compressor/scripts/windows-release.json
+          run=$(jq -r .run "$pin")
+          artifact=$(jq -r .artifact "$pin")
+          sha=$(jq -r .source "$pin")
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$sha" '
+            .head_sha == $sha and .head_branch == "main" and .event == "push" and
+            .conclusion == "success" and .path == ".github/workflows/desktop-windows.yml"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact" | jq -e --arg run "$run" '
+            (.workflow_run.id|tostring) == $run and .name == "LightVid-Windows-x64" and .expired == false'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > installers.zip
+          echo "$(jq -r .archiveSha256 "$pin")  installers.zip" | sha256sum -c -
+      - name: Install, run media checks and uninstall both packages
+        env:
+          LIGHTVID_RUNNER: ${{ runner.environment }}
+        shell: pwsh
+        run: ./video-compressor/scripts/test-windows-installers.ps1
