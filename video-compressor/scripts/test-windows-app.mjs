@@ -9,6 +9,10 @@ import assert from 'node:assert/strict'
 assert.equal(process.env.LIGHTVID_RUNNER, 'github-hosted')
 assert.equal(process.platform, 'win32')
 const [dir, kind] = process.argv.slice(2)
+const app = readFileSync(process.argv[4])
+const marker = kind === 'exe' ? 'NSS' : 'MSI'
+assert(app.includes('__TAURI_BUNDLE_TYPE_VAR_'+marker) && !app.includes('__TAURI_BUNDLE_TYPE_VAR_UNK'), 'Missing Tauri installer type')
+console.log('Installer type',marker)
 const promo = 'https://raw.githubusercontent.com/evanpanan/qingying/4cb680e7f1ac58dd0c20b73831fc54e91098fd31/promo-video/out/qingying-promo-nobgm.mp4'
 const digest = '182bf8cb6d48127a4a1c497d87ad158cfd05ac1d4d0f1bd2af5cd2f95f6d3649'
 const sha = path => createHash('sha256').update(readFileSync(path)).digest('hex')

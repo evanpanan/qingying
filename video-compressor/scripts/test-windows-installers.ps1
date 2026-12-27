@@ -49,7 +49,7 @@ try {
     $web = Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe' AND ParentProcessId = $($app.Id)"
     if (!$web -or !$app.MainWindowHandle -or !$app.Responding -or $app.MainWindowTitle -notmatch '^(LightVid|轻影)$') { throw 'WebView2 window failed to start' }
     Write-Host "$kind responsive WebView2: $($app.MainWindowTitle)"
-    node "$PSScriptRoot/test-windows-app.mjs" $target $kind
+    node "$PSScriptRoot/test-windows-app.mjs" $target $kind $exe.FullName
     if ($LASTEXITCODE -ne 0) { throw "$kind media checks failed" }
     $app.Refresh()
     if ($app.HasExited -or !$app.Responding -or !$app.CloseMainWindow() -or !$app.WaitForExit(15000)) { throw 'Application failed to close normally' }

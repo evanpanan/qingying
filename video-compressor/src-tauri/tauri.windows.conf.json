@@ -5,5 +5,13 @@
         "language": "zh-CN"
       }
     }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://www.lightvid.app/api/update",
+        "https://github.com/evanpanan/qingying/releases/latest/download/latest-desktop.json"
+      ]
+    }
   }
 }

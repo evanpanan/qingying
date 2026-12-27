@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/windows-distribution.yml
       - video-compressor/scripts/windows-release.json
+      - video-compressor/scripts/windows-update.mjs
       - video-compressor/scripts/test-windows-installers.ps1
       - video-compressor/scripts/test-windows-app.mjs
 permissions:
@@ -63,8 +64,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          sparse-checkout: video-compressor/scripts/windows-release.json
+          sparse-checkout: |
+            /video-compressor/scripts/
+            video-compressor/src-tauri/tauri.conf.json
+            video-compressor/package.json
+            video-compressor/package-lock.json
           sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.24.0'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: video-compressor
       - name: Attach only approved installers to the matching published version
         env:
           GH_TOKEN: ${{ github.token }}
@@ -101,3 +111,43 @@ jobs:
             .assets | map(select(.state=="uploaded")) | map({key:.name,value:.digest}) | from_entries |
             .["LightVid_"+$pin[0].version+"_x64-setup.exe"] == ("sha256:"+$pin[0].approved.exe) and
             .["LightVid_"+$pin[0].version+"_x64.msi"] == ("sha256:"+$pin[0].approved.msi)'
+      - name: Read matching macOS release without replacing its assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v=$(jq -er .version video-compressor/scripts/windows-release.json)
+          gh release download "v$v" -p latest.json
+          jq -e --arg v "$v" '.version==$v' latest.json
+          gh release view "v$v" --json assets > assets.json
+          for sig in "LightVid_${v}_x64-setup.exe.sig" "LightVid_${v}_x64.msi.sig"; do
+            if jq -e --arg name "$sig" 'any(.assets[]; .name==$name)' assets.json > /dev/null; then
+              gh release download "v$v" -p "$sig"
+            fi
+          done
+          if jq -e 'any(.assets[]; .name=="latest-desktop.json")' assets.json > /dev/null; then
+            gh release download "v$v" -p latest-desktop.json
+            node video-compressor/scripts/windows-update.mjs
+            echo "ALREADY_SIGNED=yes" >> "$GITHUB_ENV"
+          fi
+      - name: Bind the approved installers to the app version and verify both signatures
+        if: env.ALREADY_SIGNED != 'yes'
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: node video-compressor/scripts/windows-update.mjs --sign
+      - name: Publish verified Windows signatures and combined update manifest last
+        if: env.ALREADY_SIGNED != 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          v=$(jq -er .version video-compressor/scripts/windows-release.json)
+          for sig in *.exe.sig *.msi.sig; do
+            if ! jq -e --arg name "$sig" 'any(.assets[]; .name==$name)' assets.json > /dev/null; then
+              gh release upload "v$v" "$sig"
+            fi
+          done
+          gh release upload "v$v" latest-desktop.json
+          gh release download "v$v" -p latest-desktop.json -D uploaded
+          cmp latest-desktop.json uploaded/latest-desktop.json
