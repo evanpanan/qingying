@@ -40,7 +40,7 @@
 
 Windows x64 **1.31.0** · [EXE 安装包](https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_x64-setup.exe) · [MSI 安装包](https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_x64.msi)
 
-Windows 任选一种安装包即可。当前版本没有 Authenticode 签名，系统可能显示“未知发布者”。从 1.31.0 起，轻影会自动检查新版，确认后下载并校验签名，再由你确认安装。EXE 和 MSI 分别沿用原安装方式。音色工作室仅支持 Apple Silicon Mac。
+Windows 任选一种安装包即可。当前版本没有 Authenticode 签名，系统可能显示“未知发布者”。从 1.31.0 起，轻影会自动检查新版，确认后下载并校验签名，再由你确认安装。EXE 和 MSI 分别沿用原安装方式。音色工作室仅支持 Apple Silicon Mac。 [安装包校验说明](video-compressor/docs/CODE-SIGNING.md)
 
 macOS 应用内更新校验独立更新签名，安装需用户确认。应用使用临时签名，尚未通过 Apple 公证。Intel Mac 暂无已验证安装包。
 

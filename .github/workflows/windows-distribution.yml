@@ -8,6 +8,8 @@ on:
       - video-compressor/scripts/windows-release.json
       - video-compressor/scripts/windows-update.mjs
       - video-compressor/scripts/test-windows-installers.ps1
+      - video-compressor/scripts/windows-package-policy.ps1
+      - video-compressor/scripts/test-windows-package-policy.ps1
       - video-compressor/scripts/test-windows-app.mjs
 permissions:
   contents: read
@@ -28,6 +30,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.24.0'
+      - name: Test installer verification rules
+        shell: pwsh
+        run: ./video-compressor/scripts/test-windows-package-policy.ps1
       - name: Check origin and download exact build
         shell: bash
         env:

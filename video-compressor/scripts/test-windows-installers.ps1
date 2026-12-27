@@ -11,7 +11,13 @@ $files = @(Get-ChildItem $dir -File -Recurse -Filter "*.$kind")
 if ($files.Count -ne 1 -or !$files[0].Name.Contains("_$($pin.version)_x64")) { throw "Unexpected $kind package" }
 $package = $files[0].FullName
 $hash = (Get-FileHash $package -Algorithm SHA256).Hash.ToLowerInvariant()
-Write-Host "$kind SHA256 $hash; bytes $($files[0].Length); signature $((Get-AuthenticodeSignature $package).Status)"
+. "$PSScriptRoot/windows-package-policy.ps1"
+$signature = Get-AuthenticodeSignature -LiteralPath $package
+$fingerprint = if ($signature.SignerCertificate) {
+  $signature.SignerCertificate.GetCertHashString([System.Security.Cryptography.HashAlgorithmName]::SHA256)
+}
+Write-Host "$kind SHA256 $hash; bytes $($files[0].Length); signature $($signature.Status)"
+Assert-LightVidPackage -ExpectedHash $pin.approved.$kind -ActualHash $hash -Policy $pin.authenticode -Status $signature.Status -Fingerprint $fingerprint
 $target = Join-Path $env:RUNNER_TEMP "LightVid-$kind"
 if ($kind -eq 'exe') {
   $setup = Start-Process $package -ArgumentList "/S /D=$target" -PassThru
