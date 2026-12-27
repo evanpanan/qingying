@@ -10,9 +10,16 @@
 - 网站与桌面支持中英日三语，语言切换保留输入和任务。
 - 当前已验证的 macOS Apple Silicon 发行版为 **1.31.0**。候选源码版本与已发布安装包分开核验。
 - 桌面文件清理管理安装包、下载与结果文件；新输出自动登记，旧文件可手动添加。[范围与清理行为](docs/FILE-MANAGEMENT.md)。
-- Windows x64 **1.31.0** · [EXE 安装包](https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_x64-setup.exe) · [MSI 安装包](https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_x64.msi)。安装包未签名，需手动更新。Intel Mac 暂无已验证安装包。
+- Windows x64 **1.31.0** · [EXE 安装包](https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_x64-setup.exe) · [MSI 安装包](https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_x64.msi)。自动检查更新，安装前校验 Tauri 签名并由用户确认。安装包暂未签署 Authenticode。Intel Mac 暂无已验证安装包。
 - Windows 验收使用 GitHub 托管的 Windows 虚拟机，核对构建来源与 SHA-256，检查安装、主窗口响应、随包引擎下载与转码、退出及卸载。详见[验收工作流](../.github/workflows/windows-distribution.yml)和[版本清单](scripts/windows-release.json)。
 - 网站使用真实页面预渲染、canonical / hreflang 和站点地图；搜索收录与流量须以搜索平台数据为准。
+
+## Windows 签名更新
+
+1. 先发布同版本 Mac 安装包和 `latest.json`。将 Windows 构建提交、运行编号、产物编号、压缩包和两个安装包的 SHA-256 固定到 `scripts/windows-release.json`。
+2. 在 main 推送以 `release(windows): ` 开头、触及验收工作流所列路径的提交。两种安装包分别通过验收后，工作流以 `TAURI_SIGNING_PRIVATE_KEY` 对已核对的文件和版本签名，并验证公钥、原文件名和版本。安装包、签名和 `latest-desktop.json` 按顺序发布。不要覆盖已发布的同名文件。
+3. `/api/update` 优先读取同一版本的联合清单。Windows 按 `windows-x86_64-nsis` 或 `windows-x86_64-msi` 选择安装包。联合清单尚不可用时，保留 Mac 原有的 `latest.json` 路径。
+4. 将实际接口响应保存为 `latest-desktop.json` 并与对应的两个原名安装包放到同一目录。设置 `LIGHTVID_WINDOWS_RELEASE` 为该目录，执行 `cargo test --manifest-path src-tauri/Cargo.toml --test windows_update -- --ignored`，通过 Tauri 验证升级、版本不匹配、篡改拒绝与同版不提示。测试不会运行安装包。
 
 ## Mac 本地音色（1.31.0）
 
