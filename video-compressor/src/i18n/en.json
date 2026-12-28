@@ -1329,7 +1329,8 @@
   "用本人或已获授权的声音朗读文字，试听后保存为 WAV。": "Turn text into a WAV file using your own voice or a voice you have permission to use.",
   "获取 Mac 版": "Get LightVid for Mac",
   "网页版能复刻声音吗？": "Can I clone a voice in the browser?",
-  "音色工作室仅限 Apple Silicon Mac，需 macOS 14 及以上。首次使用时下载模型，音色复刻约 1.76 GB，原创音色约 2.36 GB。": "Voice Studio runs only on Apple silicon Macs with macOS 14 or later. The first model download is about 1.76 GB for cloning or 2.36 GB for original voices.",
+  "音色工作室仅限 Apple Silicon Mac，需 macOS 14 及以上。首次下载复刻模型约 1.76 GB，内存 16 GB 及以上自动使用高精度版，约 3.15 GB。原创音色约 2.36 GB。": "Voice Studio requires an Apple silicon Mac with macOS 14 or later. The first download is about 1.76 GB for cloning, or 3.15 GB for the higher-precision model used on Macs with at least 16 GB of memory. Original voices use about 2.36 GB.",
+  "轻影会在前 30 秒内减弱配乐，选取 3–15 秒人声。建议使用单人、少配乐的录音。": "LightVid reduces background music and selects 3–15 seconds of speech from the first 30 seconds. A single speaker with little music works best.",
   "怎样从视频或录音提取音色？": "How do I use a video or recording?",
   "在「AI 创作」打开「音色工作室」，选择「从音视频提取」。选取文件并确认授权后，可用示例试听。没有录音时，可选三种原创音色。": "In AI Studio, open Voice Studio and choose the audio or video option. Select a file, confirm permission and preview the sample text. Without a recording, choose one of three presets.",
   "怎样把文字转成 WAV 配音？": "How do I export speech as WAV?",
@@ -1361,5 +1362,8 @@
   "Mac 版更新": "What’s new on Mac",
   "桌面版适合大文件处理，支持 Windows x64 和 Apple Silicon Mac。网页语音与高清任务限 60 秒、200 MB。": "Desktop handles larger files on Windows x64 and Apple Silicon Macs. Web speech and enhancement tasks are limited to 60 seconds and 200 MB.",
   "轻影支持免费视频下载、视频转文字、压缩、格式转换、英文配音和智能切片。支持网页版、Windows x64 和 Apple Silicon Mac。Mac 版还可在本机复刻授权音色并导出 WAV。": "LightVid offers free video downloads, transcription, compression, conversion, English dubbing and highlight clips on the web, Windows x64 and Apple Silicon Macs. Clone authorized voices and export WAV on Mac.",
-  "需要处理大文件时，下载 Windows 或 Mac 桌面版。": "For larger files, download LightVid for Windows or Mac."
+  "需要处理大文件时，下载 Windows 或 Mac 桌面版。": "For larger files, download LightVid for Windows or Mac.",
+  "音色复刻自动减弱配乐，优先选取清晰的人声片段。": "Voice cloning reduces background music and selects a clearer voice sample.",
+  "复刻配音时减轻刺耳的齿音和首尾杂音。": "Cloned speech has softer sibilants and smoother starts and ends.",
+  "内存 16 GB 及以上的 Mac 自动使用高精度模型，已有轻量模型时需再下载约 2.42 GB。": "Macs with 16 GB of memory or more use a higher-precision model. Upgrading from the smaller model downloads about 2.42 GB."
 }

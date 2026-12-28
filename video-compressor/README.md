@@ -8,7 +8,7 @@
 
 - 四个主工具：下载、修复、转换、压缩。文案提取位于下载流程中。
 - 网站与桌面支持中英日三语，语言切换保留输入和任务。
-- 当前已验证的 macOS Apple Silicon 发行版为 **1.31.0**。候选源码版本与已发布安装包分开核验。
+- 当前已验证的 macOS Apple Silicon 发行版为 **1.31.1**。候选源码版本与已发布安装包分开核验。
 - 桌面文件清理管理安装包、下载与结果文件；新输出自动登记，旧文件可手动添加。[范围与清理行为](docs/FILE-MANAGEMENT.md)。
 - Windows x64 **1.31.0** · [EXE 安装包](https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_x64-setup.exe) · [MSI 安装包](https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_x64.msi)。自动检查更新，安装前校验 Tauri 签名并由用户确认。安装包暂未签署 Authenticode。Intel Mac 暂无已验证安装包。 [安装包校验说明](docs/CODE-SIGNING.md)
 - Windows 验收使用 GitHub 托管的 Windows 虚拟机，核对构建来源与 SHA-256，检查安装、主窗口响应、随包引擎下载与转码、退出及卸载。详见[验收工作流](../.github/workflows/windows-distribution.yml)和[版本清单](scripts/windows-release.json)。
@@ -21,11 +21,12 @@
 3. `/api/update` 优先读取同一版本的联合清单。Windows 按 `windows-x86_64-nsis` 或 `windows-x86_64-msi` 选择安装包。联合清单尚不可用时，保留 Mac 原有的 `latest.json` 路径。
 4. 将实际接口响应保存为 `latest-desktop.json` 并与对应的两个原名安装包放到同一目录。设置 `LIGHTVID_WINDOWS_RELEASE` 为该目录，执行 `cargo test --manifest-path src-tauri/Cargo.toml --test windows_update -- --ignored`，通过 Tauri 验证升级、版本不匹配、篡改拒绝与同版不提示。测试不会运行安装包。
 
-## Mac 本地音色（1.31.0）
+## Mac 本地音色（1.31.1）
 
 Apple Silicon 和 macOS 14 起可用。AI 创作中的音色工作室支持授权样本复刻、三种原创音色和 WAV 导出。视频翻译默认配音不变，可选保留原音色。仅勾选保存后，才将参考录音片段或生成的样本及文字存入本机音色库。只使用本人或明确获授权的声音。
 
-- 首次下载复刻模型和组件约 1.76 GB，原创音色约 2.36 GB。已有另一模型时复用相同资源。识别与翻译使用原有独立模型缓存，首次使用另需下载。
+- 提取时在所选范围的前 30 秒内自动减弱配乐、选取 3–15 秒人声。已保存的样本保持原样。
+- 16 GB 及以上内存使用 1.7B 8 位复刻模型，首次约 3.15 GB，从 0.6B 版升级约 2.42 GB。其他设备使用轻量版，首次约 1.76 GB。原创音色约 2.36 GB。已有另一模型时复用相同资源。识别与翻译使用原有独立模型缓存，首次使用另需下载。
 - 模型在应用数据目录的 `voice-models/{clone,design}`，样本在 `voice-models/samples`。文件清理按模型独占空间提示可释放大小，删除模型保留样本，删除样本请使用音色工作室。
 - Mac 构建需 Swift 6.3+，通过 `node scripts/build-native-voice.mjs` 编译固定版本的本地引擎。模型不随包发布。下载清单在 `desktop-ai/voice-models.json`，MLX Metal 组件版本需与 Swift 包内 MLX 对齐。使用 `node --import tsx --test tests/local-voice.test.ts` 做离线回归。
 

@@ -61,9 +61,9 @@ export default function Landing({ onNavigate, compact = false, intent = 'downloa
     {!isTauri() && <section className="desktop-section" id="desktop"><div><h2>{t("更大的文件，")}<br /><em>{t("更从容地处理。")}</em></h2>
       <div className="platform-installers">
         <div>
-          <a className="primary-button" href="https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_aarch64.pkg" download aria-label={t("下载 macOS 安装版")}><ArrowDown size={17}/>macOS</a>
+          <a className="primary-button" href="https://github.com/evanpanan/qingying/releases/download/v1.31.1/LightVid_1.31.1_aarch64.pkg" download aria-label={t("下载 macOS 安装版")}><ArrowDown size={17}/>macOS</a>
           <small>Apple Silicon · PKG</small>
-          <a className="installer-alt" href="https://github.com/evanpanan/qingying/releases/download/v1.31.0/_1.31.0_aarch64.dmg" download>{t("下载 DMG")}</a>
+          <a className="installer-alt" href="https://github.com/evanpanan/qingying/releases/download/v1.31.1/_1.31.1_aarch64.dmg" download>{t("下载 DMG")}</a>
         </div>
         <div>
           <a className="primary-button" href="https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_x64-setup.exe" download aria-label={t("下载 Windows 安装版")}><ArrowDown size={17}/>Windows</a>
@@ -71,7 +71,7 @@ export default function Landing({ onNavigate, compact = false, intent = 'downloa
           <a className="installer-alt" href="https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_x64.msi" download>{t("下载 MSI")}</a>
         </div>
       </div>
-      <section className="release-summary"><h3>{t("Mac 版更新")} · v1.31.0 · <time dateTime="2026-12-24">2026-12-24</time></h3><ol>{release.items.map(item => <li key={item}>{uiLabel(item)}</li>)}</ol></section><a className="desktop-help-link" href="https://github.com/evanpanan/qingying#readme" target="_blank" rel="noopener noreferrer">{t("安装帮助")} ↗</a></div><DesktopTour /></section>}
+      <section className="release-summary"><h3>{t("Mac 版更新")} · v1.31.1 · <time dateTime="2026-12-28">2026-12-28</time></h3><ol>{release.items.map(item => <li key={item}>{uiLabel(item)}</li>)}</ol></section><a className="desktop-help-link" href="https://github.com/evanpanan/qingying#readme" target="_blank" rel="noopener noreferrer">{t("安装帮助")} ↗</a></div><DesktopTour /></section>}
     <section className="faq-section" aria-label={t("常见问题")}><div className="faq-heading"><h2>{t("常见问题")}</h2><a className="quiet-button" href={localizedPath('/guides')}>{t("使用指南")} →</a></div><div className="faq-grid">{faq.map(([question, answer]) => <article className="faq-item" key={question}><h3>{uiLabel(question)}</h3><p>{uiLabel(answer)}</p></article>)}</div></section>
     <GuideCards />
     <footer className="studio-footer" ref={footerRef} data-motion={footerActive ? 'running' : 'paused'}>

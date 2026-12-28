@@ -32,7 +32,7 @@ test('Mac voice guide is discoverable from AI Studio and translation, with no br
   for(const key of [voice.title,voice.summary,voice.heading,voice.description,voice.action,...content]){
    if(locale!=='zh')assert.notEqual(t(key),key)
   }
-  for(const term of ['1.76','2.36','WAV','300'])assert(content.map(key=>t(key)).join(' ').includes(term))
+  for(const term of ['1.76','3.15','2.36','WAV','300'])assert(content.map(key=>t(key)).join(' ').includes(term))
   const index=llmsIndex()
   assert(index.includes(macOnly[locale]))
   assert(index.includes(t(voice.heading)+']('+SITE_URL+localizedPath(voice.path)+')'))

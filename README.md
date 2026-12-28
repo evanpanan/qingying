@@ -36,7 +36,7 @@
 
 1.31.0 在 Mac 的「AI 创作」中加入音色工作室，可用本人或授权样本复刻音色、生成 WAV，并为中文视频生成保留音色的英文配音。需 Apple Silicon 和 macOS 14 或更新版本。模型按需下载，文件清理可单独移除，个人样本由用户选择是否保存到本机。
 
-当前已验证桌面发行版为 **1.31.0**。安装包及更新记录以 [GitHub Releases](https://github.com/evanpanan/qingying/releases) 为准；源码中的候选版本不代表已经发布。
+当前已验证 Mac 版为 **1.31.1**，支持自动减弱配乐和选取人声片段，内存至少 16 GB 时使用高精度复刻模型。安装包及更新记录以 [GitHub Releases](https://github.com/evanpanan/qingying/releases) 为准；源码中的候选版本不代表已经发布。
 
 Windows x64 **1.31.0** · [EXE 安装包](https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_x64-setup.exe) · [MSI 安装包](https://github.com/evanpanan/qingying/releases/download/v1.31.0/LightVid_1.31.0_x64.msi)
 
