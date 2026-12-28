@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto'
 import {mkdtemp,readFile,writeFile,stat,rm,mkdir,symlink} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {ensureModel,removeModel,models,modelStatus} from '../desktop-ai/voice-cache.mjs'
+import {ensureModel,removeModel,models,modelStatus,selectModels} from '../desktop-ai/voice-cache.mjs'
 import {voiceRequest} from '../desktop-ai/voice.mjs'
 import {languageKey,voicePack} from '../src/lib/local-voice'
 
@@ -83,4 +83,37 @@ test('voice variants cannot share a rendered video and manifests pin each file',
    assert(f.size>0&&!f.path.includes('..'))
   }
  }
+})
+
+test('upgrade is resumable and never runs an incomplete or corrupt fallback',async t=>{
+ const root=await fixture(t)
+ const legacy={url:'https://test.invalid/',files:[file('config.json','old'),file('model.safetensors','old-weights')]}
+ const clone={url:legacy.url,files:[file('config.json','new'),file('model.safetensors','new-hq-weights')]}
+ const catalog={clone,design:{files:[]}}
+ const folder=join(root,'clone')
+ await mkdir(folder)
+ await writeFile(join(folder,'model.safetensors'),'old-weights')
+ await writeFile(join(folder,'config.json'),'old')
+ const offline={catalog,legacy,fetcher:async(url:string)=>{
+  if(url.endsWith('config.json'))return new Response('new')
+  throw Error('offline')
+ }}
+ assert.equal(await ensureModel(root,'clone',undefined,offline),folder)
+ assert.equal(await readFile(join(folder,'config.json'),'utf8'),'old')
+ assert.equal(await readFile(join(folder,'model.safetensors'),'utf8'),'old-weights')
+ await writeFile(join(folder,'config.json'),'bad')
+ await assert.rejects(ensureModel(root,'clone',undefined,offline),/校验/)
+ await ensureModel(root,'clone',undefined,{catalog,legacy,fetcher:async(url:string)=>{
+  assert(url.endsWith('model.safetensors'))
+  return new Response('new-hq-weights')
+ }})
+ assert.equal(await readFile(join(folder,'config.json'),'utf8'),'new')
+ assert.equal((await modelStatus(root,catalog)).clone.remaining,0)
+})
+
+test('automatic model selection leaves voice design unchanged',()=>{
+ const light=selectModels(8*1024**3),high=selectModels(16*1024**3)
+ assert.match(light.clone.url,/0\.6B-Base-4bit/)
+ assert.match(high.clone.url,/1\.7B-Base-8bit/)
+ assert.equal(light.design,high.design)
 })

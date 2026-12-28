@@ -125,5 +125,6 @@ Their licenses and those of the Swift package dependencies are included in
 The MLX Metal library is extracted from Apple's version-pinned mlx-metal wheel.
 Qwen3-TTS model weights are downloaded separately at first use, under Apache-2.0:
 - https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-0.6B-Base-4bit
+- https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit
 - https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit
 - https://www.apache.org/licenses/LICENSE-2.0

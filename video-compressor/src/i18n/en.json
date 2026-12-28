@@ -1361,5 +1361,8 @@
   "Mac 版更新": "What’s new on Mac",
   "桌面版适合大文件处理，支持 Windows x64 和 Apple Silicon Mac。网页语音与高清任务限 60 秒、200 MB。": "Desktop handles larger files on Windows x64 and Apple Silicon Macs. Web speech and enhancement tasks are limited to 60 seconds and 200 MB.",
   "轻影支持免费视频下载、视频转文字、压缩、格式转换、英文配音和智能切片。支持网页版、Windows x64 和 Apple Silicon Mac。Mac 版还可在本机复刻授权音色并导出 WAV。": "LightVid offers free video downloads, transcription, compression, conversion, English dubbing and highlight clips on the web, Windows x64 and Apple Silicon Macs. Clone authorized voices and export WAV on Mac.",
-  "需要处理大文件时，下载 Windows 或 Mac 桌面版。": "For larger files, download LightVid for Windows or Mac."
+  "需要处理大文件时，下载 Windows 或 Mac 桌面版。": "For larger files, download LightVid for Windows or Mac.",
+  "音色复刻自动减弱配乐，优先选取清晰的人声片段。": "Voice cloning reduces background music and selects a clearer voice sample.",
+  "复刻配音时减轻刺耳的齿音和首尾杂音。": "Cloned speech has softer sibilants and smoother starts and ends.",
+  "内存 16 GB 及以上的 Mac 自动使用高精度模型，已有轻量模型时需再下载约 2.42 GB。": "Macs with 16 GB of memory or more use a higher-precision model. Upgrading from the smaller model downloads about 2.42 GB."
 }

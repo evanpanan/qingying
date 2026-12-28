@@ -5,6 +5,8 @@ import {fileURLToPath} from 'node:url'
 import {createInterface} from 'node:readline'
 import {ensureModel,modelStatus,removeModel} from './voice-cache.mjs'
 import {transcribeNativeFast} from './speech-native.mjs'
+import {wav} from './translation-core.mjs'
+import {chooseReference,isolateVoice,finishVoice,polishWav} from './voice-audio.mjs'
 import {launch} from './process.mjs'
 
 const binary=fileURLToPath(new URL('./native/lightvid-voice',import.meta.url))
@@ -20,24 +22,30 @@ async function readSample(folder){
  const {transcript,label}=JSON.parse(await readFile(join(folder,'sample.json'),'utf8'))
  return {reference:join(folder,'sample.wav'),transcript,label}
 }
-async function referenceSample(spec,folder,progress){
+export async function referenceSample(spec,folder,progress){
  if(!spec.voiceConsent)throw Error('请确认音色使用授权')
  progress('正在提取音色…')
- const rows=await transcribeNativeFast({...spec,output:join(folder,'temp'),start:spec.start||0,end:Math.min((spec.start||0)+30,spec.end||30),speechLanguage:'auto'},(_,text)=>progress(text))
- const first=rows.findIndex(r=>r.text.trim()&&r.end>r.start)
- if(first<0)throw Error('请使用含清晰人声的素材')
- const start=rows[first].start,selected=[]
- for(const row of rows.slice(first)){
-  if(row.end-start>15)break
-  selected.push(row)
-  if(row.end-start>=6)break
- }
- const length=selected.at(-1)?.end-start
- if(!(length>=3))throw Error('请使用至少 3 秒的清晰人声')
- const reference=join(folder,'sample.wav'),transcript=selected.map(r=>r.text).join(' ')
- const task=launch(spec.ffmpeg,['-ss',String(start+(spec.start||0)),'-i',spec.input,'-t',String(length),'-vn','-ac','1','-ar','24000','-c:a','pcm_s16le',reference])
- task.child.stdin.end();task.child.stdout.resume();await task.done
- return {reference,transcript}
+ const start=spec.start??0,duration=Math.min(30,(spec.end??Infinity)-start)
+ if(!(duration>=3))throw Error('请使用至少 3 秒的清晰人声')
+ const task=launch(spec.ffmpeg,['-ss',String(start),'-i',spec.input,'-t',String(duration),
+  '-vn','-ac','2','-ar','24000','-f','f32le','pipe:1'])
+ task.child.stdin.end()
+ const chunks=[]
+ for await(const chunk of task.child.stdout)chunks.push(chunk)
+ await task.done
+ const raw=Buffer.concat(chunks)
+ const audio=isolateVoice(new Float32Array(raw.buffer,raw.byteOffset,raw.length/4))
+ // Reuse the existing private scratch path so cancellation cleanup covers it too.
+ const reference=join(folder,'sample.wav')
+ try{
+  await writeFile(reference,wav(audio.samples),{mode:0o600})
+  const rows=await transcribeNativeFast({...spec,input:reference,output:join(folder,'temp'),
+   start:0,end:audio.samples.length/24000,speechLanguage:'auto'},(_,text)=>progress(text))
+  const chosen=chooseReference(rows,audio,audio.samples.length>=30*24000)
+  const clip=audio.samples.slice(Math.round(chosen.start*24000),Math.round(chosen.end*24000))
+  await writeFile(reference,wav(finishVoice(clip,true)))
+  return {reference,transcript:chosen.transcript}
+ }catch(error){await rm(reference,{force:true});throw error}
 }
 export async function prepareVoice(spec,folder,progress){
  const id=spec.voice
@@ -61,6 +69,12 @@ export async function synthesize(voice,lines,folder,language,progress){
    if(m)progress('已生成语音 · '+m[1]+'/'+lines.length)
   }
   await task.done
+  if(voice.reference){
+   for(let i=0;i<lines.length;i++){
+    const path=join(folder,'speech-'+i+'.wav')
+    await writeFile(path,polishWav(await readFile(path)))
+   }
+  }
  }catch{throw Error('语音生成失败，请重试')}finally{await rm(request,{force:true})}
 }
 export async function voiceRequest(spec){
